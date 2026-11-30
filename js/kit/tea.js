@@ -6,7 +6,7 @@
 //   ```kv-tea
 //   ```
 
-import { h, icon } from '../ui.js';
+import { h, icon } from '../core/ui.js';
 
 const STEPS = {
   fill: { label: 'Fill the kettle with water', tip: 'Puts cold water in the kettle' },

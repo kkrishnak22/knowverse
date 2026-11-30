@@ -1,4 +1,4 @@
-// On-page frame meter: add ?perf to the URL (before the #) to show it.
+// On-page frame meter, shown in the dev panel (?perf or ?dev before the #).
 //
 // It measures what the user's own browser is doing: frames per second, the slowest recent
 // frame, how many frames were dropped, and which script caused any long frame. "Copy report"
@@ -9,19 +9,19 @@
 
 const WINDOW_MS = 1000;
 
-export function showPerfMeter() {
-  if (document.getElementById('perf-meter')) return;
+/** Measure frames and draw the numbers into `host`. Returns a stop function. */
+export function startPerfMeter(host) {
   const el = document.createElement('div');
-  el.id = 'perf-meter';
-  el.style.cssText =
-    'position:fixed;left:12px;bottom:12px;z-index:9999;padding:8px 10px;border-radius:10px;font:11px/1.45 ui-monospace,Consolas,monospace;' +
-    'color:#d7defa;background:rgba(5,7,12,.88);border:1px solid rgba(255,255,255,.16);white-space:pre;pointer-events:auto;user-select:none';
-  const text = document.createElement('div');
+  el.className = 'dev-meter';
+  el.title = 'Double-click to reset the counts';
+  const text = document.createElement('pre');
   const copy = document.createElement('button');
+  copy.type = 'button';
   copy.textContent = 'Copy report';
-  copy.style.cssText = 'margin-top:6px;padding:2px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.2);color:inherit;font:inherit;cursor:pointer';
   el.append(text, copy);
-  document.body.append(el);
+  host.append(el);
+  const listeners = new AbortController();
+  let stopped = false;
 
   const frames = []; // { t, dt } for the last second
   const longFrames = []; // attributed long frames, newest last
@@ -31,22 +31,25 @@ export function showPerfMeter() {
   let refresh = 16.7; // estimated display frame time: the shortest frame seen
 
   // Capture phase catches scrolling in any container.
-  document.addEventListener('scroll', () => (lastScroll = performance.now()), { capture: true, passive: true });
+  document.addEventListener('scroll', () => (lastScroll = performance.now()), { capture: true, passive: true, signal: listeners.signal });
 
+  let observer = null;
   try {
-    new PerformanceObserver((list) => {
+    observer = new PerformanceObserver((list) => {
       for (const e of list.getEntries()) {
         const script = [...(e.scripts || [])].sort((a, b) => b.duration - a.duration)[0];
         const where = script ? `${(script.sourceURL || '').split('/').slice(-2).join('/').split('?')[0]} ${script.sourceFunctionName || script.invoker || ''}`.trim() : 'rendering (no script)';
         longFrames.push({ ms: Math.round(e.duration), where });
         if (longFrames.length > 8) longFrames.shift();
       }
-    }).observe({ type: 'long-animation-frame', buffered: true });
+    });
+    observer.observe({ type: 'long-animation-frame', buffered: true });
   } catch {
     /* not supported in this browser: the frame counts still work */
   }
 
   function tick(now) {
+    if (stopped) return;
     const dt = now - last;
     last = now;
     if (dt > 4 && dt < refresh) refresh = dt;
@@ -85,4 +88,10 @@ export function showPerfMeter() {
   });
   el.addEventListener('dblclick', () => Object.assign(session, { frames: 0, dropped: 0, worst: 0, scrollFrames: 0, scrollDropped: 0, scrollWorst: 0 }));
   requestAnimationFrame(tick);
+  return () => {
+    stopped = true;
+    listeners.abort();
+    observer?.disconnect();
+    el.remove();
+  };
 }

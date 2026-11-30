@@ -2,11 +2,11 @@
 title: Loops
 type: subtopic
 category: Python
-parent: Module 1 · The basics
+parent: Chapter 3 · The basics
 description: A loop runs the same block of code again and again.
 tags: [python, loops, for, while]
 lesson: true
-order: 10
+order: 14
 status: draft
 updated: 2026-11-16
 ---

@@ -1,0 +1,246 @@
+{
+  "model": "Kokoro-82M",
+  "voice": "af_heart",
+  "clips": {
+    "i1-1": {
+      "file": "i1-1.mp3",
+      "key": "e7e071c5",
+      "seconds": 6.2
+    },
+    "i1-2": {
+      "file": "i1-2.mp3",
+      "key": "d0c64b67",
+      "seconds": 2.95
+    },
+    "i1-3": {
+      "file": "i1-3.mp3",
+      "key": "766d1cd6",
+      "seconds": 7.92
+    },
+    "i1-4": {
+      "file": "i1-4.mp3",
+      "key": "9677dbb6",
+      "seconds": 6.58
+    },
+    "i1-5": {
+      "file": "i1-5.mp3",
+      "key": "92e4690a",
+      "seconds": 5.95
+    },
+    "i1-6": {
+      "file": "i1-6.mp3",
+      "key": "5d6691de",
+      "seconds": 7.88
+    },
+    "i2-1": {
+      "file": "i2-1.mp3",
+      "key": "f1192e5b",
+      "seconds": 7.08
+    },
+    "i2-2": {
+      "file": "i2-2.mp3",
+      "key": "98521639",
+      "seconds": 2.6
+    },
+    "i2-3": {
+      "file": "i2-3.mp3",
+      "key": "c5724be0",
+      "seconds": 6.15
+    },
+    "i2-4": {
+      "file": "i2-4.mp3",
+      "key": "22a64f8e",
+      "seconds": 6.35
+    },
+    "i2-5": {
+      "file": "i2-5.mp3",
+      "key": "81f7b3b2",
+      "seconds": 5.53
+    },
+    "i2-6": {
+      "file": "i2-6.mp3",
+      "key": "3964edcc",
+      "seconds": 5.75
+    },
+    "i3-1": {
+      "file": "i3-1.mp3",
+      "key": "b983245a",
+      "seconds": 5.97
+    },
+    "i3-2": {
+      "file": "i3-2.mp3",
+      "key": "a6167f7a",
+      "seconds": 2.62
+    },
+    "i3-3": {
+      "file": "i3-3.mp3",
+      "key": "5242c8a3",
+      "seconds": 8.88
+    },
+    "i3-4": {
+      "file": "i3-4.mp3",
+      "key": "8f4d3ebc",
+      "seconds": 5.5
+    },
+    "i3-5": {
+      "file": "i3-5.mp3",
+      "key": "d4caeb80",
+      "seconds": 7.62
+    },
+    "i3-6": {
+      "file": "i3-6.mp3",
+      "key": "374fc509",
+      "seconds": 4.2
+    },
+    "i4-1": {
+      "file": "i4-1.mp3",
+      "key": "95116562",
+      "seconds": 7.85
+    },
+    "i4-2": {
+      "file": "i4-2.mp3",
+      "key": "98521639",
+      "seconds": 2.6
+    },
+    "i4-3": {
+      "file": "i4-3.mp3",
+      "key": "8988e8e6",
+      "seconds": 7.28
+    },
+    "i4-4": {
+      "file": "i4-4.mp3",
+      "key": "b7f36525",
+      "seconds": 6.35
+    },
+    "i4-5": {
+      "file": "i4-5.mp3",
+      "key": "748070f9",
+      "seconds": 6.95
+    },
+    "i4-6": {
+      "file": "i4-6.mp3",
+      "key": "3ffe832d",
+      "seconds": 6.55
+    },
+    "m1-1": {
+      "file": "m1-1.mp3",
+      "key": "efa74871",
+      "seconds": 8.65
+    },
+    "m1-2": {
+      "file": "m1-2.mp3",
+      "key": "c2d6f42f",
+      "seconds": 8.7
+    },
+    "m1-3": {
+      "file": "m1-3.mp3",
+      "key": "11e836a3",
+      "seconds": 8.88
+    },
+    "m1-4": {
+      "file": "m1-4.mp3",
+      "key": "5a8d14f5",
+      "seconds": 8.12
+    },
+    "m1-5": {
+      "file": "m1-5.mp3",
+      "key": "f8a05e43",
+      "seconds": 10.03
+    },
+    "m1-6": {
+      "file": "m1-6.mp3",
+      "key": "0dc5dcea",
+      "seconds": 6.53
+    },
+    "m2-1": {
+      "file": "m2-1.mp3",
+      "key": "71d60179",
+      "seconds": 6.83
+    },
+    "m2-2": {
+      "file": "m2-2.mp3",
+      "key": "4fc4b6eb",
+      "seconds": 8.97
+    },
+    "m2-3": {
+      "file": "m2-3.mp3",
+      "key": "4ac95467",
+      "seconds": 9.47
+    },
+    "m2-4": {
+      "file": "m2-4.mp3",
+      "key": "981cb654",
+      "seconds": 7.72
+    },
+    "m2-5": {
+      "file": "m2-5.mp3",
+      "key": "4490ac07",
+      "seconds": 7.38
+    },
+    "m2-6": {
+      "file": "m2-6.mp3",
+      "key": "0b304fee",
+      "seconds": 6.15
+    },
+    "m3-1": {
+      "file": "m3-1.mp3",
+      "key": "8d0a368e",
+      "seconds": 7.8
+    },
+    "m3-2": {
+      "file": "m3-2.mp3",
+      "key": "a674398b",
+      "seconds": 10.12
+    },
+    "m3-3": {
+      "file": "m3-3.mp3",
+      "key": "1a5959fe",
+      "seconds": 10.57
+    },
+    "m3-4": {
+      "file": "m3-4.mp3",
+      "key": "91fa2a01",
+      "seconds": 9
+    },
+    "m3-5": {
+      "file": "m3-5.mp3",
+      "key": "821bfa18",
+      "seconds": 6.62
+    },
+    "m3-6": {
+      "file": "m3-6.mp3",
+      "key": "0df95c9b",
+      "seconds": 7.67
+    },
+    "m4-1": {
+      "file": "m4-1.mp3",
+      "key": "2585d140",
+      "seconds": 7.47
+    },
+    "m4-2": {
+      "file": "m4-2.mp3",
+      "key": "db4ff23c",
+      "seconds": 6.58
+    },
+    "m4-3": {
+      "file": "m4-3.mp3",
+      "key": "de49b231",
+      "seconds": 7.12
+    },
+    "m4-4": {
+      "file": "m4-4.mp3",
+      "key": "56ec1baa",
+      "seconds": 8.9
+    },
+    "m4-5": {
+      "file": "m4-5.mp3",
+      "key": "d36c82ad",
+      "seconds": 10.9
+    },
+    "m4-6": {
+      "file": "m4-6.mp3",
+      "key": "9924fb26",
+      "seconds": 6.08
+    }
+  }
+}

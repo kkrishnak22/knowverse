@@ -2,9 +2,9 @@
 // that draws each universe's own knowledge graph (js/graph.js), so panning, zooming,
 // dragging and focus animations behave identically at both levels.
 
-import { vault, universeStats } from '../store.js';
-import { ForceGraph } from '../graph.js';
-import { $, h, fill, icon, count } from '../ui.js';
+import { vault, universeStats } from '../core/store.js';
+import { ForceGraph } from '../engine/graph.js';
+import { $, h, fill, icon, count } from '../core/ui.js';
 
 const ZOOM_OPENS_PANEL = 1.7; // zooming in past this opens the nearest universe's panel
 const ZOOM_CLOSES_PANEL = 1.15; // zooming back out past this closes a panel opened that way

@@ -2,9 +2,9 @@
 // Camera motion, the frame loop and label placement come from js/engine/, which every
 // zoomable surface shares; this file owns the simulation, the drawing and the input wiring.
 
-import { clamp, approach, zoomAt, easeFactor, Inertia } from './engine/camera.js';
-import { frameLoop, ACTIVE, AMBIENT, IDLE } from './engine/loop.js';
-import { placeLabels } from './engine/labels.js';
+import { clamp, approach, zoomAt, easeFactor, Inertia } from './camera.js';
+import { frameLoop, ACTIVE, AMBIENT, IDLE } from './loop.js';
+import { placeLabels } from './labels.js';
 
 const TAU = Math.PI * 2;
 const SIM_STEP = 1000 / 60; // the simulation is tuned for 60 steps a second, on any display

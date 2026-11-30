@@ -2,12 +2,12 @@
 // Every note moves through Draft → In review → Approved → Published, and nothing
 // reaches the vault (or GitHub) without the owner approving it.
 
-import { vault, setUniverse, currentUniverse, getDrafts, saveDrafts, getSettings, githubReady, parseFrontmatter, serializeNote, noteIdFor, saveLocalNote, resolve, colorOf, WIKILINK } from '../store.js';
-import { renderMarkdown } from '../markdown.js';
-import { streamArchitect, offlineArchitect, buildSystemPrompt, toApiMessages, splitReply, modelLabel } from '../ai.js';
-import { publishFile } from '../github.js';
-import { $, h, fill, icon, toast, timeAgo, downloadText, debounce, openModal } from '../ui.js';
-import { openSettings } from '../app.js';
+import { vault, setUniverse, currentUniverse, getDrafts, saveDrafts, getSettings, githubReady, parseFrontmatter, serializeNote, noteIdFor, saveLocalNote, resolve, colorOf, WIKILINK } from '../core/store.js';
+import { renderMarkdown } from '../core/markdown.js';
+import { streamArchitect, offlineArchitect, buildSystemPrompt, toApiMessages, splitReply, modelLabel } from '../services/ai.js';
+import { publishFile } from '../services/github.js';
+import { $, h, fill, icon, toast, timeAgo, downloadText, debounce, openModal } from '../core/ui.js';
+import { openSettings } from './settings.js';
 
 const STAGES = [
   { id: 'draft', label: 'Draft' },

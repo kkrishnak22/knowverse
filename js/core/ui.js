@@ -95,6 +95,7 @@ export const icons = {
   play: svg(P('M7 5l12 7-12 7z')),
   pause: svg(P('M8 5v14M16 5v14')),
   info: svg('<circle cx="12" cy="12" r="8.5"/>' + P('M12 11v5M12 7.8v.2')),
+  star: svg(P('M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z')),
 };
 
 export const icon = (name, cls = '') => h('span', { class: `ico ${cls}`, html: icons[name] || '' });
@@ -163,7 +164,9 @@ export function downloadText(filename, text) {
  */
 export function whenWanted(el, fn) {
   const ac = new AbortController();
-  const go = () => (ac.abort(), fn());
+  // A finger "enters" only as it taps, a moment before the press itself: wait for the press, so the
+  // tap counts as the request (pointing with a mouse or pen still starts early).
+  const go = (e) => (e.type === 'pointerenter' && e.pointerType === 'touch' ? null : (ac.abort(), fn()));
   for (const type of ['pointerenter', 'pointerdown', 'focusin', 'touchstart']) el.addEventListener(type, go, { signal: ac.signal, passive: true });
   return () => ac.abort();
 }

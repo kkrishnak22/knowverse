@@ -31,24 +31,7 @@ Prathi program ki ee moodu nijam:
 
 ## Play
 
-Robot kosam oka program raayi. Steps ni order lo drag chesi, tarvata okkokkati ga run cheyyi.
-
-```kv-robot
-title: Robot ni star daggaraki teesukellu
-.....
-.>.*.
-.....
----
-title: Wall chuttu vellu
-.....
-.>#*.
-.....
-```
-
-Ippudu oka program fix cheyyi. Ee steps tea chestayi, kaani order tappu.
-
-```kv-tea
-```
+Ippudu predict cheyyi. Prathi program chadivi, computer em chestundo select cheyyi.
 
 ```kv-predict
 print("Pour into a cup")

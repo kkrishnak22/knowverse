@@ -2,11 +2,11 @@
 title: What is a program?
 type: subtopic
 category: Python
-parent: Module 0 · Before you code
+parent: Chapter 2 · Before you code
 description: A program is a list of exact instructions the computer follows in order.
 tags: [python, basics]
 lesson: true
-order: 1
+order: 5
 status: draft
 updated: 2026-11-16
 ---
@@ -39,24 +39,7 @@ Three things are true of every program:
 
 ## Play
 
-Write a program for the robot. Drag the steps into order, then run them one at a time.
-
-```kv-robot
-title: Take the robot to the star
-.....
-.>.*.
-.....
----
-title: Go around the wall
-.....
-.>#*.
-.....
-```
-
-Now fix a program. These steps make tea, but the order is wrong.
-
-```kv-tea
-```
+Now predict. Read each program and choose what the computer will do.
 
 ```kv-predict
 print("Pour into a cup")

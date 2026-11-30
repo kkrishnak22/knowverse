@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { translator, pick, getLang } from '../js/i18n.js';
+import { translator, pick, getLang } from '../js/core/i18n.js';
 import { STRINGS } from '../js/kit/rover/strings.js';
 import { MISSIONS, DEFINITION_TE, definition, localizeMission, parseProgram, report, simulate, shortestRoute } from '../js/kit/rover/missions.js';
-import { GLOSSARY, wordText } from '../js/glossary.js';
+import { GLOSSARY, wordText } from '../js/data/glossary.js';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LEARN_STRINGS } from '../js/views/learnStrings.js';

@@ -38,6 +38,7 @@
 .kvx-tele { grid-area: tele; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; padding: 0 14px 14px; border-left: 1px solid #242733; background: #0d0f17; }
 .kvx-stage { grid-area: stage; position: relative; min-height: 460px; background: #3a1d12; overflow: hidden; }
 .kvx-viewport { position: absolute; inset: 0; }
+.kvx-viewport::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(115% 95% at 50% 48%, transparent 56%, rgba(8, 6, 8, 0.42) 100%); }
 .kvx-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .kvx-poster { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(120% 80% at 50% 0%, #c98a5c 0%, #7a3a20 45%, #2c140b 100%); color: #f6dcc5; font: 600 12px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; transition: opacity 0.6s var(--ease); }
 .kvx-poster span { position: relative; padding: 0 24px; text-align: center; }
@@ -45,7 +46,7 @@
 @keyframes kvx-breathe { 50% { transform: scale(1.25); opacity: 0.6; } }
 .kvx-poster.gone { opacity: 0; pointer-events: none; }
 .kvx-poster.gone .kvx-poster-glow { animation: none; }
-.kvx-legend { position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 6px 10px; border-radius: 10px; background: rgba(10, 8, 8, 0.62); font-size: 11.5px; color: #e9d6c6; pointer-events: none; }
+.kvx-legend { position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 6px 11px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(10, 12, 18, 0.62); backdrop-filter: blur(10px); font-size: 11.5px; color: #e9d6c6; pointer-events: none; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
 .kvx-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .kvx-key { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
 .kvx-key.flag { background: #3ddc97; }
@@ -105,7 +106,7 @@
 .kvx-ln span { display: inline-block; width: 22px; color: #4b5873; }
 .kvx-ln.on { background: rgba(255, 138, 76, 0.2); box-shadow: inset 3px 0 #ff8a4c; }
 .kvx-runrow { display: flex; gap: 6px; margin-top: 4px; }
-.kvx-run { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 10px; border: 0; background: linear-gradient(135deg, #ff8a4c, #ff6a3d); color: #1d0b03; font-weight: 700; letter-spacing: 0.03em; cursor: pointer; transition: var(--t-ui); }
+.kvx-run { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 10px; border: 0; background: linear-gradient(135deg, #ff965a, #ff6232); color: #1d0b03; font-weight: 700; letter-spacing: 0.03em; cursor: pointer; box-shadow: 0 6px 18px rgba(255, 106, 61, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35); transition: var(--t-ui); }
 .kvx-run svg { width: 15px; height: 15px; }
 .kvx-run:disabled { opacity: 0.4; cursor: not-allowed; }
 .kvx-run:hover:not(:disabled) { transform: translateY(-1px); }
@@ -167,17 +168,24 @@ html.kvx-locked, html.kvx-locked body { overflow: hidden; }
 @keyframes kvx-open { from { opacity: 0; transform: scale(0.985); } }
 .kvx.focus .kvx-main { flex: 1; min-height: 0; grid-template-columns: clamp(300px, 24vw, 390px) minmax(0, 1fr) clamp(250px, 19vw, 330px); grid-template-rows: minmax(0, 1fr); grid-template-areas: "side stage tele"; }
 .kvx.focus .kvx-stage { min-height: 0; aspect-ratio: auto; }
+/* Notes open on a wide screen: the right column becomes the notes column, so the panel covers only
+   telemetry and the 3D view moves over to make room (the size change animates, once, on click). */
+.kvx.focus { --notes-w: clamp(340px, 27vw, 440px); }
+.kvx.focus .kvx-main { transition: grid-template-columns 0.28s var(--ease); }
+.kvx.focus.notes-open .kvx-main { grid-template-columns: clamp(300px, 24vw, 390px) minmax(0, 1fr) var(--notes-w); }
+.kvx.focus .kvx-notes:not(.full) { width: var(--notes-w); }
 .kvx.focus .kvx-side { border-left: 0; border-right: 1px solid #242733; overflow-y: auto; scrollbar-gutter: stable; }
 .kvx.focus .kvx-tele { border-top: 0; }
 .kvx.focus .kvx-log { max-height: none; min-height: 0; }
 .kvx.focus .kvx-def { padding-top: 8px; padding-bottom: 10px; }
 /* Narrower windows: mission above telemetry on the left, the 3D view keeps the rest. */
 @container (max-width: 1000px) {
-  .kvx.focus .kvx-main { grid-template-columns: clamp(290px, 34vw, 360px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(130px, 30%); grid-template-areas: "side stage" "tele stage"; }
+  .kvx.focus .kvx-notes:not(.full) { width: min(400px, 100%); } /* narrow layouts: the panel lies over the game */
+  .kvx.focus.notes-open .kvx-main, .kvx.focus .kvx-main { grid-template-columns: clamp(290px, 34vw, 360px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(130px, 30%); grid-template-areas: "side stage" "tele stage"; }
   .kvx.focus .kvx-tele { border-left: 0; border-right: 1px solid #242733; }
 }
 @container (max-width: 720px) {
-  .kvx.focus .kvx-main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 50%) minmax(0, 1fr) 118px; grid-template-areas: "stage" "side" "tele"; }
+  .kvx.focus.notes-open .kvx-main, .kvx.focus .kvx-main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 50%) minmax(0, 1fr) 118px; grid-template-areas: "stage" "side" "tele"; }
   .kvx.focus .kvx-side { display: flex; overflow-y: auto; border-right: 0; }
   .kvx.focus .kvx-tele { border-right: 0; border-top: 1px solid #242733; }
   .kvx.focus .kvx-tele-head { margin-top: 8px; }
@@ -204,14 +212,20 @@ html.kvx-locked, html.kvx-locked body { overflow: hidden; }
 .kvx-chip kbd { margin-left: 2px; padding: 0 5px; border-radius: 4px; border: 1px solid #3a4560; background: rgba(255, 255, 255, 0.04); font: 600 10px var(--mono); color: var(--text-3); }
 .kvx-keys { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11.5px; color: var(--text-3); }
 .kvx-keys span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+/* "or press ↑ ← → on your keyboard" under the empty program */
+.kvx-empty-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; font-size: 12.5px; color: var(--text-2); }
+.kvx-empty-keys kbd { min-width: 22px; padding: 1px 5px; border-radius: 5px; border: 1px solid #3a4560; border-bottom-width: 2px; background: #151a28; font: 600 12px var(--mono); color: var(--text); text-align: center; }
+/* No keyboard advice on touch-only devices */
+@media (hover: none) and (pointer: coarse) { .kvx-keys, .kvx-chip kbd, .kvx-empty-keys { display: none; } }
 .kvx-keys kbd { padding: 0 5px; border-radius: 4px; border: 1px solid #333c52; background: #121622; font: 600 10.5px var(--mono); color: var(--text-2); }
 .kvx-log { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #2a3142 transparent; }
 
 /* ---------- How-to-play demo ---------- */
 .kvx-dim { position: absolute; inset: 0; z-index: 6; background: rgba(6, 9, 16, 0.42); opacity: 0; pointer-events: none; transition: opacity 0.3s var(--ease); }
 .kvx-dim.show { opacity: 1; }
-.kvx-spotlight { position: absolute; left: 0; top: 0; z-index: 7; border-radius: 14px; border: 2px solid rgba(127, 216, 255, 0.85); box-shadow: 0 0 0 1px rgba(127, 216, 255, 0.28), 0 0 28px rgba(127, 216, 255, 0.25); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.35s var(--ease), width 0.35s var(--ease), height 0.35s var(--ease); will-change: transform; }
+.kvx-spotlight { position: absolute; left: 0; top: 0; z-index: 7; border-radius: 14px; border: 2px solid rgba(127, 216, 255, 0.85); box-shadow: 0 0 0 1px rgba(127, 216, 255, 0.28), 0 0 28px rgba(127, 216, 255, 0.25); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.35s var(--ease), width 0.35s var(--ease), height 0.35s var(--ease), border-radius 0.35s var(--ease); will-change: transform; }
 .kvx-spotlight.show { opacity: 1; }
+.kvx-spotlight.round { border-radius: 50%; } /* a point on the map: the rover, the flag, a rock */
 .kvx-cursor { position: absolute; left: 0; top: 0; z-index: 10; width: 26px; height: 26px; margin: -3px 0 0 -5px; pointer-events: none; opacity: 0; transition: opacity 0.2s; will-change: transform; }
 .kvx-cursor.show { opacity: 1; }
 .kvx-cursor svg { display: block; }
@@ -231,7 +245,7 @@ html.kvx-locked, html.kvx-locked body { overflow: hidden; }
 
 /* The explanation that rides beside the demo cursor. Positioned with transform by demo.js. */
 .kvx-tip { position: absolute; left: 0; top: 0; z-index: 11; width: max-content; max-width: min(320px, 76%); padding: 10px 13px 12px; border-radius: 12px; border: 1px solid rgba(127, 216, 255, 0.6); background: #0f1626; color: #eaf7ff; font-size: 13.5px; font-weight: 600; line-height: 1.45; box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55); pointer-events: none; opacity: 0; overflow: hidden; transition: opacity 0.2s; will-change: transform; }
-.kvx-tip.show { opacity: 1; }
+.kvx-tip.show { opacity: 1; pointer-events: auto; cursor: default; } /* hovering it pauses the demo */
 .kvx-tip.fresh { animation: kvx-tip-in 0.3s var(--ease); }
 @keyframes kvx-tip-in { from { opacity: 0.2; } }
 .kvx-tip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
@@ -245,7 +259,7 @@ html.kvx-locked, html.kvx-locked body { overflow: hidden; }
 .kvx-tip.paused .kvx-tip-bar { background: #ffc94d; }
 
 /* ---------- On-screen game controls: arrow pad (bottom left) and actions (bottom right) ---------- */
-.kvx-pad { position: absolute; left: 16px; bottom: 16px; z-index: 3; width: 132px; height: 132px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: radial-gradient(circle, rgba(16, 12, 10, 0.5) 0%, rgba(16, 12, 10, 0.72) 70%); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.kvx-pad { position: absolute; left: 16px; bottom: 16px; z-index: 3; width: 132px; height: 132px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.16); background: radial-gradient(circle, rgba(16, 14, 18, 0.54) 0%, rgba(12, 12, 18, 0.78) 70%); backdrop-filter: blur(12px); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
 .kvx-pad button { position: absolute; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(30, 24, 22, 0.9); color: #fff1e6; cursor: pointer; transition: var(--t-ui); touch-action: manipulation; }
 .kvx-pad button svg { width: 20px; height: 20px; }
 .kvx-pad button:hover:not(:disabled) { border-color: #ff8a4c; color: #ff9a5c; }
@@ -258,12 +272,12 @@ html.kvx-locked, html.kvx-locked body { overflow: hidden; }
 .kvx-pad .down svg { width: 15px; height: 15px; }
 .kvx-pad-hub { position: absolute; left: 56px; top: 56px; width: 20px; height: 20px; border-radius: 50%; background: rgba(255, 138, 76, 0.35); border: 1px solid rgba(255, 138, 76, 0.6); }
 .kvx-act { position: absolute; right: 16px; bottom: 16px; z-index: 3; display: flex; align-items: flex-end; gap: 10px; }
-.kvx-fab { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(30, 24, 22, 0.88); color: #fff1e6; cursor: pointer; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); transition: var(--t-ui); touch-action: manipulation; }
+.kvx-fab { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(20, 20, 26, 0.78); backdrop-filter: blur(12px); color: #fff1e6; cursor: pointer; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12); transition: var(--t-ui); touch-action: manipulation; }
 .kvx-fab svg { width: 18px; height: 18px; }
 .kvx-fab:hover:not(:disabled) { border-color: #ff8a4c; }
 .kvx-fab:active:not(:disabled) { transform: scale(0.92); }
 .kvx-fab:disabled { opacity: 0.35; cursor: not-allowed; }
-.kvx-fab.run { width: 68px; height: 68px; border: 0; background: linear-gradient(135deg, #ff8a4c, #ff5a2d); color: #1d0b03; }
+.kvx-fab.run { width: 68px; height: 68px; border: 0; background: linear-gradient(135deg, #ff965a, #ff5424); color: #1d0b03; box-shadow: 0 12px 30px rgba(255, 90, 45, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.38); }
 .kvx-fab.run svg { width: 26px; height: 26px; margin-left: 3px; }
 @container (max-width: 520px) {
   .kvx-pad { transform: scale(0.8); transform-origin: left bottom; left: 10px; bottom: 10px; }
@@ -311,6 +325,14 @@ html.kvx-locked, html.kvx-locked body { overflow: hidden; }
 .kvx-dock-pill { position: absolute; left: 50%; bottom: 18px; z-index: 20; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px; border-radius: 99px; border: 1px solid rgba(255, 201, 77, 0.55); background: rgba(22, 18, 10, 0.9); color: #ffd27a; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none; transform: translate(-50%, 16px); transition: opacity 0.25s, transform 0.35s var(--ease); }
 .kvx-dock-pill svg { width: 14px; height: 14px; transform: rotate(-90deg); }
 .kvx-dock-pill:hover { border-color: #ffd27a; }
+/* "Your turn" (after Explain): the same dock, smaller, with three numbered steps. */
+.kvx-dock.turn { width: min(620px, calc(100% - 32px)); }
+.kvx-dock.turn .kvx-dock-kicker { color: #ffc94d; }
+.kvx-dock.turn .kvx-dock-kicker::before { background: #ffc94d; box-shadow: 0 0 12px #ffc94d; }
+.kvx-turn-steps { margin: 4px 0 0 !important; padding: 0 !important; list-style: none; counter-reset: turn; display: flex; flex-direction: column; gap: 12px; }
+.kvx-turn-steps li { counter-increment: turn; position: relative; padding-left: 44px; min-height: 30px; font-size: 15px; line-height: 1.55; color: #e9ecf5; }
+.kvx-turn-steps li::before { content: counter(turn); position: absolute; left: 0; top: -1px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 201, 77, 0.14); border: 1px solid rgba(255, 201, 77, 0.55); color: #ffd27a; font-weight: 700; font-size: 14px; }
+.kvx-turn-note { margin: 2px 0 0 !important; font-size: 13px; color: var(--text-3); }
 .kvx.dock-min .kvx-dock-pill { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
 .kvx.demoing .kvx-dock-pill { opacity: 0; pointer-events: none; }
 .kvx-how { align-self: flex-start; }
@@ -429,7 +451,7 @@ html.kvx-locked, html.kvx-locked body { overflow: hidden; }
 
 /* During the demo its bar sits at the top centre (the bottom belongs to the pad and Run buttons);
    the legend steps aside and the rover's messages appear just below the bar. */
-.kvx-demo { top: 12px; bottom: auto; transform: translate(-50%, -6px); }
+.kvx-demo { top: 12px; bottom: auto; transform: translate(-50%, -6px); max-width: calc(100% - 124px); } /* clear of the zoom buttons on the right (and centred) */
 .kvx.demoing .kvx-demo { transform: translate(-50%, 0); }
 .kvx.demoing .kvx-legend { opacity: 0; transition: none; }
 .kvx.demoing .kvx-bubble { top: 60px; }
@@ -442,3 +464,137 @@ html.kvx-locked, html.kvx-locked body { overflow: hidden; }
 
 /* A soft cinematic vignette over the 3D view: draws the eye to the middle, like a camera lens. */
 .kvx-viewport::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(20, 8, 4, 0.38) 100%); }
+
+/* A command travelling into (or out of) the program: a copy glides over everything. */
+.kvx-fly { position: absolute; left: 0; top: 0; z-index: 9; margin: 0 !important; pointer-events: none; transition: none !important; transform-origin: center; will-change: transform, opacity; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); border-color: #ff8a4c !important; }
+/* Its slot waits empty until the copy lands, then settles with a small pop. */
+.kvx-program li.kvx-arriving .kvx-chip { opacity: 0; }
+.kvx-program li.kvx-landed .kvx-chip { animation: kvx-land 0.32s var(--ease); }
+@keyframes kvx-land { 0% { transform: scale(0.86); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+/* Notes panel: the mission's reading notes. Slides in from the right; expands to fill the game. */
+.kvx-notes { position: absolute; top: var(--kvx-head-h, 0px); right: 0; bottom: 0; z-index: 9; display: flex; flex-direction: column; width: min(400px, 100%); background: #0b0f19; border-left: 1px solid #2a3142; box-shadow: -18px 0 40px rgba(0, 0, 0, 0.45); transform: translateX(104%); visibility: hidden; transition: transform 0.28s var(--ease), width 0.28s var(--ease), visibility 0s 0.28s; }
+.kvx-notes.open { transform: none; visibility: visible; transition: transform 0.28s var(--ease), width 0.28s var(--ease), visibility 0s; }
+.kvx-notes.full { width: 100%; border-left: 0; }
+.kvx-notes-head { display: flex; align-items: center; gap: 6px; padding: 10px 10px 10px 18px; border-bottom: 1px solid #1f2636; }
+.kvx-notes-names { flex: 1; min-width: 0; }
+.kvx-notes-kicker { display: block; font: 700 10.5px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: #7fd8ff; }
+.kvx-notes-title { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kvx-notes-btn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--text-2); cursor: pointer; transition: var(--t-ui); }
+.kvx-notes-btn:hover { background: #161c2b; color: var(--text); }
+.kvx-notes-btn svg { width: 17px; height: 17px; }
+.kvx-notes-body { flex: 1; overflow: auto; padding: 14px 20px 28px; background: #0b0f19; font-size: 14.5px; line-height: 1.65; }
+.kvx-notes.full .kvx-notes-body { padding: 24px max(24px, calc((100% - 760px) / 2)) 48px; font-size: 15.5px; }
+.kvx-notes-body h2 { margin: 1.4em 0 0.5em; font-size: 17px; }
+.kvx-notes-body h2:first-child, .kvx-notes-body > div > h2:first-child { margin-top: 0.2em; }
+.kvx-notes-body h3 { margin: 1.1em 0 0.3em; font-size: 15px; }
+/* The part Explain is talking about right now */
+.kvx-notes-body .kvx-now { background: rgba(127, 216, 255, 0.08); box-shadow: -10px 0 0 rgba(127, 216, 255, 0.08), inset 3px 0 0 #7fd8ff; padding-left: 10px; transition: background-color 0.25s var(--ease); }
+.kvx-notes-missing { color: var(--text-2); font-style: italic; }
+
+/* ---------- Explain as a lesson: the rail (right) and the teaching stage (act 1, the idea) ---------- */
+.kvx-rail { display: none; grid-area: tele; position: relative; z-index: 5; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; overflow-y: auto; padding: 18px 18px 16px; border-left: 1px solid #242733; background: #0d0f17; }
+.kvx.lesson .kvx-tele { display: none; }
+.kvx.lesson .kvx-rail { display: flex; }
+.kvx-rail-kicker { font: 700 11px var(--mono); letter-spacing: 0.16em; color: #7fd8ff; }
+.kvx-rail-title { margin: -6px 0 0 !important; padding: 0 !important; border: 0 !important; font-size: 18px !important; line-height: 1.3; color: #fff; }
+.kvx-rail-acts { list-style: none; margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; gap: 6px; }
+.kvx-rail-acts li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; color: var(--text-3); font-size: 14px; font-weight: 600; transition: background-color 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease); }
+.kvx-rail-acts li b { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #1a1f2d; color: var(--text-2); font: 700 12px var(--mono); }
+.kvx-rail-acts li b svg { width: 13px; height: 13px; }
+.kvx-rail-acts li.now { color: #fff; background: rgba(127, 216, 255, 0.08); border-color: rgba(127, 216, 255, 0.35); }
+.kvx-rail-acts li.now b { background: #7fd8ff; color: #04131c; }
+.kvx-rail-acts li.done { color: var(--text-2); }
+.kvx-rail-acts li.done b { background: rgba(61, 220, 151, 0.2); color: #3ddc97; }
+.kvx-rail-now { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; background: #121624; border: 1px solid #242a3a; }
+.kvx-rail-step { font: 600 11px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); }
+.kvx-rail-text { margin: 0 !important; font-size: 16px; line-height: 1.6; color: #eef1f8; }
+.kvx-rail-hint { margin: auto 0 0 !important; font-size: 12.5px; line-height: 1.5; color: var(--text-3); }
+
+/* Act 1: the stage lies exactly over the 3D view (same grid cell), so nothing moves or resizes;
+   the mission panel fades back. --idea-top keeps the drawing below the control bar. */
+.kvx.lesson.idea .kvx-side { opacity: 0.25; transition: opacity 0.3s var(--ease); }
+.kvx-idea { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; z-index: 6; display: flex; flex-direction: column; padding: var(--idea-top, 70px) 18px 18px; background: radial-gradient(120% 90% at 50% 30%, #182035 0%, #0b0e18 70%); opacity: 0; visibility: hidden; transition: opacity 0.3s var(--ease), visibility 0s 0.3s; }
+.kvx-idea.show { opacity: 1; visibility: visible; transition: opacity 0.3s var(--ease); }
+.kvx-idea.space { background: radial-gradient(120% 90% at 50% 40%, #0d1428 0%, #04060c 75%); }
+.kvx-idea-svg { position: relative; z-index: 1; flex: 1; min-height: 0; width: 100%; }
+.kvx-idea-3d { position: absolute; inset: calc(var(--idea-top, 70px) - 10px) 0 0; display: none; }
+.kvx-idea-3d.show { display: block; }
+.kvx-idea-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kvx-idea-labels { position: absolute; inset: 0; pointer-events: none; }
+.kvx-idea-label { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 700; color: #eef1f8; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
+.kvx-idea-label.planet { font-size: 18px; }
+.kvx-idea-label.signal { padding: 3px 9px; border-radius: 99px; background: rgba(127, 216, 255, 0.16); border: 1px solid rgba(127, 216, 255, 0.6); color: #bfeaff; font: 700 13px var(--mono); letter-spacing: 0.08em; }
+.kvx-idea-label.signal.empty { display: none; }
+.kvx-idea-label.clock { font: 700 22px var(--mono); color: #ffc94d; }
+.kvx-idea-try { position: relative; z-index: 2; display: none; flex-direction: column; align-items: center; gap: 10px; width: min(760px, 100%); margin: 6px auto 0; }
+.kvx-idea-try.show { display: flex; }
+.kvx-idea-try-head { font: 700 11px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: #ffc94d; }
+.kvx-idea-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.kvx-idea-option { min-height: 46px; padding: 0 18px; border-radius: 12px; border: 1px solid #3a4360; background: #161b2a; color: #eef1f8; font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, transform 0.15s var(--ease); }
+.kvx-idea-option:hover:not(:disabled) { border-color: #ffc94d; background: #1d2336; transform: translateY(-1px); }
+.kvx-idea-option:focus-visible { outline: 2px solid #ffc94d; outline-offset: 2px; }
+.kvx-idea-option.code { font-family: var(--mono); color: #ffd2b8; }
+.kvx-idea-option.right { border-color: #3ddc97; background: rgba(61, 220, 151, 0.14); color: #c9f7e3; }
+.kvx-idea-option.wrong { border-color: #ff6b6b; background: rgba(255, 107, 107, 0.1); animation: kvx-shake 0.4s; }
+.kvx-idea-option.fine { opacity: 0.55; }
+.kvx-idea-option:disabled { cursor: default; }
+.kvx-idea-note { min-height: 1.5em; margin: 0 !important; max-width: 640px; text-align: center; font-size: 15px; line-height: 1.5; color: var(--text-2); }
+.kvx-idea-note.right { color: #8ff0c2; }
+.kvx-idea-note.wrong { color: #ffb4b4; }
+@media (prefers-reduced-motion: reduce) { .kvx-idea-option.wrong { animation: none; } }
+
+@container (max-width: 1000px) {
+  .kvx.lesson .kvx-rail { border-left: 0; border-right: 1px solid #242733; padding: 12px 16px; gap: 10px; }
+  .kvx.lesson .kvx-rail-acts { flex-direction: row; flex-wrap: wrap; }
+  .kvx.lesson .kvx-rail-acts li { padding: 5px 8px; font-size: 13px; }
+  .kvx.lesson .kvx-rail-hint { display: none; }
+}
+@container (max-width: 720px) {
+  .kvx.lesson .kvx-rail-kicker, .kvx.lesson .kvx-rail-title { display: none; }
+  .kvx.lesson .kvx-rail-acts li span { display: none; }
+  .kvx.lesson .kvx-rail-acts li.now span { display: inline; }
+  .kvx.lesson .kvx-rail-now { padding: 10px 12px; }
+  .kvx.lesson .kvx-rail-text { font-size: 15px; }
+  .kvx.focus .kvx-idea { grid-area: auto; grid-row: 1 / 3; grid-column: 1; padding-left: 10px; padding-right: 10px; } /* phones: over the 3D view and the mission panel */
+  .kvx-idea-option { min-height: 44px; padding: 0 14px; font-size: 14px; }
+}
+/* Phones, act 1: the control bar spans the stage in two short rows instead of three. */
+@container (max-width: 720px) {
+  .kvx.lesson.idea .kvx-demo { max-width: calc(100% - 16px); }
+  .kvx.lesson.idea .kvx-demo-text { display: none; }
+}
+/* Missions 1–3: the stage is see-through, over the real 3D Mars and rover. A soft shade at the top
+   keeps the instruction cards readable; the game's own on-map buttons step back meanwhile. */
+.kvx-idea.live { background: linear-gradient(180deg, rgba(8, 10, 18, 0.62) 0%, rgba(8, 10, 18, 0.18) 34%, rgba(8, 10, 18, 0) 60%); }
+.kvx-idea.live.dim { background: rgba(8, 10, 18, 0.8); }
+.kvx-idea.live .kvx-idea-try { margin-top: auto; padding: 12px 14px; border-radius: 16px; background: rgba(10, 13, 22, 0.88); border: 1px solid #2a3147; }
+.kvx.lesson.idea .kvx-pad, .kvx.lesson.idea .kvx-act, .kvx.lesson.idea .kvx-hud, .kvx.lesson.idea .kvx-legend { opacity: 0; transition: opacity 0.3s var(--ease); }
+/* Explain, cinematic: the rail is a chapter list (no paragraph to read), subtitles are optional. */
+.kvx-rail-now { display: none !important; }
+.kvx-rail-acts .kvx-rail-group { padding: 10px 2px 2px; border: 0; background: none; font: 700 10.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); }
+.kvx-rail-acts .kvx-rail-group:first-child { padding-top: 0; }
+.kvx-rail-acts li span { display: flex; flex-direction: column; min-width: 0; }
+.kvx-rail-acts li small { font-size: 11.5px; font-weight: 500; color: var(--text-3); }
+.kvx-rail-hint { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.kvx-rail-cc { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #2c3242; background: #141824; color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+.kvx-rail-cc:hover { border-color: #3d4560; color: #fff; }
+.kvx-rail-cc[aria-pressed="true"] { color: #7fd8ff; border-color: rgba(127, 216, 255, 0.5); }
+.kvx-rail-cc svg { width: 15px; height: 15px; }
+.kvx-idea-cc { display: none; position: absolute; left: 50%; bottom: 14px; z-index: 3; max-width: min(720px, calc(100% - 24px)); margin: 0 !important; padding: 8px 14px; border-radius: 10px; background: rgba(6, 8, 14, 0.82); color: #f4f6fb; font-size: 15px; line-height: 1.45; text-align: center; transform: translateX(-50%); pointer-events: none; }
+.kvx-idea.cc .kvx-idea-cc { display: block; }
+.kvx-idea.cc .kvx-idea-try.show ~ .kvx-idea-cc { display: none; } /* a try box needs the room; the voice still speaks */
+.kvx-idea.picking { cursor: crosshair; }
+.kvx-idea-option.picked { border-color: #7fd8ff; background: rgba(127, 216, 255, 0.12); }
+.kvx-idea-note.info { color: #bfeaff; }
+/* Narrower layouts: the rail sits in a short slot, so it shows only the chapter that is on. */
+@container (max-width: 1000px) {
+  .kvx.lesson .kvx-rail-acts .kvx-rail-group, .kvx.lesson .kvx-rail-acts li:not(.now) { display: none; }
+  .kvx.lesson .kvx-rail-hint { display: flex; }
+  .kvx.lesson .kvx-rail-hint span { display: none; }
+}
+.kvx-idea-note.ask { color: #ffc94d; font-weight: 700; font-size: 16px; }
+.kvx-idea-options:empty { display: none; }
+
+/* Level mode (a journey level): one mission, so the mission tabs step aside. */
+.kvx.level .kvx-tabs { display: none; }

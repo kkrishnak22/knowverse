@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GLOSSARY, findTerms, lookupTerm } from '../js/glossary.js';
+import { GLOSSARY, findTerms, lookupTerm } from '../js/data/glossary.js';
 
 const ids = (text, seen) => findTerms(text, seen).filter((s) => s.id).map((s) => `${s.id}:${s.text}`);
 

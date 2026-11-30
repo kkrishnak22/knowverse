@@ -2,11 +2,11 @@
 title: What is Python, and why learn it?
 type: subtopic
 category: Python
-parent: Module 0 · Before you code
+parent: Chapter 2 · Before you code
 description: Python is a programming language that reads almost like English.
 tags: [python, basics]
 lesson: true
-order: 2
+order: 6
 status: draft
 updated: 2026-11-16
 ---

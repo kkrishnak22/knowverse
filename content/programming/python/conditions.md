@@ -2,11 +2,11 @@
 title: Conditions
 type: subtopic
 category: Python
-parent: Module 1 · The basics
+parent: Chapter 3 · The basics
 description: if, elif and else let your program choose which lines to run.
 tags: [python, conditions, if]
 lesson: true
-order: 9
+order: 13
 status: draft
 updated: 2026-11-16
 ---

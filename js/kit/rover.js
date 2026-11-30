@@ -33,27 +33,41 @@
 // The rules live in ./rover/missions.js (unit-tested); the 3D world in ./rover/scene.js, loaded
 // only when the game scrolls into view.
 
-import { h, fill, icon } from '../ui.js';
+import { h, fill, icon } from '../core/ui.js';
 import { frameLoop, ACTIVE, IDLE } from '../engine/loop.js';
-import { MISSIONS, definition, localizeMission, simulate, parseProgram, toPython, report } from './rover/missions.js';
+import { createFlights } from '../engine/flight.js';
+import { MISSIONS, definition, localizeMission, simulate, route, parseProgram, toPython, report } from './rover/missions.js';
 import { STRINGS } from './rover/strings.js';
-import { translator, getLang, htmlLang, setLang } from '../i18n.js';
-import { createDirector, Cancelled, StepRewind, StepAdvance } from './rover/demo.js';
-import { termify, termButton, isSeen } from '../words.js';
-import { GLOSSARY, BY_ID, wordText } from '../glossary.js';
+import { translator, getLang, htmlLang, setLang } from '../core/i18n.js';
+import { createDirector, Interrupted } from './rover/demo.js';
+import { TEACH, IDEA, clipId, ideaClipId } from './rover/teach.js';
+import { createIdeaStage } from './rover/ideas.js';
+import { textKey } from '../core/lesson.js';
+import { renderMarkdown } from '../core/markdown.js';
+import { vault, inLang } from '../core/store.js';
+import { hydrate } from './blocks.js';
+
+/** The reading notes for each mission (content/programming/mission-control/). */
+// A mission's notes: the level note with `level: rover` and `mission: n` (wherever it lives).
+const missionNote = (i) => vault.notes.find((n) => n.level === 'rover' && n.mission === i + 1) || null;
+import { termify, termButton, isSeen } from '../overlays/words.js';
+import { GLOSSARY, BY_ID, wordText } from '../data/glossary.js';
 
 // Words this game underlines, for its Words list (see js/glossary.js).
 const WORDS = GLOSSARY.filter((g) => g.tags?.includes('rover')).map((g) => g.id);
 
 const t = translator(STRINGS);
-const KEY_GLYPHS = ['↑ ← →', '⌫', 'Enter', 'Space', 'R', 'V', '+ −', '?', 'Esc']; // labels: t('keys')
+const KEY_GLYPHS = ['↑ ← →', '⌫', 'Enter', 'Space', 'R', 'V', '+ −', '?', 'E', 'N', 'Esc']; // labels: t('keys')
 const KEY_FOR = { forward: '↑', left: '←', right: '→' };
+/** A real keyboard is likely (mouse or trackpad). Phones and tablets get no keyboard advice. */
+const hasKeyboard = () => Boolean(globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches);
 
 const CMD = {
   forward: { label: 'forward()', ico: 'arrowUp' },
   left: { label: 'left()', ico: 'turnLeft' },
   right: { label: 'right()', ico: 'turnRight' },
 };
+const CC_KEY = 'kvx-cc'; // Explain's subtitles: '1' when on
 const SPEEDS = [{ ms: 820 }, { ms: 500 }, { ms: 260 }]; // labels: t('speeds')
 
 // ---------------------------------------------------------------- sound
@@ -113,7 +127,16 @@ function createSound() {
 
 // ---------------------------------------------------------------- the game
 
-export function mountRover(el) {
+/**
+ * @param {HTMLElement} el
+ * @param {string} [src]  The block's text (unused: the game needs no settings).
+ * @param {{ mission: number, onProgress?: (part: 'idea'|'try'|'quiz') => void, onFinish?: () => void, onExit?: () => void }} [level]
+ *   Level mode (a level of the journey, js/kit/journey/level.js): the game opens on one mission
+ *   (index), across the window, and plays Explain at once; mission tabs are hidden; it reports
+ *   each part for the level's stars (Explain watched, flag reached, checkpoint answered), its last
+ *   button finishes the level, and leaving the game goes back to the journey map.
+ */
+export function mountRover(el, src = '', level = null) {
   const sfx = createSound();
   const listeners = new AbortController();
   const timers = new Set();
@@ -142,6 +165,7 @@ export function mountRover(el) {
   let placeholder = null; // keeps the game's place in the page while it is in focus mode
   let demoing = false;
   let cancelPick = null; // ends a pending mission 4 prediction
+  const arriving = new Set(); // program slots whose command is still flying in (shown when it lands)
   const unlocked = new Set(); // missions whose checkpoint was answered
   const solved = new Set(); // missions where the rover reached the flag
   let dockKind = null; // 'check' while the checkpoint panel has content, else null
@@ -154,7 +178,37 @@ export function mountRover(el) {
   const tabs = h('nav', { class: 'kvx-tabs' });
   const viewBtn = h('button', { class: 'kvx-tool', type: 'button', onclick: () => setView(view === 'mission' ? 'plan' : 'mission') });
   const soundBtn = h('button', { class: 'kvx-tool', type: 'button', onclick: () => (sfx.toggle(), renderTools()) });
+  const pathBtn = h('button', { class: 'kvx-tool', type: 'button', onclick: () => togglePath() });
+  let showPath = true; // draw where the program will drive (remembered)
+  try {
+    showPath = localStorage.getItem('knowverse.path') !== 'off';
+  } catch {
+    /* storage blocked: keep the default */
+  }
+  let subtitlesOn = (() => {
+    try {
+      return localStorage.getItem(CC_KEY) === '1';
+    } catch {
+      return false;
+    }
+  })(); // Explain's subtitles (CC), see toggleSubtitles()
+  let pathKey = ''; // what the drawn route was made from, so it is only rebuilt when that changes
   const helpBtn = h('button', { class: 'kvx-tool', type: 'button', onclick: () => runDemo() });
+  const teachBtn = h('button', { class: 'kvx-tool', type: 'button', onclick: () => runTeach() });
+  const notesBtn = h('button', { class: 'kvx-tool', type: 'button', onclick: () => setNotesOpen(!notesOpen) });
+  // The notes panel: slides in from the right, expands to fill the game for reading.
+  const notesTitle = h('h3', { class: 'kvx-notes-title' });
+  const notesKicker = h('span', { class: 'kvx-notes-kicker' });
+  const notesExpand = h('button', { class: 'kvx-notes-btn', type: 'button', onclick: () => setNotesFull(!notesFull) });
+  const notesClose = h('button', { class: 'kvx-notes-btn', type: 'button', onclick: () => setNotesOpen(false) });
+  const notesBody = h('div', { class: 'kvx-notes-body prose' });
+  const notesPanel = h('aside', { class: 'kvx-notes', 'data-overlay': '', inert: true },
+    h('header', { class: 'kvx-notes-head' }, h('div', { class: 'kvx-notes-names' }, notesKicker, notesTitle), notesExpand, notesClose),
+    notesBody);
+  let notesOpen = false;
+  let notesFull = false;
+  let notesFor = ''; // which mission and language the panel shows
+  let unhydrateNotes = null;
   const focusBtn = h('button', { class: 'kvx-tool', type: 'button', onclick: () => (focused ? exitFocus() : enterFocus()) });
   const fullBtn = h('button', { class: 'kvx-tool', type: 'button', onclick: () => toggleFullscreen() });
   // In focus mode the game covers the top bar, so it carries its own language switch.
@@ -175,13 +229,14 @@ export function mountRover(el) {
     },
   });
   const demoSkip = h('button', { class: 'kvx-btn small', type: 'button', onclick: () => stopDemo() });
-  const demoBar = h('div', { class: 'kvx-demo' }, h('b', {}, 'DEMO'), demoStep, demoText, demoPrevBtn, demoPauseBtn, demoNextBtn, demoSpeedBtn, demoSkip);
+  const demoTag = h('b', {}, 'DEMO'); // DEMO, or EXPLAIN for the teacher walk-through
+  const demoBar = h('div', { class: 'kvx-demo' }, demoTag, demoStep, demoText, demoPrevBtn, demoPauseBtn, demoNextBtn, demoSpeedBtn, demoSkip);
   // On-screen game controls, like a mobile game: an arrow pad that adds commands, and action buttons.
   const padBtn = (cls, ico, fn) => h('button', { class: cls, type: 'button', onclick: fn }, icon(ico));
   const padKeys = {
-    forward: padBtn('up', 'arrowUp', () => addCommand('forward')),
-    left: padBtn('left', 'turnLeft', () => addCommand('left')),
-    right: padBtn('right', 'turnRight', () => addCommand('right')),
+    forward: padBtn('up', 'arrowUp', (e) => addCommand('forward', e.currentTarget)),
+    left: padBtn('left', 'turnLeft', (e) => addCommand('left', e.currentTarget)),
+    right: padBtn('right', 'turnRight', (e) => addCommand('right', e.currentTarget)),
   };
   const padUndo = padBtn('down', 'undo', () => undoCommand());
   const pad = h('div', { class: 'kvx-pad', role: 'group' }, h('i', { class: 'kvx-pad-hub' }), padKeys.forward, padKeys.left, padKeys.right, padUndo);
@@ -238,7 +293,19 @@ export function mountRover(el) {
   // While a demo plays, this catches clicks so the player cannot fight the ghost cursor.
   const shield = h('div', { class: 'kvx-shield' });
   // Mission and controls on the left, the 3D view in the centre, telemetry on the right.
-  const main = h('div', { class: 'kvx-main' }, side, stage, tele, shield);
+  // Explain's lesson rail: while Explain runs it takes telemetry's place and shows the three acts
+  // (the idea, the screen, your turn) and what the teacher is saying.
+  const railTitle = h('h3', { class: 'kvx-rail-title' });
+  const railActs = h('ol', { class: 'kvx-rail-acts' });
+  const railStep = h('span', { class: 'kvx-rail-step' });
+  const railText = h('p', { class: 'kvx-rail-text', 'aria-live': 'polite' });
+  const rail = h('aside', { class: 'kvx-rail', 'aria-label': 'Explain' },
+    h('span', { class: 'kvx-rail-kicker' }), railTitle, railActs,
+    h('div', { class: 'kvx-rail-now' }, railStep, railText),
+    h('p', { class: 'kvx-rail-hint' }));
+  const main = h('div', { class: 'kvx-main' }, side, stage, tele, rail, shield);
+  // The teaching stage: Explain's first act draws the idea here, over the 3D view.
+  const ideaStage = createIdeaStage(main);
   // The checkpoint panel: glass, slides up over the game, folds to a pill. Never blocks play.
   const dockKicker = h('span', { class: 'kvx-dock-kicker' });
   const dockTitle = h('h3', { class: 'kvx-dock-title' });
@@ -269,11 +336,12 @@ export function mountRover(el) {
     h('header', { class: 'kvx-head' },
       brand,
       tabs,
-      h('div', { class: 'kvx-head-right' }, helpBtn, viewBtn, soundBtn, langBtn, fullBtn, focusBtn)),
+      h('div', { class: 'kvx-head-right' }, teachBtn, notesBtn, helpBtn, viewBtn, pathBtn, soundBtn, langBtn, fullBtn, focusBtn)),
     h('div', { class: 'kvx-def' }, defNote, def),
-    main, dock, dockPill, final, cover);
+    main, dock, dockPill, final, notesPanel, cover);
   el.append(root);
   const director = createDirector(root);
+  const flights = createFlights(root, { className: 'kvx-fly' }); // commands gliding into the program
   let lastDebrief = null; // [sim, run] of the checkpoint on show, to redraw it in another language
 
   // ---------------------------------------------------------------- rendering helpers
@@ -292,6 +360,15 @@ export function mountRover(el) {
     tabs.setAttribute('aria-label', t('missions'));
     fill(helpBtn, icon('play'), t('howToPlay'));
     helpBtn.title = t('howTitle');
+    fill(teachBtn, icon('learn'), t('teachBtn'));
+    teachBtn.title = t('teachTitle');
+    fill(notesBtn, icon('book'), t('notesBtn'));
+    notesBtn.title = t('notesTitle');
+    notesKicker.textContent = t('notesKicker');
+    fill(notesClose, icon('x'));
+    notesClose.title = notesClose.ariaLabel = t('notesClose');
+    notesPanel.setAttribute('aria-label', t('notesTitle'));
+    drawNotesExpand();
     fill(langBtn, icon('globe'), t('langSwitch'));
     langBtn.title = t('langSwitchTitle');
     fill(fullBtn, icon('fit'), t('fullScreen'));
@@ -303,7 +380,7 @@ export function mountRover(el) {
     demoNextBtn.textContent = t('demoNext');
     demoSpeedBtn.title = t('demoSpeedTitle');
     demoSkip.textContent = t('skipEsc');
-    director.setHints({ paused: t('demoPausedHint'), step: t('demoStepHint') });
+    director.setHints({ paused: t('demoPausedHint'), step: t('demoStepHint'), hover: t('demoHoverHint') });
     syncDemoControls();
     tip(padKeys.forward, t('padAdd', 'forward', '↑'));
     tip(padKeys.left, t('padAdd', 'left', '←'));
@@ -354,6 +431,12 @@ export function mountRover(el) {
     fill(soundBtn, icon(sfx.on ? 'sparkles' : 'x'), sfx.on ? t('soundOn') : t('soundOff'));
     viewBtn.classList.toggle('on', view === 'plan');
     soundBtn.classList.toggle('on', sfx.on);
+    // Mission 4 is about working the route out in your head, so the preview stays off there.
+    const hidden = Boolean(m().delay);
+    fill(pathBtn, icon('arrowRight'), showPath && !hidden ? t('pathOn') : t('pathOff'));
+    pathBtn.classList.toggle('on', showPath && !hidden);
+    pathBtn.disabled = hidden;
+    pathBtn.title = hidden ? t('pathHidden') : t('pathTitle');
     fill(focusBtn, icon(focused ? 'x' : 'unfold'), focused ? t('exitFocus') : t('focusMode'));
     focusBtn.title = focused ? t('focusOnTitle') : t('focusOffTitle');
     fullBtn.hidden = !focused || !document.fullscreenEnabled;
@@ -391,6 +474,7 @@ export function mountRover(el) {
   /** Slide the checkpoint panel up. It never blocks the game. */
   function showDock(kind, kicker, title, body, pill) {
     dockKind = kind;
+    dock.classList.toggle('turn', kind === 'turn'); // the smaller "Your turn" panel
     dockKicker.textContent = kicker;
     dockTitle.textContent = title;
     fill(dockBody, body);
@@ -483,21 +567,58 @@ export function mountRover(el) {
     }, icon(c.ico), c.label, where === 'palette' && m().mode === 'build' && h('kbd', {}, KEY_FOR[cmd]));
   }
 
-  function clickChip(where, index, cmd) {
+  /**
+   * Add or remove a command. `from` is the element it was picked from (a command, a pad button);
+   * leave it out to use the command's own button, or pass false for no animation (a drag-and-drop
+   * already showed the move).
+   */
+  function clickChip(where, index, cmd, from) {
     if (!canEdit()) return;
+    if (!demoing) dismissTurn();
+    const order = m().mode === 'order';
+    flights.finishAll(); // anything still in the air lands before the program changes
+    let source = from;
     if (where === 'palette') {
       if (program.length >= 30) return;
+      source ??= controls.querySelector(`.kvx-palette .kvx-chip[data-cmd="${cmd}"]`);
       program.push(cmd);
       sfx.add();
     } else if (where === 'pool') {
+      source ??= controls.querySelectorAll('.kvx-pool .kvx-chip')[index];
       program.push(pool.splice(index, 1)[0]);
       sfx.add();
     } else {
+      source ??= programChips()[index];
       const [removed] = program.splice(index, 1);
-      if (m().mode === 'order') pool.push(removed);
+      if (order) pool.push(removed);
       sfx.remove();
     }
+    const fromRect = source ? source.getBoundingClientRect() : null;
+    const look = source && source.classList?.contains('kvx-chip') ? source : null; // source may be false (no animation)
+    if (where !== 'program' && fromRect) arriving.add(program.length - 1);
     renderControls();
+    if (!fromRect) return;
+    if (where === 'program') {
+      // Back where it came from: the mixed-up pile, or the command it was copied from.
+      const home = order ? [...controls.querySelectorAll('.kvx-pool .kvx-chip')].at(-1) : controls.querySelector(`.kvx-palette .kvx-chip[data-cmd="${cmd}"]`);
+      flights.fly(fromRect, home, { look, leave: true });
+    } else {
+      const slot = program.length - 1;
+      flights.fly(fromRect, programChips()[slot], { look, onLand: () => land(slot) });
+    }
+  }
+
+  const programChips = () => [...controls.querySelectorAll('.kvx-program:not(.kvx-pool) .kvx-chip')];
+
+  /** The command's copy has arrived: show the real one in its slot, with a small settle. */
+  function land(slot) {
+    arriving.delete(slot);
+    const li = controls.querySelectorAll('.kvx-program:not(.kvx-pool) > li')[slot];
+    if (!li) return;
+    li.classList.remove('kvx-arriving');
+    li.classList.remove('kvx-landed');
+    void li.offsetWidth;
+    li.classList.add('kvx-landed');
   }
 
   /** Make a list accept dropped chips, inserting where the pointer is. */
@@ -540,27 +661,63 @@ export function mountRover(el) {
     });
   }
 
+  /**
+   * Draw where the current program would drive, from the start (route() in missions.js).
+   * Hidden while the rover runs, after a win, in mission 4, and when the player turns it off.
+   */
+  function updatePath() {
+    if (!scene) return;
+    const mission = m();
+    let cmds = program;
+    if (mission.mode === 'code') {
+      const parsed = parseProgram(code, getLang());
+      cmds = parsed.ok ? parsed.cmds.map((c) => c.cmd) : []; // a typo draws nothing rather than a wrong route
+    }
+    const show = showPath && !mission.delay && !busy && !exec && !won && cmds.length > 0; // exec: mid-run (step by step)
+    const key = show ? `${mi}|${cmds.join(',')}` : '';
+    if (key === pathKey) return;
+    pathKey = key;
+    const r = show ? route(mission, cmds) : null;
+    scene.setPath(r);
+    root.dataset.route = r ? (r.blocked ? 'blocked' : 'clear') : 'hidden'; // for the sweep and styling
+  }
+
+  function togglePath() {
+    showPath = !showPath;
+    try {
+      localStorage.setItem('knowverse.path', showPath ? 'on' : 'off');
+    } catch {
+      /* storage blocked: it still works for this visit */
+    }
+    renderTools();
+    updatePath();
+  }
+
   function renderControls() {
+    updatePath();
     const mission = m();
     const edit = canEdit();
     let body;
     if (mission.mode === 'code') {
       const highlight = exec ? exec.lineOf[Math.min(exec.i, exec.lineOf.length - 1)] : -1;
       body = [
-        h('div', { class: 'kvx-hint cmd' }, termify(t('hintInsert'))),
+        h('div', { class: 'kvx-hint cmd' }, termify(hasKeyboard() ? t('hintInsertType') : t('hintInsert'))),
         h('div', { class: 'kvx-palette' }, ['forward()', 'left()', 'right()', 'forward(3)'].map((s) =>
           h('button', { class: 'kvx-ins', type: 'button', disabled: !edit, title: s === 'forward(3)' ? wordText(BY_ID.get('argument'), getLang()).short : t('cmdTip')[s.slice(0, -2)], onclick: () => insert(s) }, s))),
         h('div', { class: 'kvx-hint prog' }, termify(t('hintLines'))),
         exec
           ? h('pre', { class: 'kvx-code' }, code.split('\n').map((line, i) => h('div', { class: `kvx-ln ${i === highlight ? 'on' : ''}` }, h('span', {}, String(i + 1)), line || ' ')))
-          : h('textarea', { class: 'kvx-text', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': t('programAria'), readOnly: !edit, oninput: (e) => (code = e.target.value) }),
+          : h('textarea', { class: 'kvx-text', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': t('programAria'), placeholder: t('codePlaceholder'), readOnly: !edit, oninput: (e) => ((code = e.target.value), dismissTurn(), updatePath()) }),
       ];
     } else {
       const current = exec && busy ? exec.lineOf[exec.i] : -1;
       const progList = h('ol', { class: 'kvx-program' },
         program.length
-          ? program.map((c, i) => h('li', { class: i === current ? 'running' : '' }, chip(c, 'program', i)))
-          : h('li', { class: 'kvx-empty' }, mission.mode === 'order' ? t('emptyOrder') : t('emptyBuild')));
+          ? program.map((c, i) => h('li', { class: `${i === current ? 'running' : ''} ${arriving.has(i) ? 'kvx-arriving' : ''}` }, chip(c, 'program', i)))
+          : h('li', { class: 'kvx-empty' },
+            h('span', {}, mission.mode === 'order' ? t('emptyOrder') : t('emptyBuild')),
+            // Said where the player is looking when they start: the keyboard works too.
+            hasKeyboard() && h('span', { class: 'kvx-empty-keys' }, t('keysBefore'), ' ', h('kbd', {}, '↑'), h('kbd', {}, '←'), h('kbd', {}, '→'), ' ', t('keysAfter'))));
       dropZone(progList, 'program');
       if (mission.mode === 'order') {
         const poolList = h('ol', { class: 'kvx-program kvx-pool' },
@@ -615,16 +772,16 @@ export function mountRover(el) {
   }
 
   /** Add a command from the arrow pad or the keyboard, whatever kind of editor this mission uses. */
-  function addCommand(cmd) {
+  function addCommand(cmd, from) {
     if (!canEdit()) return;
     const mode = m().mode;
-    if (mode === 'code') return insert(`${cmd}()`);
+    if (mode === 'code') return insert(`${cmd}()`, from);
     if (mode === 'order') {
       const i = pool.indexOf(cmd);
-      if (i >= 0) clickChip('pool', i, cmd);
+      if (i >= 0) clickChip('pool', i, cmd, from);
       return;
     }
-    clickChip('palette', 0, cmd);
+    clickChip('palette', 0, cmd, from);
   }
 
   /** Take the last command off the program (back into the mixed-up pile in mission 2). */
@@ -633,8 +790,12 @@ export function mountRover(el) {
     clickChip('program', program.length - 1, program[program.length - 1]);
   }
 
-  function insert(s) {
+  function insert(s, from) {
     if (!canEdit()) return;
+    flights.finishAll();
+    const source = from || [...controls.querySelectorAll('.kvx-ins')].find((b) => b.textContent === s);
+    const fromRect = source?.getBoundingClientRect();
+    const look = source && source.classList?.contains('kvx-ins') ? source : null;
     const ta = controls.querySelector('textarea');
     const a = ta.selectionStart;
     const b = ta.selectionEnd;
@@ -651,6 +812,7 @@ export function mountRover(el) {
     const fresh = controls.querySelector('textarea');
     fresh?.focus();
     fresh?.setSelectionRange(caret, caret);
+    if (fromRect) flights.fly(fromRect, fresh, { look, leave: true }); // the line glides into the editor
   }
 
   // ---------------------------------------------------------------- missions
@@ -661,6 +823,8 @@ export function mountRover(el) {
   }
 
   function loadMission(i) {
+    flights.finishAll();
+    dismissTurn();
     mi = i;
     const mission = m();
     won = false;
@@ -678,10 +842,71 @@ export function mountRover(el) {
     addLog(t('linkUp'), 'acc');
     scene?.setMission(mission);
     renderDefinition();
+    renderTools(); // the Path button is off in mission 4
     renderControls();
   }
 
+  // ---------------------------------------------------------------- notes panel
+
+  /** Show the current mission's note (in the game's language) in the panel, with its diagrams. */
+  function renderNotes() {
+    const key = `${mi}|${getLang()}`;
+    if (notesFor === key) return;
+    notesFor = key;
+    unhydrateNotes?.();
+    unhydrateNotes = null;
+    const note = missionNote(mi);
+    if (!note) {
+      notesTitle.textContent = m().title;
+      fill(notesBody, h('p', { class: 'kvx-notes-missing' }, t('notesMissing')));
+      return;
+    }
+    const view = inLang(note);
+    notesTitle.textContent = view.title;
+    fill(notesBody,
+      getLang() === 'te' && !note.te && h('p', { class: 'kvx-notes-missing' }, t('notesUntranslated')),
+      h('div', { html: renderMarkdown(view.body).html }));
+    unhydrateNotes = hydrate(notesBody);
+    notesBody.scrollTop = 0;
+  }
+
+  function setNotesOpen(on) {
+    notesOpen = on;
+    if (on) {
+      renderNotes();
+      root.style.setProperty('--kvx-head-h', `${root.querySelector('.kvx-head')?.offsetHeight || 0}px`);
+    } else setNotesFull(false);
+    notesPanel.classList.toggle('open', on);
+    root.classList.toggle('notes-open', on);
+    notesPanel.inert = !on;
+    notesBtn.classList.toggle('on', on);
+    notesBtn.setAttribute('aria-pressed', String(on));
+  }
+
+  function setNotesFull(on) {
+    notesFull = on && notesOpen;
+    notesPanel.classList.toggle('full', notesFull);
+    drawNotesExpand();
+  }
+
+  function drawNotesExpand() {
+    fill(notesExpand, icon(notesFull ? 'fold' : 'unfold'));
+    notesExpand.title = notesExpand.ariaLabel = notesFull ? t('notesCollapse') : t('notesExpand');
+  }
+
+  /** Mark the part of "The idea" that Explain is talking about (step i), and bring it into view. */
+  function markNote(i) {
+    for (const el of notesBody.querySelectorAll('.kvx-now')) el.classList.remove('kvx-now');
+    const head = i == null ? null : notesBody.querySelectorAll('h3')[i];
+    if (!head) return;
+    for (let el = head; el && (el === head || !/^H[23]$/.test(el.tagName)); el = el.nextElementSibling) el.classList.add('kvx-now');
+    const reduce = matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const top = head.getBoundingClientRect().top - notesBody.getBoundingClientRect().top + notesBody.scrollTop - 12;
+    notesBody.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+  }
+
   function renderMissionText() {
+    if (notesOpen) renderNotes(); // the panel follows the mission and the language
     const mission = m();
     missionKicker.textContent = t('kicker', mi + 1, MISSIONS.length);
     missionTitle.textContent = mission.title;
@@ -740,6 +965,8 @@ export function mountRover(el) {
 
   async function runAll() {
     if (busy || won) return;
+    if (!demoing) dismissTurn();
+    flights.finishAll(); // the program runs as the player sees it, every command in its slot
     if (!focused) enterFocus(); // a run is watched: open the game across the window first
     showTele('log');
     const mission = m();
@@ -821,6 +1048,7 @@ export function mountRover(el) {
       addLog(t('success'), 'ok');
       scene?.celebrate();
       solved.add(mi);
+      level?.onProgress?.('try');
       later(() => debrief(sim, { cmds, runs, lines }), 1100);
     } else if (!demoing) {
       if (!sim.crashed) {
@@ -918,6 +1146,7 @@ export function mountRover(el) {
 
   function exitFocus() {
     if (!focused) return;
+    if (level) return void level.onExit?.(); // a level lives in focus mode; leaving it leaves the level
     if (document.fullscreenElement === root) document.exitFullscreen?.().catch(() => {});
     focused = false;
     root.classList.remove('focus');
@@ -938,6 +1167,7 @@ export function mountRover(el) {
 
   /** Back to an untouched mission: empty program, rover at the start, fresh telemetry. */
   function resetEditor(message) {
+    flights.finishAll();
     const mission = m();
     won = false;
     exec = null;
@@ -1014,7 +1244,7 @@ export function mountRover(el) {
         run: async (step, total) => {
           explain(t('d').buildDrag, step, total, 'forward()');
           await director.drag(find('.kvx-palette .kvx-chip[data-cmd="forward"]'), programList(), 1200);
-          clickChip('palette', 0, 'forward');
+          clickChip('palette', 0, 'forward', false); // the drag already showed the move
           await pauseRead(1600);
         },
         setup: () => program.push('forward'),
@@ -1188,24 +1418,292 @@ export function mountRover(el) {
     ];
   }
 
-  async function runBeats(beats) {
-    demoBeat = 0;
-    while (demoBeat < beats.length) {
-      demoPrevBtn.disabled = demoBeat === 0;
-      director.resetStep();
-      try {
-        await beats[demoBeat].run(demoBeat + 1, beats.length);
-        demoBeat++;
-      } catch (err) {
-        if (err instanceof StepAdvance) demoBeat = Math.min(beats.length, demoBeat + 1);
-        else if (err instanceof StepRewind) demoBeat = Math.max(0, demoBeat - 1);
-        else throw err;
-        cancelPick?.();
-        resetEditor();
-        for (let k = 0; k < demoBeat; k++) beats[k].setup?.();
-        renderControls();
-      }
+  // ---------------------------------------------------------------- Explain (teacher walk-through)
+
+  // Recorded voice per language: English in assets/voice/rover/, Telugu in assets/voice/rover/te/.
+  const VOICE_DIR = { en: '', te: 'te/' };
+  const teachVoice = {}; // language → Promise of that folder's voice.json (fetched on first Explain)
+  const teachAudio = new Map(); // language + clip id → <audio>, made one step ahead so the voice starts at once
+  let speaking = null; // the clip playing now
+
+  const voiceUrl = (lang, file) => new URL(`../../assets/voice/rover/${VOICE_DIR[lang]}${file}`, import.meta.url).href;
+  function loadVoice(lang) {
+    if (!(lang in VOICE_DIR)) return Promise.resolve(null);
+    teachVoice[lang] ??= fetch(voiceUrl(lang, 'voice.json')).then((r) => (r.ok ? r.json() : null), () => null);
+    // A missing or failed manifest is asked for again on the next Explain, not remembered as "none".
+    return teachVoice[lang].then((v) => (v || delete teachVoice[lang], v));
+  }
+  /** The recording `id` in the current language, only if it says exactly `caption` (the text shown). */
+  function clipFor(voice, lang, id, caption) {
+    const clip = voice?.clips?.[id];
+    if (!clip || !clip.seconds || clip.key !== textKey(caption)) return null;
+    const k = `${lang}:${id}`;
+    if (!teachAudio.has(k)) {
+      const a = new Audio(voiceUrl(lang, clip.file));
+      a.preload = 'auto';
+      teachAudio.set(k, a);
     }
+    return { audio: teachAudio.get(k), ms: clip.seconds * 1000 };
+  }
+  function hushTeach() {
+    if (!speaking) return;
+    speaking.pause();
+    speaking.currentTime = 0;
+    speaking = null;
+  }
+
+  /** What a step points at: a thing on the map, or a part of the screen (never something hidden). */
+  function teachTarget(at) {
+    const mission = m();
+    const tile = (p) => p && scene && tilePoint({ x: p[0], y: p[1] });
+    const el = {
+      palette: () => find('.kvx-palette'),
+      pool: () => find('.kvx-pool'),
+      program: () => (mission.mode === 'code' ? find('textarea') || find('.kvx-code') : programList()),
+      run: () => runFab,
+      telemetry: () => log,
+      definition: () => find('.kvx-def'),
+    }[at]?.();
+    if (el) return el.getClientRects().length && el.getBoundingClientRect().width ? el : tile(mission.start);
+    return tile({ rover: mission.start, goal: mission.goal, sample: mission.sample, rock: mission.rocks[0] }[at]) || tile(mission.start);
+  }
+
+  /**
+   * Explain: a short lesson in three acts, like a teacher.
+   *   1. The idea (IDEA in rover/teach.js): taught on the teaching stage (rover/ideas.js) with an
+   *      everyday picture and a "try it" moment, before anything on screen is mentioned.
+   *   2. The screen (TEACH): the cursor moves to each thing, the spotlight shows it.
+   *   3. Your turn: the last step hands over and the "Your turn" panel says what to do.
+   * The rail on the right shows the acts and what is being said; a recorded voice reads it.
+   * Everything runs on the demo's timeline (pause, slow, back, next, skip, hover to pause) and the
+   * player's work is never touched.
+   */
+  async function runTeach() {
+    if (demoing || busy) return;
+    played = true;
+    setDockOpen(false);
+    enterFocus();
+    await sceneReady;
+    if (disposed || demoing) return;
+    const lang = getLang();
+    const voice = await loadVoice(lang);
+    if (disposed || demoing) return;
+    const mi0 = mi;
+    exec = null; // a run being stepped through ends here: the lesson moves the rover
+    demoing = true;
+    root.classList.add('demoing', 'lesson');
+    demoTag.textContent = t('teachTag');
+    setNotesOpen(false); // the rail takes the right-hand column while Explain runs
+    ideaStage.warm(mi0);
+    director.start({
+      hints: { paused: t('demoPausedHint'), step: t('demoStepHint'), hover: t('demoHoverHint') },
+      onState: (s) => {
+        syncDemoControls();
+        if (speaking) s.paused ? speaking.pause() : speaking.play().catch(() => {}); // the voice pauses with the caption
+      },
+    });
+
+    const idea = IDEA[mi0] || [];
+    const steps = TEACH[mi0];
+    const caption = (line) => (lang === 'te' ? line.te : line.en);
+    // Start the voice for one line; returns how long to keep the line up and whether it is voiced.
+    const speak = (id, text, nextId, nextText) => {
+      const clip = clipFor(voice, lang, id, text);
+      if (nextId) clipFor(voice, lang, nextId, nextText); // fetch the next sentence meanwhile
+      if (clip) {
+        speaking = clip.audio;
+        speaking.currentTime = 0;
+        speaking.play().catch(() => {});
+      }
+      // Without a recording, the line stays up for about the time it takes to read.
+      return { ms: clip ? clip.ms + 400 : Math.max(2800, text.split(/\s+/).length * 340), voiced: Boolean(clip) };
+    };
+    const lessonTitles = idea.map((b) => (lang === 'te' ? b.title?.te : b.title?.en) || '');
+    const show = (index, n, total) => {
+      drawRail(index, idea.length, steps.length, lessonTitles);
+      demoStep.textContent = t('demoStepLabel', n, total);
+    };
+
+    const ideaBeats = idea.map((beat, bi) => ({
+      run: async (n, total) => {
+        const text = caption(beat);
+        root.classList.add('idea');
+        // Keep the drawing below the control bar, however many rows it wraps to on this screen.
+        ideaStage.el.style.setProperty('--idea-top', `${Math.round(demoBar.offsetTop + demoBar.offsetHeight + 14)}px`);
+        ideaStage.show(true);
+        director.pointer(false);
+        show(bi, n, total);
+        const next = idea[bi + 1];
+        const { ms, voiced } = speak(ideaClipId(mi0, bi), text, next && ideaClipId(mi0, bi + 1), next && caption(next));
+        try {
+          await Promise.all([
+            ideaStage.run(mi0, beat, { tween: director.tween, until: director.until, lang, rover: roverControls(), sound: sfx, ms, caption: text, subtitles: subtitlesOn || !voiced }),
+            director.sleep(ms, { holdInStep: !beat.try }),
+          ]);
+        } finally {
+          hushTeach();
+        }
+      },
+    }));
+    const screenBeats = steps.map((step, si) => ({
+      run: async (n, total) => {
+        const text = caption(step);
+        root.classList.remove('idea');
+        ideaStage.show(false);
+        director.pointer(true);
+        scene?.recenter(); // back to the whole game for the tour
+        show(idea.length + si, n, total);
+        director.say(text, { badge: t('demoStepLabel', n, total) });
+        await director.moveTo(teachTarget(step.at), 950);
+        if (step.turn) showTurn(); // "the steps are on the screen": the Your turn panel slides up as it is said
+        const next = steps[si + 1];
+        const { ms } = speak(clipId(mi0, si), text, next && clipId(mi0, si + 1), next && caption(next));
+        try {
+          await director.sleep(ms, { holdInStep: true });
+        } finally {
+          hushTeach();
+        }
+      },
+    }));
+    const beats = [...ideaBeats, ...screenBeats];
+    try {
+      await director.sleep(400);
+      await director.play(beats, {
+        onBeat: (i) => {
+          demoBeat = i;
+          demoPrevBtn.disabled = i === 0;
+        },
+      });
+      endTeach(t('teachDone'));
+    } catch (err) {
+      if (err instanceof Interrupted) return endTeach();
+      console.error(err);
+      endTeach(t('demoFailed'));
+    }
+  }
+
+  /**
+   * The real rover, for Explain's idea scenes (rover/ideas.js): put it back at the start, mark a
+   * square, find a square on screen, and act out instructions step by step on the demo's clock.
+   * endTeach() puts the world back the way the player left it.
+   */
+  function roverControls() {
+    if (!scene) return null;
+    return {
+      reset: () => (scene.reset(), scene.setPath(null)),
+      start: () => m().start,
+      /** Camera: 'close' on the rover's square, 'follow' it as it drives, 'wide' for the whole map. */
+      shot: (kind) => {
+        const [x, y] = m().start;
+        if (kind === 'close') scene.focus(x, y);
+        else if (kind === 'follow') scene.followRover();
+        else scene.recenter();
+      },
+      tileAt: (cx, cy) => scene.tileAt(cx, cy),
+      mark: (t) => scene.setPrediction(t ? { x: t[0], y: t[1] } : null),
+      client: (t) => {
+        const p = scene.tileOnScreen(t[0], t[1]);
+        const c = viewport.getBoundingClientRect();
+        return { x: c.left + p.x, y: c.top + p.y };
+      },
+      /** Act out `cmds` from the mission's start, playing the steps from `from` on. Returns simulate()'s result. */
+      async run(cmds, tween, onStep, { from = 0, fast = false } = {}) {
+        const sim = simulate(m(), cmds);
+        for (let i = from; i < sim.steps.length; i++) {
+          onStep?.(i);
+          const step = sim.steps[i];
+          const ms = fast ? 140 : 640;
+          if (!fast) sfx[step.event === 'move' ? 'move' : step.event === 'turn' ? 'turn' : 'crash']();
+          await Promise.all([scene.play(step, ms), tween(fast ? 160 : step.event === 'turn' ? 600 : 760)]);
+        }
+        return sim;
+      },
+    };
+  }
+
+  /**
+   * The lesson rail: a chapter list, like a video's. Each beat of "the idea" is a chapter, then the
+   * screen tour and your turn. No paragraph to read (the voice says it; subtitles are one tap away).
+   * `index` counts idea beats first, then screen steps.
+   */
+  function drawRail(index, ideaCount, stepCount, titles) {
+    rail.firstChild.textContent = t('teachTag');
+    railTitle.textContent = m().title;
+    const screenAt = index - ideaCount; // which screen step, once past the idea
+    const turnNow = screenAt === stepCount - 1;
+    const row = (label, state, n, sub) =>
+      h('li', { class: state, 'aria-current': state === 'now' ? 'step' : null },
+        h('b', {}, state === 'done' ? icon('check') : String(n)), h('span', {}, label, sub ? h('small', {}, sub) : null));
+    const state = (i) => (i < index ? 'done' : i === index ? 'now' : '');
+    fill(railActs,
+      h('li', { class: 'kvx-rail-group' }, t('actIdea')),
+      titles.map((title, i) => row(title, state(i), i + 1)),
+      h('li', { class: 'kvx-rail-group' }, t('actScreen')),
+      row(t('railTour'), screenAt < 0 ? '' : turnNow ? 'done' : 'now', ideaCount + 1, screenAt >= 0 && !turnNow ? t('railStepOf', screenAt + 1, stepCount - 1) : ''),
+      row(t('actTurn'), turnNow ? 'now' : '', ideaCount + 2));
+    railStep.textContent = '';
+    railText.textContent = '';
+    fill(rail.lastChild,
+      h('button', { class: 'kvx-rail-cc', type: 'button', 'aria-pressed': String(subtitlesOn), onclick: () => toggleSubtitles() }, icon('message'), subtitlesOn ? t('ccOn') : t('ccOff')),
+      h('span', {}, t('railHint')));
+  }
+
+  /** Subtitles (CC) in Explain's idea scenes: off by default (voice + pictures teach best), remembered. */
+  function toggleSubtitles() {
+    subtitlesOn = !subtitlesOn;
+    try {
+      localStorage.setItem(CC_KEY, subtitlesOn ? '1' : '0');
+    } catch {
+      /* private window: it lasts for this visit */
+    }
+    ideaStage.subtitles(subtitlesOn);
+    const btn = rail.querySelector('.kvx-rail-cc');
+    if (btn) {
+      fill(btn, icon('message'), subtitlesOn ? t('ccOn') : t('ccOff'));
+      btn.setAttribute('aria-pressed', String(subtitlesOn));
+    }
+  }
+
+  function endTeach(message) {
+    hushTeach();
+    markNote(null);
+    director.cancel();
+    ideaStage.show(false);
+    // The idea scenes drove the rover and the camera: put both back and redraw the player's route.
+    scene?.reset();
+    scene?.recenter();
+    pathKey = '';
+    updatePath();
+    demoing = false;
+    root.classList.remove('demoing', 'lesson', 'idea');
+    demoTag.textContent = t('demo');
+    if (message) addLog(message, 'acc');
+    if (message === t('teachDone')) level?.onProgress?.('idea');
+    renderControls(); // the player's program is exactly as they left it
+    showTurn(); // finished or skipped, the player is told what to do next
+  }
+
+  /**
+   * "Your turn": after Explain, three plain steps for this mission (MISSIONS[i].steps) and what to
+   * do if stuck. It slides up in the dock, folds to a pill, and goes away once the player starts
+   * (adds a command, types, runs) or changes mission. A checkpoint on show is never replaced.
+   */
+  function showTurn() {
+    if (disposed || won || (dockKind && dockKind !== 'turn')) return;
+    const mission = m();
+    if (!mission.steps?.length) return;
+    showDock('turn', t('turnKicker'), t('turnTitle', mi + 1), [
+      h('ol', { class: 'kvx-turn-steps' }, mission.steps.map((s) => h('li', {}, termify(s)))),
+      h('p', { class: 'kvx-turn-note' }, t('turnDemoNote')),
+      h('div', { class: 'kvx-actions' },
+        h('button', { class: 'kvx-run', type: 'button', onclick: () => setDockOpen(false) }, icon('play'), t('turnStart')),
+        h('button', { class: 'kvx-btn', type: 'button', onclick: () => (hideDock(), runTeach()) }, icon('learn'), t('turnAgain')),
+        h('button', { class: 'kvx-btn', type: 'button', onclick: () => (hideDock(), runDemo()) }, icon('eye'), t('turnDemo'))),
+    ], t('turnPill'));
+  }
+  /** The player has started: the "Your turn" panel has done its job. */
+  function dismissTurn() {
+    if (dockKind === 'turn') hideDock();
   }
 
   /** Play the demo for this mission. */
@@ -1221,7 +1719,7 @@ export function mountRover(el) {
     root.classList.add('demoing');
     showTele('log');
     director.start({
-      hints: { paused: t('demoPausedHint'), step: t('demoStepHint') },
+      hints: { paused: t('demoPausedHint'), step: t('demoStepHint'), hover: t('demoHoverHint') },
       onState: () => syncDemoControls(),
     });
     try {
@@ -1238,11 +1736,22 @@ export function mountRover(el) {
           await pauseRead(2400);
         },
       });
-      await runBeats(beats);
+      await director.play(beats, {
+        onBeat: (i) => {
+          demoBeat = i;
+          demoPrevBtn.disabled = i === 0;
+        },
+        // Next / Previous: back to an untouched mission; play() then applies the beats before it.
+        onJump: () => {
+          cancelPick?.();
+          resetEditor();
+        },
+      });
+      endDemo(t('demoDone'));
     } catch (err) {
-      if (!(err instanceof Cancelled)) console.error(err);
-    } finally {
-      endDemo();
+      if (err instanceof Interrupted) return endDemo(t('demoDone'));
+      console.error(err); // a broken beat: say so instead of stopping silently
+      endDemo(t('demoFailed'));
     }
   }
 
@@ -1250,12 +1759,12 @@ export function mountRover(el) {
     if (demoing) director.cancel();
   }
 
-  function endDemo() {
+  function endDemo(message) {
     director.cancel();
     cancelPick?.();
     demoing = false;
     root.classList.remove('demoing');
-    resetEditor(t('demoDone'));
+    resetEditor(message);
   }
 
   // ---------------------------------------------------------------- debrief and checkpoint
@@ -1272,7 +1781,9 @@ export function mountRover(el) {
     const showNext = () => {
       const last = mi === MISSIONS.length - 1;
       fill(next,
-        h('button', { class: 'kvx-run guide', type: 'button', onclick: () => (last ? startFinal() : goMission(mi + 1)) }, last ? t('finalChallenge') : t('nextMission'), icon('arrowRight')),
+        level
+          ? h('button', { class: 'kvx-run guide', type: 'button', onclick: () => level.onFinish?.() }, t('finishLevel'), icon('arrowRight'))
+          : h('button', { class: 'kvx-run guide', type: 'button', onclick: () => (last ? startFinal() : goMission(mi + 1)) }, last ? t('finalChallenge') : t('nextMission'), icon('arrowRight')),
         h('button', { class: 'kvx-btn', type: 'button', title: t('resetFab'), onclick: () => resetRun() }, icon('reset'), t('playAgain')));
     };
     showDock('check', already ? t('completeUnlocked', mi + 1) : t('complete', mi + 1), already ? mission.title : mission.check.q, [
@@ -1290,6 +1801,7 @@ export function mountRover(el) {
         fill(status, h('b', {}, t('correct')), termify(mission.check.why));
         status.className = 'kvx-why ok';
         unlocked.add(mi);
+        level?.onProgress?.('quiz');
         renderDefinition(mi);
         renderTabs();
         sfx.unlock();
@@ -1372,7 +1884,7 @@ export function mountRover(el) {
     solved.clear();
     finalProgram = [];
     leaveFinal();
-    loadMission(0);
+    loadMission(level ? level.mission : 0);
   }
 
   // ---------------------------------------------------------------- keyboard
@@ -1389,6 +1901,8 @@ export function mountRover(el) {
     const typing = tag === 'TEXTAREA' || tag === 'INPUT';
     if (e.key === 'Escape') {
       if (demoing) stopDemo();
+      else if (notesFull) setNotesFull(false);
+      else if (notesOpen) setNotesOpen(false);
       else if (dock.classList.contains('open')) setDockOpen(false);
       else if (document.fullscreenElement) return; // the browser leaves full screen first
       else if (focused && !typing) exitFocus();
@@ -1421,7 +1935,10 @@ export function mountRover(el) {
       0: () => scene?.recenter(),
       '?': () => runDemo(),
       h: () => runDemo(),
+      e: () => runTeach(),
+      n: () => setNotesOpen(!notesOpen),
       m: () => (sfx.toggle(), renderTools()),
+      p: () => !m().delay && togglePath(),
       f: () => toggleFullscreen(),
     };
     if (tag !== 'BUTTON') {
@@ -1439,7 +1956,12 @@ export function mountRover(el) {
   renderStatic();
   renderTools();
   showTele('log');
-  loadMission(0);
+  loadMission(level ? level.mission : 0);
+  if (level) {
+    root.classList.add('level');
+    startGame(true);
+    sceneReady.then(() => !disposed && runTeach());
+  }
 
   /** The language changed (top bar switch): redraw every word in place. Progress is kept. */
   function relocalize() {
@@ -1450,7 +1972,11 @@ export function mountRover(el) {
     renderDefinition();
     renderControls();
     showTele(teleMode);
-    if (dockKind && lastDebrief) {
+    if (dockKind === 'turn') {
+      const open = dock.classList.contains('open');
+      showTurn();
+      setDockOpen(open);
+    } else if (dockKind && lastDebrief) {
       const open = dock.classList.contains('open');
       debrief(...lastDebrief);
       setDockOpen(open);
@@ -1477,7 +2003,14 @@ export function mountRover(el) {
       scene = new MarsScene(viewport, { captureWheel: () => focused });
       scene.setMission(m());
       scene.setView(view);
+      pathKey = '';
+      updatePath();
+      // Keep the loading picture up until the world is built, uploaded and compiled, so the first
+      // thing the player sees is already smooth. Then build the other missions' landscapes.
+      await scene.whenReady();
+      if (disposed) return;
       poster.classList.add('gone');
+      scene.prefetch(MISSIONS.map((x) => x.n));
     } catch (err) {
       console.error(err);
       posterText.textContent = t('noScene');
@@ -1491,7 +2024,10 @@ export function mountRover(el) {
 
   return () => {
     disposed = true;
+    unhydrateNotes?.();
+    flights.finishAll();
     director.cancel();
+    ideaStage.destroy();
     if (focused) {
       if (document.fullscreenElement === root) document.exitFullscreen?.().catch(() => {});
       root.remove();

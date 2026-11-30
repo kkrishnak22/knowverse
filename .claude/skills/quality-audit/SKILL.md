@@ -21,7 +21,7 @@ Open `http://localhost:4173/?audit#/` and run the audit on every route, at 1440�
 375×812 (phone preset), in English and in Telugish (top bar switch):
 
 ```js
-const { runAudit } = await import('/js/engine/audit.js');
+const { runAudit } = await import('/js/devtools/audit.js');
 const routes = ['#/', '#/graph', '#/note/programming/universe', '#/note/programming/python/variables',
   '#/learn', '#/learn/programming/python/what-is-a-program', '#/learn/programming/python/loops', '#/architect'];
 const out = {};
@@ -38,10 +38,12 @@ Add any new route from `ROUTES` in `js/app.js` to that list. Load timings (`perf
 
 ## 2b. Scenario sweep (pages that have one)
 
-Pages with a scripted visit in `SWEEPS` (`js/engine/sweep.js`) are played automatically: open
-`http://localhost:4173/?sweep#/note/programming/universe` at each of 1920×1080, 1366×768,
-1083×622 and 375×812 (resize the pane, then reload). It runs about 40 s; poll `window.__sweep`
-until `done`, and every step must pass with no findings. A failing step names what broke.
+Pages with a scripted visit in `SCENARIOS` (`js/devtools/sweep.js`) are played automatically:
+open `http://localhost:4173/?sweep#/note/programming/universe` (reload with `location.reload()`
+if the tab is already there). One run plays all four sizes (1920×1080, 1366×768, 1083×622,
+375×812), each in a frame of exactly that size, so the pane's own size does not matter. It takes
+about 2.5 minutes; poll `window.__sweep` (waits under 45 s per call) until `done`. `ok` must be
+true: every step at every size passes with no findings. A failing step names what broke.
 
 When a bug is found by hand on such a page, add a step or an expectation for it to the sweep.
 
@@ -68,7 +70,7 @@ Go through "Needs eyes" in `docs/QUALITY.md` screen by screen.
 Report a table: rule · screen · what is wrong · fix. Fix every `fail` and every clear `warn`,
 re-run the audit to show it is gone, and run `npm run check`. When a finding could have been
 caught by a test or an audit rule, add that rule (in `tests/quality.test.js` or
-`js/engine/audit.js`, plus a line in `docs/QUALITY.md`) so it can never come back silently.
+`js/devtools/audit.js`, plus a line in `docs/QUALITY.md`) so it can never come back silently.
 
 End with a "Quality check" line: what was checked, and what could not be (for example, motion
 not watched because the pane was hidden).

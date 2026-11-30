@@ -68,22 +68,39 @@ Both are stored only in your browser's localStorage.
 
 ## Project layout
 
+A static site with no build step: the files are served as they are (GitHub Pages).
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the layers and the rules between them.
+
 ```
-index.html            app shell
-css/styles.css        theme
-js/app.js             routing, command palette, settings
-js/store.js           vault, link graph, search, local storage
-js/graph.js           canvas force-graph engine
-js/markdown.js        Markdown + wikilink renderer
-js/ai.js              Architect prompt and Claude streaming
-js/github.js          GitHub commits
-js/views/             multiverse, graph, docs, learn and architect screens
-js/kit/               Learn kit: Python tracer, 3D memory scene, editor, Live Lab, predict
-content/              the notes
-scripts/              dev server, index builder, placeholder seeder
-vendor/               bundled Anthropic SDK (npm run vendor) and three.js (npm run vendor:three)
-docs/                 plans (LEARN_PLAN.md)
+index.html          app shell (loads js/app.js)
+js/
+  app.js            boot, routes, top bar, command palette
+  core/             store (notes, search, settings), ui (DOM helpers, icons), i18n, markdown
+  data/             glossary: the site's word list (English + Telugish)
+  services/         outside APIs: ai (Claude), github (publishing)
+  overlays/         site-wide layers: tooltips, quick look, underlined words
+  engine/           frame loop, camera, label placement, graph renderer, timeline, flights
+  views/            screens: multiverse, graph, docs, learn, architect, settings dialog
+  kit/              lesson blocks (labs, quizzes, games) and the Mission Control rover game
+  devtools/         dev panel (?dev): frame meter, audit, scenario sweep (developers only)
+css/                styles.css (app + tokens), multiverse, learn, rover
+content/            the notes (Markdown); <name>.te.md = Telugish version
+assets/             images and 3D models
+vendor/             bundled three.js and Anthropic SDK (npm run vendor, vendor:three)
+scripts/            dev server, index builder, syntax check, vendor entries
+tests/              node --test suites (npm test); architecture.test.js guards the layers
+docs/               standards and plans (start at docs/README.md)
 ```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm start` | Dev server at http://localhost:3000 (`PORT` to change) |
+| `npm run check` | Syntax check and every test; must pass before a commit (the deploy runs it too) |
+| `npm run index` | Rebuild the notes index after adding or removing notes |
+| `npm run vendor`, `npm run vendor:three` | Rebuild the bundled third-party code |
+| `npm run voice -- <lesson id>` | Record a lesson's explanations with Kokoro-82M on this computer (setup at the top of `scripts/voice.mjs`); only changed parts are re-recorded |
 
 ## Adding a universe
 

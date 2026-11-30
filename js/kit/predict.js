@@ -13,7 +13,7 @@
 //   > Why: y was stuck on 5. Moving x to 7 doesn't move y.
 //   ```
 
-import { h, icon } from '../ui.js';
+import { h, icon } from '../core/ui.js';
 import { highlight } from './editor.js';
 import { trace } from './python.js';
 

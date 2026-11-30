@@ -23,6 +23,8 @@ Anything that moves, zooms or animates is built on these. Do not re-implement th
 | `loop.js` (`frameLoop`) | Every animation. Register a ticker; return `ACTIVE`, `AMBIENT` or `IDLE`. | Call `requestAnimationFrame` or `setInterval` yourself. |
 | `camera.js` | Pan, zoom, glide, fit, flick inertia. | Hand-rolled `lerp(x, target, 0.1)` per frame. |
 | `labels.js` | Deciding which labels fit without overlapping. | Drawing every label and hoping. |
+| `timeline.js` | Scripted sequences that can be paused, slowed, skipped or stepped (the demos). Every wait is `wait(ms)`; `play(beats)` handles Next / Previous. | Flags checked after every `await`, or errors used to jump. |
+| `flight.js` | Showing what moved where: a copy glides from source to target. `finishAll()` before the screen changes. | A one-off clone animation inside a component. |
 
 Rules that follow from the loop:
 
@@ -51,7 +53,7 @@ Rules that follow from the loop:
   on glass). Without one, Chrome repaints the content on every scroll frame on screens under
   150% scaling. The list of scrollers is in the "Scrolling" block of `css/styles.css`; add new
   ones there.
-- **Measure in a real browser.** Add `?perf` to the URL (before the `#`) for the frame meter:
+- **Measure in a real browser.** Add `?perf` to the URL (before the `#`) for the dev panel's frame meter:
   it shows dropped frames overall and while scrolling, and names the script behind any long
   frame. A change that touches rendering is checked with it before it is called done.
 - To audit a page, list `document.getAnimations()` and check that no `infinite` animation
@@ -92,8 +94,8 @@ export function mount(el, param) {
   leave nothing behind.
 - Add listeners with an `AbortController` signal so one `abort()` removes them all.
 - Heavy work (Python, 3D, large data) starts only when the component scrolls into view:
-  `whenVisible(el, start)` from `js/ui.js`.
-- Build DOM with `h()` / `fill()` from `js/ui.js`. Never assign user or note text to
+  `whenVisible(el, start)` from `js/core/ui.js`.
+- Build DOM with `h()` / `fill()` from `js/core/ui.js`. Never assign user or note text to
   `innerHTML`; note Markdown goes through `renderMarkdown`, which escapes it.
 
 ## 3a. 3D scenes and games
@@ -106,8 +108,28 @@ Follow `js/kit/rover/` (Mission Control) for anything with a WebGL scene:
   never on the page-load path.
 - **Render on demand:** the scene registers one `frameLoop` ticker: `ACTIVE` while something
   animates, `AMBIENT` for idle motion, `IDLE` when an `IntersectionObserver` says it is off screen.
-- **No image files:** terrain, textures and models are generated in code from seeded noise
-  (`rover/noise.js`), so the look is deterministic and costs no downloads.
+- **Shapes in code, surfaces scanned:** terrain shapes, rocks and layout come from seeded noise
+  (`rover/noise.js`), so the world is deterministic. Surfaces use scanned CC0 textures in
+  `assets/mars/` (credited in `assets/mars/CREDITS.md`), resized to about 1 MB each, loaded only
+  after Play. A texture is drawn at a size that still reads from the game camera (detail smaller
+  than a pixel just turns into flat colour).
+- **Open without a stall:** heavy generation runs in a Web Worker (`rover/terrainWorker.js` builds
+  the landscape from the pure `rover/terrain.js`); textures decode off the main thread
+  (`ImageBitmapLoader`) and go to the graphics card one per frame; shaders, post-processing included,
+  compile in the background (`compileAsync`). Nothing is drawn until `whenReady()` resolves, so the
+  first frame the player sees is already smooth. Textures for small on-screen objects are resized to
+  what the screen can show before upload.
+- **Automatic quality:** while something moves, the scene measures its frame times and, if they
+  are slow, lowers the cost one step at a time (resolution, then bloom; `rover/quality.js`, tested).
+  Fast machines keep full quality; the level is remembered per browser.
+- **Never change the number of lights while playing:** hiding a light (or a group that holds one)
+  makes three.js recompile every lit shader, a freeze of a second or more. Fade it to intensity 0
+  instead. The sweep fails any frame of 250 ms or more while the rover drives (`smooth` steps).
+- **Draw only what changed:** shadows are redrawn only while something moves
+  (`shadowMap.autoUpdate = false`).
+- **Compressed models need their decoder:** `assets/rover.glb` is Draco-compressed; the decoder
+  is in `vendor/draco/` (copied by `npm run vendor:three`). A model that fails to load must say so
+  in the console, never fall back silently.
 - **Inspect renders at full resolution:** render to a large canvas and read it back with
   `toDataURL` in the same task (the pane is too small to judge detail by screenshot).
 
@@ -115,8 +137,8 @@ Follow `js/kit/rover/` (Mission Control) for anything with a WebGL scene:
 
 Before adding a helper, search for one. Shared code lives in exactly one place:
 
-- DOM, icons, toast, modal, `esc`, `debounce`, `whenVisible` → `js/ui.js`
-- Notes, links, search, settings, drafts, storage → `js/store.js`
+- DOM, icons, toast, modal, `esc`, `debounce`, `whenVisible` → `js/core/ui.js`
+- Notes, links, search, settings, drafts, storage → `js/core/store.js`
 - Camera, frame loop, label placement → `js/engine/`
 - Colours, spacing, radii, shadows, motion curves → the `:root` variables in `css/styles.css`
 

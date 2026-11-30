@@ -19,6 +19,12 @@ export const MISSIONS = [
     title: 'Give your first instructions',
     part: 'instructions',
     brief: 'The rover on Mars will not move by itself. Add commands to your program, then press Run. Reach the green flag. Pick up the blue rock sample on the way if you can.',
+    // What to do, in three plain steps: shown when Explain ends ("Your turn").
+    steps: [
+      'Look at the green flag on the map. That is where the rover has to go.',
+      'Add commands to your program: tap Forward, Left or Right, or drag them in. Each one is one small move.',
+      'Press Run and watch. Missed the flag? Change your commands and run again. You cannot break anything.',
+    ],
     mode: 'build',
     n: 5, start: [0, 4, 0], goal: [3, 1], sample: [0, 2], rocks: [[2, 3], [4, 4], [1, 3]],
     check: {
@@ -32,6 +38,11 @@ export const MISSIONS = [
       title: 'Nee modati instructions ivvu',
       part: 'instructions',
       brief: 'Mars meeda unna rover tanantata kadaladu. Nee program lo commands add chesi, Run nokku. Green flag daaka cheru. Veelaithe daarilo blue rock sample kuda teesko.',
+      steps: [
+        'Map lo green flag choodu. Rover akkadiki vellali.',
+        'Nee program lo commands add cheyyi: Forward, Left leda Right nokku, leda drag chesi pettu. Prathi okkati oka chinna kadalika.',
+        'Run nokki choodu. Flag miss ayyinda? Commands maarchi malli run cheyyi. Emi paadavvadu.',
+      ],
       check: {
         q: 'Rover ni kadilinchindi edi?',
         options: ['Adi ekkadiki vellaalo adhe decide chesukundi', 'Nuvvu ichina instructions', 'Adi flag ni follow ayyindi'],
@@ -44,6 +55,12 @@ export const MISSIONS = [
     title: 'Order matters',
     part: 'step by step',
     brief: 'These are the right commands, but they are mixed up. The rover runs one command at a time, in exactly the order you give. Put them in order. Try to get it right on the first run.',
+    // What to do, in three plain steps: shown when Explain ends ("Your turn").
+    steps: [
+      'The right commands are already here, but in the wrong order.',
+      'Tap them one by one to put them into your program in the order you think is right. Picture where the rover is after each one.',
+      'Press Run. If it goes wrong, tap a command in your program to take it out, fix the order, and run again.',
+    ],
     mode: 'order',
     n: 5, start: [1, 4, 0], goal: [3, 2], sample: [2, 2], rocks: [[1, 1], [3, 4], [0, 2]],
     pool: ['right', 'forward', 'forward', 'forward', 'forward'],
@@ -58,6 +75,11 @@ export const MISSIONS = [
       title: 'Order mukhyam',
       part: 'step by step',
       brief: 'Ivi correct commands, kaani kalisipoyayi. Rover okko command ni, nuvvu ichina order lone, okkokkati ga run chestundi. Vaatini correct order lo pettu. First run lone correct ga cheyyadaniki try cheyyi.',
+      steps: [
+        'Correct commands ikkade unnayi, kaani tappu order lo.',
+        'Nuvvu correct anukune order lo vaatini okkokkati ga nokki nee program lo pettu. Prathi daani tarvata rover ekkada untundo oohinchu.',
+        'Run nokku. Tappu ayite, nee program lo command ni nokki teesesi, order sari chesi, malli run cheyyi.',
+      ],
       check: {
         q: 'Commands order enduku mukhyam ayyindi?',
         options: ['Rover commands ni okkokkati ga, order lo run chestundi', 'Rover random order pick chestundi', 'Rocks kadilayi'],
@@ -70,6 +92,12 @@ export const MISSIONS = [
     title: 'Speak its language',
     part: 'in a language a computer understands',
     brief: 'Press Run to send the message in plain English and see what happens. Then rewrite it using only the words the rover knows: forward(), left() and right(), one per line. forward(3) moves 3 squares.',
+    // What to do, in three plain steps: shown when Explain ends ("Your turn").
+    steps: [
+      'First press Run to send the English message as it is, and see what the rover does.',
+      'Then delete it and type the rover\'s own words, one per line, like forward(2) or left().',
+      'Press Run again. If it stops with a message, read it: it tells you what is wrong.',
+    ],
     mode: 'code',
     n: 5, start: [0, 4, 1], goal: [3, 1], sample: [3, 3], rocks: [[1, 2], [4, 1], [0, 0], [2, 2]],
     starter: 'go to the flag',
@@ -84,6 +112,11 @@ export const MISSIONS = [
       title: 'Daani language lo maatlaadu',
       part: 'computer ki ardham ayye language lo',
       brief: 'Mundu plain English lo message pampi Run nokku, em jarugutundo choodu. Tarvata rover ki telisina words tho matrame malli raayi: forward(), left(), right(), line ki okkati. forward(3) ante 3 squares munduku.',
+      steps: [
+        'Mundu Run nokki English message ni unnadi unnatlu pampu, rover em chestundo choodu.',
+        'Tarvata daanni delete chesi rover ki telisina words type cheyyi, line ki okkati, forward(2) leda left() laaga.',
+        'Malli Run nokku. Message tho aagipothe, adi chaduvu: em tappo adi cheptundi.',
+      ],
       check: {
         q: '"go to the flag" enduku reject ayyindi?',
         options: ['Rover paadaipoyindi', 'Message chaala chinnadi', 'Computers ki tama language lo unna exact commands matrame ardham avutayi'],
@@ -96,6 +129,12 @@ export const MISSIONS = [
     title: 'No joystick on Mars',
     part: 'solve a problem on its own',
     brief: 'Mars is about 20 light-minutes away. Once you transmit, you cannot steer, pause or stop the rover. The whole program must be right before it runs. Plan the full route around the rocks.',
+    // What to do, in three plain steps: shown when Explain ends ("Your turn").
+    steps: [
+      'Plan the whole route to the flag first, around every rock. Count the squares.',
+      'Build the full program before you send it. Run it in your head: where does the rover end up?',
+      'Press Transmit to Mars. It first asks you to tap the square where you think the rover will stop. Then it goes, and you cannot steer it. If it goes wrong, fix the program and transmit again.',
+    ],
     mode: 'build', delay: true,
     n: 6, start: [0, 5, 0], goal: [5, 0], sample: [4, 1], rocks: [[0, 2], [2, 4], [3, 1], [1, 1], [4, 4], [2, 2], [4, 2]],
     check: {
@@ -109,6 +148,11 @@ export const MISSIONS = [
       title: 'Mars meeda joystick ledu',
       part: 'tanantata oka problem solve cheyagaligelaa',
       brief: 'Mars daadapu 20 light-minutes dooram lo undi. Okkasari transmit chesaka, rover ni steer cheyyalevu, pause cheyyalevu, aapalevu. Run avvakamunde motham program correct ga undaali. Rocks chuttu full route plan cheyyi.',
+      steps: [
+        'Mundu flag daaka motham route plan cheyyi, prathi rock chuttu. Squares lekkapettu.',
+        'Pampe mundu full program build cheyyi. Daanni manasulo run cheyyi: rover ekkada aagutundi?',
+        'Mars ki transmit nokku. Mundu rover ekkada aagutundo anukune square ni nokkamani adugutundi. Tarvata adi veltundi, steer cheyyalevu. Tappu ayite, program fix chesi malli transmit cheyyi.',
+      ],
       check: {
         q: 'Transmit nokkina tarvata rover ni control chesindi evaru?',
         options: ['Nuvve, live ga, joystick tho', 'Nuvvu raasina program', 'Evaru kaadu'],
@@ -203,6 +247,19 @@ export function simulate(m, cmds) {
     steps.push({ cmd, from, to: { ...s }, event: 'move', sample });
   }
   return { steps, end: s, reached: same([s.x, s.y], m.goal), gotSample, crashed: false };
+}
+
+/**
+ * The route a program would take, for drawing it on the map before it runs.
+ * legs: each move, tile to tile; end: where it stops and which way it faces;
+ * blocked: the move that fails ({ from, at, offMap }) or null; reached / gotSample as in simulate().
+ */
+export function route(m, cmds) {
+  const sim = simulate(m, cmds);
+  const legs = sim.steps.filter((s) => s.event === 'move').map((s) => ({ from: [s.from.x, s.from.y], to: [s.to.x, s.to.y] }));
+  const last = sim.steps.at(-1);
+  const blocked = sim.crashed ? { from: [last.from.x, last.from.y], at: last.hit, offMap: last.event === 'offmap' } : null;
+  return { legs, end: sim.end, blocked, reached: sim.reached, gotSample: sim.gotSample };
 }
 
 /**

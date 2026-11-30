@@ -1,7 +1,8 @@
 // Automatic quality audit. Open any page with ?audit before the # (e.g. /?audit#/learn).
 //
-// It inspects the live page and lists problems, most serious first, in a small panel and as
-// window.__audit (so tools and Claude can read it). It re-runs after every route change.
+// It inspects the live page and lists problems, most serious first, as window.__audit (so tools
+// and Claude can read it); the dev panel (devtools/panel.js) shows them and re-runs it on every
+// route change.
 // The rules come from docs/QUALITY.md; each finding names the rule so it can be looked up there.
 //
 // It catches what a careful reviewer would notice in the first minute:
@@ -15,7 +16,6 @@ let firstInput = Infinity; // when the visitor first clicked or pressed a key
 let cls = 0;
 let lcp = 0;
 const longTasks = [];
-let panel = null;
 const firstPage = location.hash; // load timings only describe the page the visitor opened first
 
 function observe(type, fn) {
@@ -36,7 +36,7 @@ function nameOf(el) {
 }
 
 const visible = (el) => {
-  if (el.closest?.('.audit-panel') || !el.getClientRects().length) return false; // never audit the audit panel
+  if (el.closest?.('[data-devtools]') || !el.getClientRects().length) return false; // never audit the audit panel
   const s = getComputedStyle(el);
   return s.visibility !== 'hidden' && Number(s.opacity) > 0.05;
 };
@@ -140,7 +140,7 @@ function run() {
   // Floating things on top of each other: two visible overlays (a message, a legend, a button
   // group) that share space in the same container, so one hides the other.
   const floaters = [...document.querySelectorAll('body *')].filter((el) => {
-    if (el.closest('.audit-panel, [data-overlay], [aria-hidden="true"]') || !visible(el)) return false; // meant to sit on top, or decoration
+    if (el.closest('[data-devtools], [data-overlay], [aria-hidden="true"]') || !visible(el)) return false; // meant to sit on top, or decoration
     const pos = getComputedStyle(el).position;
     if (pos !== 'absolute' && pos !== 'fixed') return false;
     const r = el.getBoundingClientRect();
@@ -164,7 +164,7 @@ function run() {
   // Invisible layers that still catch clicks (a dialog fading out, a forgotten overlay): the
   // visitor clicks a button they can see and nothing happens.
   const blockers = [...document.querySelectorAll('body *')].filter((el) => {
-    if (el.closest('.audit-panel') || !el.getClientRects().length) return false;
+    if (el.closest('[data-devtools]') || !el.getClientRects().length) return false;
     const s = getComputedStyle(el);
     if (s.pointerEvents === 'none' || s.visibility === 'hidden' || Number(s.opacity) > 0.05) return false;
     const r = el.getBoundingClientRect();
@@ -177,7 +177,8 @@ function run() {
   if (plural.length) out.push({ level: 'warn', rule: 'copy.plural', what: `A count does not match its word: ${[...new Set(plural)].join(', ')}`, where: [] });
 
   // Accessibility basics (WCAG 2.2 AA).
-  const interactive = [...document.querySelectorAll('button, a[href], [role="button"], input:not([type="hidden"]), select, textarea')].filter(visible);
+  const interactive = [...document.querySelectorAll('button, a[href], [role="button"], input:not([type="hidden"]), select, textarea')]
+    .filter((el) => visible(el) && !el.closest('[inert], [data-overlay]')); // copies drawn over the page are pictures, not controls
   const unnamed = interactive.filter((el) => {
     const label = el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.getAttribute('title') || el.dataset.tip || el.textContent.trim() || el.querySelector('img[alt]')?.alt;
     const forLabel = el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
@@ -218,37 +219,20 @@ function run() {
   return { page: location.hash || '#/', width: innerWidth, at: new Date().toISOString(), interacted: firstInput !== Infinity, findings: out };
 }
 
-// ---------- the panel ----------
+// ---------- running ----------
 
-function render(result) {
-  panel ??= Object.assign(document.createElement('aside'), { className: 'audit-panel' });
-  if (!panel.isConnected) document.body.append(panel);
-  const fails = result.findings.filter((f) => f.level === 'fail').length;
-  const warns = result.findings.length - fails;
-  panel.innerHTML = '';
-  const head = document.createElement('div');
-  head.className = 'audit-head';
-  head.textContent = result.findings.length ? `Audit · ${fails} fail · ${warns} warn` : 'Audit · nothing found';
-  const again = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Run again', onclick: () => runAudit() });
-  const fold = Object.assign(document.createElement('button'), { type: 'button', textContent: '–', title: 'Fold', onclick: () => panel.classList.toggle('folded') });
-  head.append(again, fold);
-  const list = document.createElement('ol');
-  for (const f of result.findings) {
-    const li = document.createElement('li');
-    li.className = f.level;
-    li.innerHTML = `<b></b><span></span><small></small>`;
-    li.querySelector('b').textContent = f.rule;
-    li.querySelector('span').textContent = f.what;
-    li.querySelector('small').textContent = f.where.join('  ·  ');
-    list.append(li);
-  }
-  panel.append(head, list);
+const listeners = new Set();
+
+/** Be told about every audit that is not quiet (the dev panel lists the findings). Returns an unsubscribe. */
+export function onAudit(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
 }
 
 export function runAudit({ quiet = false } = {}) {
   const result = run();
   window.__audit = result;
-  if (!quiet) render(result);
+  if (!quiet) listeners.forEach((fn) => fn(result));
   return result;
 }
 
@@ -257,27 +241,15 @@ export function markInteraction() {
   firstInput = Math.min(firstInput, performance.now());
 }
 
-/** The panel styles, shared with the scenario sweep (added once). */
-export function ensureStyle() {
-  if (document.getElementById('audit-style')) return;
-  const style = Object.assign(document.createElement('style'), { id: 'audit-style' });
-  style.textContent = `.audit-panel{position:fixed;left:12px;bottom:12px;z-index:9999;width:min(460px,calc(100vw - 24px));max-height:46vh;overflow:auto;border-radius:12px;border:1px solid #39415a;background:#0e1220;color:#e6e9f2;font:12px/1.45 system-ui,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-.audit-head{position:sticky;top:0;display:flex;gap:8px;align-items:center;padding:8px 10px;background:#151b2e;font-weight:700}
-.audit-head button{margin-left:auto;font:inherit;font-weight:600;color:#cfd6ea;background:#232b44;border:0;border-radius:6px;padding:3px 8px;cursor:pointer}.audit-head button+button{margin-left:0}
-.audit-panel ol{margin:0;padding:6px 10px 10px 28px}.audit-panel li{margin:6px 0}.audit-panel li b{display:block;font:600 11px ui-monospace,monospace}
-.audit-panel li.fail b{color:#ff7a8a}.audit-panel li.warn b{color:#ffd27a}.audit-panel small{display:block;color:#8f98b3;word-break:break-word}
-.audit-panel.folded ol{display:none}`;
-  document.head.append(style);
-}
+let installed = false;
 
+/** Start measuring what only shows over time: first input, layout shift, largest paint, long tasks. */
 export function installAudit() {
-  const mark = () => (firstInput = Math.min(firstInput, performance.now()));
-  addEventListener('pointerdown', (e) => !e.target.closest?.('.audit-panel') && mark(), { capture: true, passive: true });
-  addEventListener('keydown', mark, { capture: true, passive: true });
+  if (installed) return;
+  installed = true;
+  addEventListener('pointerdown', (e) => !e.target.closest?.('[data-devtools]') && markInteraction(), { capture: true, passive: true });
+  addEventListener('keydown', (e) => !e.target.closest?.('[data-devtools]') && markInteraction(), { capture: true, passive: true });
   observe('layout-shift', (e) => !e.hadRecentInput && (cls += e.value));
   observe('largest-contentful-paint', (e) => (lcp = e.startTime));
   observe('longtask', (e) => longTasks.push(e.duration));
-  ensureStyle();
-  setTimeout(runAudit, 2500);
-  addEventListener('hashchange', () => setTimeout(runAudit, 1500));
 }

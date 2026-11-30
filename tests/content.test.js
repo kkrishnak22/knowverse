@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFrontmatter, serializeNote, slugify } from '../js/store.js';
-import { renderMarkdown } from '../js/markdown.js';
+import { parseFrontmatter, serializeNote, slugify } from '../js/core/store.js';
+import { renderMarkdown } from '../js/core/markdown.js';
 
 test('frontmatter: flat keys, arrays, booleans and quoted strings', () => {
   const { data, body } = parseFrontmatter('---\ntitle: "A: B"\ntype: topic\ntags: [one, two]\nplaceholder: true\n---\n\n## Heading\n\nText');

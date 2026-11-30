@@ -45,7 +45,7 @@ it. Then the tabs, with these exact headings in every language:
 
 ## 5. Words a beginner may not know
 
-- Every such word is in `js/glossary.js` with an English and a Telugish meaning. Lesson text is
+- Every such word is in `js/data/glossary.js` with an English and a Telugish meaning. Lesson text is
   underlined automatically wherever a glossary word appears (once per lesson).
 - Link other topics with `[[Topic]]` (or `[[Topic|label]]`) so Quick look can explain them.
 
@@ -64,6 +64,6 @@ it. Then the tabs, with these exact headings in every language:
 - [ ] Every fact checked; every code sample runs as described
 - [ ] One thing to try under each key sentence
 - [ ] See / Play / Remember / Explain filled in
-- [ ] New words added to `js/glossary.js` (English and Telugish)
+- [ ] New words added to `js/data/glossary.js` (English and Telugish)
 - [ ] `<name>.te.md` written and `npm run check` passes
 - [ ] Owner approved → `status: published`

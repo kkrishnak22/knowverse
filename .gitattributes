@@ -1,0 +1,9 @@
+# Binary files: never diff or convert line endings.
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.webp binary
+*.glb  binary
+*.woff2 binary
+# Bundled third-party code: treated as generated, hidden from diffs and language stats.
+vendor/** linguist-vendored -diff

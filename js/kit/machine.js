@@ -9,7 +9,7 @@
 //   price = 40
 //   ```
 
-import { h, icon, esc, whenVisible, whenWanted } from '../ui.js';
+import { h, icon, esc, whenVisible, whenWanted } from '../core/ui.js';
 import { highlightLine } from './editor.js';
 import { trace, pythonLoaded } from './python.js';
 import { parseBlock } from './lab.js';

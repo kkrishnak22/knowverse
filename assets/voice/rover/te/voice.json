@@ -1,0 +1,294 @@
+{
+  "model": "Indic-Parler-TTS",
+  "voice": "Lalitha",
+  "clips": {
+    "i1-1": {
+      "file": "i1-1.mp3",
+      "key": "8a6884c1",
+      "script": "6d06f0e5",
+      "seconds": 7.57
+    },
+    "i1-2": {
+      "file": "i1-2.mp3",
+      "key": "effd0475",
+      "script": "33e4025a",
+      "seconds": 3.89
+    },
+    "i1-3": {
+      "file": "i1-3.mp3",
+      "key": "98bd442c",
+      "script": "322d0ab6",
+      "seconds": 9.59
+    },
+    "i1-4": {
+      "file": "i1-4.mp3",
+      "key": "95193b65",
+      "script": "7b51ac5d",
+      "seconds": 7.18
+    },
+    "i1-5": {
+      "file": "i1-5.mp3",
+      "key": "10caa691",
+      "script": "b4b0349f",
+      "seconds": 7.69
+    },
+    "i1-6": {
+      "file": "i1-6.mp3",
+      "key": "5cc0cca2",
+      "script": "92be4872",
+      "seconds": 8.14
+    },
+    "i2-1": {
+      "file": "i2-1.mp3",
+      "key": "d432a530",
+      "script": "bfd16165",
+      "seconds": 7.45
+    },
+    "i2-2": {
+      "file": "i2-2.mp3",
+      "key": "76cf3763",
+      "script": "d530d709",
+      "seconds": 2.53
+    },
+    "i2-3": {
+      "file": "i2-3.mp3",
+      "key": "f6c11d3f",
+      "script": "b5e8212b",
+      "seconds": 7.01
+    },
+    "i2-4": {
+      "file": "i2-4.mp3",
+      "key": "87f934b8",
+      "script": "1d37a1b4",
+      "seconds": 7.71
+    },
+    "i2-5": {
+      "file": "i2-5.mp3",
+      "key": "e27119ca",
+      "script": "50aaaa6e",
+      "seconds": 6.44
+    },
+    "i2-6": {
+      "file": "i2-6.mp3",
+      "key": "513598f4",
+      "script": "442d66c1",
+      "seconds": 8.17
+    },
+    "i3-1": {
+      "file": "i3-1.mp3",
+      "key": "66989275",
+      "script": "96d2d218",
+      "seconds": 6.88
+    },
+    "i3-2": {
+      "file": "i3-2.mp3",
+      "key": "bc33b94e",
+      "script": "cdd0630f",
+      "seconds": 3.19
+    },
+    "i3-3": {
+      "file": "i3-3.mp3",
+      "key": "e1057816",
+      "script": "3149571e",
+      "seconds": 9.61
+    },
+    "i3-4": {
+      "file": "i3-4.mp3",
+      "key": "6a03306d",
+      "script": "627814e8",
+      "seconds": 6.25
+    },
+    "i3-5": {
+      "file": "i3-5.mp3",
+      "key": "aa93479d",
+      "script": "656be2e4",
+      "seconds": 9.64
+    },
+    "i3-6": {
+      "file": "i3-6.mp3",
+      "key": "6c16357b",
+      "script": "34005c4f",
+      "seconds": 5.22
+    },
+    "i4-1": {
+      "file": "i4-1.mp3",
+      "key": "ad0406c1",
+      "script": "5b557790",
+      "seconds": 10.23
+    },
+    "i4-2": {
+      "file": "i4-2.mp3",
+      "key": "76cf3763",
+      "script": "d530d709",
+      "seconds": 2.53
+    },
+    "i4-3": {
+      "file": "i4-3.mp3",
+      "key": "f33bbdf4",
+      "script": "df5e99d7",
+      "seconds": 9.45
+    },
+    "i4-4": {
+      "file": "i4-4.mp3",
+      "key": "c57a8aae",
+      "script": "ffdb7c3b",
+      "seconds": 8.25
+    },
+    "i4-5": {
+      "file": "i4-5.mp3",
+      "key": "21732b8c",
+      "script": "ae871e40",
+      "seconds": 9.53
+    },
+    "i4-6": {
+      "file": "i4-6.mp3",
+      "key": "93b8d5b1",
+      "script": "6cf4f789",
+      "seconds": 8.01
+    },
+    "m1-1": {
+      "file": "m1-1.mp3",
+      "key": "5a60b6c8",
+      "script": "f694b52c",
+      "seconds": 10.15
+    },
+    "m1-2": {
+      "file": "m1-2.mp3",
+      "key": "6eb55b54",
+      "script": "708bbfb7",
+      "seconds": 9.37
+    },
+    "m1-3": {
+      "file": "m1-3.mp3",
+      "key": "ac986dea",
+      "script": "47e1cd1f",
+      "seconds": 10.28
+    },
+    "m1-4": {
+      "file": "m1-4.mp3",
+      "key": "c94710c1",
+      "script": "5a1f7876",
+      "seconds": 9.78
+    },
+    "m1-5": {
+      "file": "m1-5.mp3",
+      "key": "7f02e715",
+      "script": "3e781c40",
+      "seconds": 12.57
+    },
+    "m1-6": {
+      "file": "m1-6.mp3",
+      "key": "edf087e8",
+      "script": "31300768",
+      "seconds": 7.69
+    },
+    "m2-1": {
+      "file": "m2-1.mp3",
+      "key": "8d8744fa",
+      "script": "34766005",
+      "seconds": 8.11
+    },
+    "m2-2": {
+      "file": "m2-2.mp3",
+      "key": "c7728140",
+      "script": "d810cf3a",
+      "seconds": 9.64
+    },
+    "m2-3": {
+      "file": "m2-3.mp3",
+      "key": "17d33173",
+      "script": "a2918eac",
+      "seconds": 10.16
+    },
+    "m2-4": {
+      "file": "m2-4.mp3",
+      "key": "a20e74cc",
+      "script": "5f3695e8",
+      "seconds": 9.3
+    },
+    "m2-5": {
+      "file": "m2-5.mp3",
+      "key": "e9fea94c",
+      "script": "2b6e84a9",
+      "seconds": 7.49
+    },
+    "m2-6": {
+      "file": "m2-6.mp3",
+      "key": "1f9abc0a",
+      "script": "5eed193e",
+      "seconds": 6.97
+    },
+    "m3-1": {
+      "file": "m3-1.mp3",
+      "key": "9dbe2bba",
+      "script": "05fdca4f",
+      "seconds": 9.61
+    },
+    "m3-2": {
+      "file": "m3-2.mp3",
+      "key": "d22c0117",
+      "script": "c90a499e",
+      "seconds": 11.15
+    },
+    "m3-3": {
+      "file": "m3-3.mp3",
+      "key": "ef218d6c",
+      "script": "d80c2fb7",
+      "seconds": 13.36
+    },
+    "m3-4": {
+      "file": "m3-4.mp3",
+      "key": "c80d412d",
+      "script": "163024a3",
+      "seconds": 12.71
+    },
+    "m3-5": {
+      "file": "m3-5.mp3",
+      "key": "cfdae193",
+      "script": "5164eaff",
+      "seconds": 6.68
+    },
+    "m3-6": {
+      "file": "m3-6.mp3",
+      "key": "51b2b23e",
+      "script": "5f68cfbd",
+      "seconds": 9.69
+    },
+    "m4-1": {
+      "file": "m4-1.mp3",
+      "key": "f1da0d66",
+      "script": "fa298ac5",
+      "seconds": 9.6
+    },
+    "m4-2": {
+      "file": "m4-2.mp3",
+      "key": "41966a35",
+      "script": "781bda1b",
+      "seconds": 9.05
+    },
+    "m4-3": {
+      "file": "m4-3.mp3",
+      "key": "2dc0c726",
+      "script": "1eb9b6b4",
+      "seconds": 8.84
+    },
+    "m4-4": {
+      "file": "m4-4.mp3",
+      "key": "6af537ac",
+      "script": "d5421bd0",
+      "seconds": 11.52
+    },
+    "m4-5": {
+      "file": "m4-5.mp3",
+      "key": "7aaf5769",
+      "script": "25a4ddc9",
+      "seconds": 13.49
+    },
+    "m4-6": {
+      "file": "m4-6.mp3",
+      "key": "c5dfa82d",
+      "script": "cc03ae90",
+      "seconds": 7.02
+    }
+  }
+}

@@ -2,11 +2,11 @@
 title: Variables
 type: subtopic
 category: Python
-parent: Module 1 · The basics
+parent: Chapter 3 · The basics
 description: A variable is a name that points to a value in memory.
 tags: [python, variables, memory]
 lesson: true
-order: 5
+order: 9
 status: draft
 updated: 2026-11-16
 ---

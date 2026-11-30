@@ -1,0 +1,36 @@
+{
+  "model": "Indic-Parler-TTS",
+  "voice": "Lalitha",
+  "parts": {
+    "intro": {
+      "file": "what-is-a-program.te.voice/intro.mp3",
+      "key": "a475cd34",
+      "script": "1d1d6151",
+      "seconds": 8.27
+    },
+    "see": {
+      "file": "what-is-a-program.te.voice/see.mp3",
+      "key": "788e2332",
+      "script": "e3c79e0f",
+      "seconds": 75.83
+    },
+    "play": {
+      "file": "what-is-a-program.te.voice/play.mp3",
+      "key": "949b5bfe",
+      "script": "b7469b01",
+      "seconds": 15.8
+    },
+    "remember": {
+      "file": "what-is-a-program.te.voice/remember.mp3",
+      "key": "44cda50b",
+      "script": "36cf71cb",
+      "seconds": 22.82
+    },
+    "explain": {
+      "file": "what-is-a-program.te.voice/explain.mp3",
+      "key": "2a68bb0d",
+      "script": "621014ae",
+      "seconds": 56.3
+    }
+  }
+}

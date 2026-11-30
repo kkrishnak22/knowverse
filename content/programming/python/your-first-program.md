@@ -2,11 +2,11 @@
 title: Your first program
 type: subtopic
 category: Python
-parent: Module 0 · Before you code
+parent: Chapter 2 · Before you code
 description: print() shows text and numbers on the screen.
 tags: [python, print, basics]
 lesson: true
-order: 4
+order: 8
 status: draft
 updated: 2026-11-16
 ---

@@ -1,7 +1,7 @@
 // The Knowledge Architect's model access. Uses the official Anthropic SDK (bundled into
 // vendor/anthropic-sdk.js) straight from the browser with the key the owner saved in Settings.
 
-import { vault, currentUniverse } from './store.js';
+import { vault, currentUniverse } from '../core/store.js';
 
 export const MODELS = [
   { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', note: 'Recommended' },
@@ -15,7 +15,7 @@ export const modelLabel = (id) => MODELS.find((m) => m.id === id)?.label || id;
 const SERVER_FALLBACK = new Set(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2']);
 
 let sdk;
-const loadSdk = () => (sdk ??= import('../vendor/anthropic-sdk.js').then((m) => m.default));
+const loadSdk = () => (sdk ??= import('../../vendor/anthropic-sdk.js').then((m) => m.default));
 
 const NOTE_OPEN = '<note>';
 const NOTE_CLOSE = '</note>';

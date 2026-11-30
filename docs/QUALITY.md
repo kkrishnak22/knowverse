@@ -6,8 +6,8 @@ before it is called done. It has three layers, so nothing depends on someone rem
 | Layer | What it checks | How to run it |
 |---|---|---|
 | **Tests** (`tests/quality.test.js`) | Rules that can be read from the source | `npm run check` (blocks the deploy) |
-| **Live audit** (`js/engine/audit.js`) | Rules that need the real page | Add `?audit` before the `#`, e.g. `/?audit#/learn` |
-| **Scenario sweep** (`js/engine/sweep.js`) | Plays a page like a visitor (empty Run, crash, win, demo, language, Esc) and audits every step | `?sweep` before the `#`, at 1920×1080, 1366×768, 1083×622 and 375×812 |
+| **Live audit** (`js/devtools/audit.js`) | Rules that need the real page | Add `?dev` (or `?audit`) before the `#`, e.g. `/?dev#/learn`: the dev panel lists findings and re-runs on every route |
+| **Scenario sweep** (`js/devtools/sweep.js`, scenarios in `js/devtools/scenarios/`) | Plays a page like a visitor (empty Run, flying commands, crash, win, demo jumps, language, Esc) and audits every step | `?sweep` before the `#`: plays 1920×1080, 1366×768, 1083×622 and 375×812 in turn, each in a frame of exactly that size, and shows one report |
 | **Eyes** (the list at the end) | Taste and flow, which no script can judge | `/quality-audit` walks every screen |
 
 Rule names (like `load.heavy-before-ask`) are the same in the tests, the audit panel and here.
@@ -16,7 +16,7 @@ Rule names (like `load.heavy-before-ask`) are the same in the tests, the audit p
 
 - **load.heavy-before-ask**: nothing heavy downloads before the visitor asks for it. Big
   features (the 3D game, Python) show a light cover or start on intent: Play, a click, or the
-  pointer reaching for them (`whenWanted` in `js/ui.js`). This is the "facade" or
+  pointer reaching for them (`whenWanted` in `js/core/ui.js`). This is the "facade" or
   "import on interaction" pattern from web.dev. Pointing at the button may fetch early.
 - **load.page-weight**: under 1.5 MB before the first click.
 - **perf.lcp**: the main content appears within 2.5 s (Core Web Vitals "good").
@@ -49,7 +49,7 @@ Rule names (like `load.heavy-before-ask`) are the same in the tests, the audit p
   empty program gets its note under the program), not somewhere they are not looking.
 - **ui.invisible-blocker**: nothing invisible covers the page and catches clicks. A dialog stops
   catching clicks the moment it starts to close (`.backdrop:not(.in)` in `css/styles.css`).
-- **copy.plural**: a count agrees with its word ("1 category"). Use `count(n, word)` from `js/ui.js`.
+- **copy.plural**: a count agrees with its word ("1 category"). Use `count(n, word)` from `js/core/ui.js`.
 - **load.kit-on-demand**: a lesson block's code loads only on pages that contain it
   (`js/kit/blocks.js`); checked in `tests/quality.test.js`.
 

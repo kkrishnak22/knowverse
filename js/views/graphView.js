@@ -1,9 +1,9 @@
 // Home: the interactive knowledge graph with a preview drawer.
 
-import { vault, on, colorOf, backlinks, ancestors, isLocalOnly, currentUniverse } from '../store.js';
-import { ForceGraph, graphData } from '../graph.js';
-import { renderMarkdown } from '../markdown.js';
-import { $, h, fill, icon, count } from '../ui.js';
+import { vault, on, colorOf, backlinks, ancestors, isLocalOnly, currentUniverse } from '../core/store.js';
+import { ForceGraph, graphData } from '../engine/graph.js';
+import { renderMarkdown } from '../core/markdown.js';
+import { $, h, fill, icon, count } from '../core/ui.js';
 import { draftFromNote } from './architectView.js';
 
 let graph = null;

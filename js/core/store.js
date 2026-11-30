@@ -168,7 +168,9 @@ function makeNote(id, raw, source) {
     // Learn mode: lesson notes carry `lesson: true` and an `order` within their course.
     lesson: data.lesson === true,
     order: Number(data.order) || 0,
+    // A lesson played somewhere special: `level: rover` + `mission: n` is a Mission Control level.
     level: String(data.level || ''),
+    mission: Number(data.mission) || 0,
     tags,
   };
 }
@@ -300,12 +302,25 @@ export async function loadVault() {
   vault.universe = vault.universes.some((u) => u.id === saved) ? saved : vault.universes[0]?.id || DEFAULT_UNIVERSE;
   try {
     const translations = {};
+    const voices = {}; // <note>.voice.json and <note>.te.voice.json: recorded explanations (scripts/voice.mjs)
     for (const [path, text] of Object.entries(await noteTexts)) {
+      if (path.endsWith('.voice.json')) {
+        try {
+          voices[path.slice(0, -'.voice.json'.length)] = { ...JSON.parse(text), dir: path.split('/').slice(0, -1).join('/') };
+        } catch {
+          /* a broken manifest only means no audio for that lesson */
+        }
+        continue;
+      }
       const id = path.replace(/\.md$/i, '');
       if (id.endsWith('.te')) translations[id.slice(0, -3)] = text;
       else notes.push(makeNote(id, text, 'repo'));
     }
-    for (const note of notes) if (translations[note.id]) note.te = makeTranslation(translations[note.id]);
+    for (const note of notes) {
+      if (translations[note.id]) note.te = makeTranslation(translations[note.id]);
+      if (voices[note.id]) note.voice = voices[note.id];
+      if (voices[`${note.id}.te`]) note.voiceTe = voices[`${note.id}.te`]; // <note>.te.voice.json
+    }
   } catch (err) {
     vault.error = err.message;
   }

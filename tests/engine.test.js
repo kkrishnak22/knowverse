@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLoop, ACTIVE, AMBIENT, IDLE } from '../js/engine/loop.js';
 import { placeLabels } from '../js/engine/labels.js';
+import { createTimeline, Interrupted, SLOW } from '../js/engine/timeline.js';
+import { flightPose } from '../js/engine/flight.js';
 
 /** A hand-cranked requestAnimationFrame so the loop can be tested without a browser. */
 function fakeClock() {
@@ -122,4 +124,181 @@ test('labels: placement scales to thousands of boxes', () => {
       assert.ok(!hit, 'shown labels never overlap');
     }
   }
+});
+
+// ---------- timeline (scripted demos) ----------
+
+
+/** Let pending promise callbacks run. */
+const flush = () => new Promise((r) => setTimeout(r, 0));
+function timeline() {
+  const clock = fakeClock();
+  const tl = createTimeline(createLoop(clock));
+  const run = async (ms, step = 16) => {
+    for (let t = 0; t < ms; t += step) clock.tick(step), await flush();
+  };
+  return { tl, run, clock };
+}
+
+test('a wait resolves after its time and reports progress up to 1', async () => {
+  const { tl, run } = timeline();
+  tl.start();
+  const seen = [];
+  let done = false;
+  tl.wait(100, (k) => seen.push(k)).then(() => (done = true));
+  await run(80);
+  assert.equal(done, false);
+  await run(40);
+  assert.equal(done, true);
+  assert.equal(seen.at(-1), 1);
+  assert.ok(seen.every((k, i) => i === 0 || k >= seen[i - 1]), 'progress never goes back');
+});
+
+test('pause holds time; slow mode stretches it', async () => {
+  const { tl, run } = timeline();
+  tl.start();
+  let done = false;
+  tl.wait(100).then(() => (done = true));
+  tl.pause();
+  await run(300);
+  assert.equal(done, false, 'nothing moves while paused');
+  tl.resume();
+  await run(120);
+  assert.equal(done, true);
+
+  tl.setMode('slow');
+  done = false;
+  tl.wait(100).then(() => (done = true));
+  await run(120);
+  assert.equal(done, false, `slow mode takes ${SLOW.toFixed(2)}× as long`);
+  await run(60);
+  assert.equal(done, true);
+});
+
+test('step mode holds reading pauses open until Next', async () => {
+  const { tl, run } = timeline();
+  tl.start();
+  tl.setMode('step');
+  let outcome = null;
+  tl.wait(50, null, { hold: true }).then(() => (outcome = 'ok'), (e) => (outcome = e.reason));
+  await run(500);
+  assert.equal(outcome, null);
+  tl.next();
+  await flush();
+  assert.equal(outcome, 'next');
+});
+
+test('cancel rejects every pending wait and every later one', async () => {
+  const { tl, clock } = timeline();
+  tl.start();
+  const a = tl.wait(1000);
+  const b = tl.wait(1000);
+  tl.cancel();
+  for (const p of [a, b, tl.wait(10)]) await assert.rejects(p, (e) => e instanceof Interrupted && e.reason === 'cancel');
+  clock.tick();
+  assert.equal(clock.pending(), 0, 'no frames left running');
+});
+
+test('play runs beats in order; Next and Previous jump and re-apply earlier beats', async () => {
+  const { tl, run } = timeline();
+  tl.start();
+  const log = [];
+  const beat = (n) => ({ run: async () => (log.push(`run ${n}`), await tl.wait(100)), setup: () => log.push(`setup ${n}`) });
+  const jumps = [];
+  const playing = tl.play([beat(1), beat(2), beat(3)], { onJump: (i) => jumps.push(i) });
+  await run(150); // beat 1 done, beat 2 started
+  tl.next(); // skip beat 2
+  await flush();
+  tl.prev(); // back from 3 to 2
+  await run(400);
+  await playing;
+  assert.deepEqual(jumps, [2, 1]);
+  assert.deepEqual(log, ['run 1', 'run 2', 'setup 1', 'setup 2', 'run 3', 'setup 1', 'run 2', 'run 3']);
+});
+
+test('a Next pressed between waits still moves on (it is not lost)', async () => {
+  const { tl, run } = timeline();
+  tl.start();
+  const log = [];
+  const playing = tl.play([
+    { run: async () => { log.push('a'); tl.next(); await tl.wait(1000); log.push('a end'); } },
+    { run: async () => log.push('b') },
+  ]);
+  await run(50);
+  await playing;
+  assert.deepEqual(log, ['a', 'b']);
+});
+
+test('a broken beat rejects play with the real error', async () => {
+  const { tl } = timeline();
+  tl.start();
+  await assert.rejects(tl.play([{ run: async () => { throw new TypeError('boom'); } }]), TypeError);
+});
+
+// ---------- flights (a copy gliding from one place to another) ----------
+
+test('a flight starts at the source, ends exactly on the target and arcs upwards', () => {
+  const from = { x: 0, y: 100, scale: 0.5 };
+  const to = { x: 200, y: 100 };
+  assert.deepEqual(flightPose(0, from, to), { x: 0, y: 100, scale: 0.5, opacity: 1 });
+  const end = flightPose(1, from, to);
+  assert.ok(Math.abs(end.x - 200) < 1e-9 && Math.abs(end.y - 100) < 1e-9 && end.scale === 1);
+  assert.ok(flightPose(0.5, from, to).y < 100, 'it lifts in the middle');
+  assert.ok(100 - flightPose(0.5, from, { x: 5000, y: 100 }).y <= 40, 'the arc is capped');
+  assert.ok(flightPose(1, from, to, { leave: true }).opacity < 0.2, 'a leaving copy fades');
+  assert.deepEqual(flightPose(2, from, to), end, 'progress past 1 stays at the end');
+});
+
+test('a hold (pointer on the caption) pauses until released; Space-resume and Next win over it', async () => {
+  const { tl, run } = timeline();
+  tl.start();
+  let done = false;
+  tl.wait(100).then(() => (done = true), () => {});
+  tl.hold('hover');
+  await run(300);
+  assert.equal(done, false, 'held while the pointer rests on it');
+  tl.release('hover');
+  await run(120);
+  assert.equal(done, true, 'moving away continues');
+
+  tl.pause();
+  tl.hold('hover');
+  tl.release('hover');
+  assert.equal(tl.paused, true, 'leaving the caption does not undo the viewer’s own pause');
+  tl.hold('hover');
+  tl.resume();
+  assert.equal(tl.paused, false, 'an explicit resume ends the hold too');
+  tl.hold('hover');
+  tl.next();
+  assert.equal(tl.paused, false, 'Next ends the hold');
+});
+
+test('until waits for the viewer, cleans up after itself, and Next or cancel interrupt it', async () => {
+  const { tl } = timeline();
+  tl.start();
+  let finish = null;
+  let cleaned = 0;
+  let done = false;
+  tl.until((d) => ((finish = d), () => cleaned++)).then(() => (done = true));
+  await flush();
+  assert.equal(done, false, 'it waits as long as the viewer takes');
+  finish();
+  await flush();
+  assert.equal(done, true);
+  assert.equal(cleaned, 1, 'the listeners are removed once done');
+
+  let why = null;
+  tl.until(() => () => cleaned++).catch((e) => (why = e.reason));
+  tl.next();
+  await flush();
+  assert.equal(why, 'next');
+  assert.equal(cleaned, 2, 'an interrupted try-it still removes its listeners');
+
+  tl.start();
+  why = null;
+  tl.until(() => () => cleaned++).catch((e) => (why = e.reason));
+  tl.cancel();
+  await flush();
+  assert.equal(why, 'cancel');
+  assert.equal(cleaned, 3);
 });

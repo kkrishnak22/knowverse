@@ -21,6 +21,8 @@ export const KIT = {
   robot: () => import('./robot.js').then((m) => m.mountRobot),
   tea: () => import('./tea.js').then((m) => m.mountTea),
   rover: () => import('./rover.js').then((m) => m.mountRover),
+  figure: () => import('./figure.js').then((m) => m.mountFigure),
+  journey: () => import('./journey/hero.js').then((m) => m.mountHero),
 };
 
 /** Mount every kit block inside `root`. Returns a function that tears them all down. */

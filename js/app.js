@@ -1,18 +1,17 @@
-// App shell: routing, navigation rail, command palette and settings.
+// App shell: boot, routing, navigation rail, top bar and command palette.
 
-import { loadVault, vault, on, getSettings, saveSettings, githubReady, search, colorOf, getUi, setUniverse, universeOfId, currentUniverse } from './store.js';
-import { $, h, fill, icon, hydrateIcons, toast, openModal, count } from './ui.js';
-import { MODELS } from './ai.js';
-import { testConnection } from './github.js';
+import { loadVault, vault, on, getSettings, githubReady, search, colorOf, getUi, setUniverse, universeOfId, currentUniverse } from './core/store.js';
+import { $, h, fill, icon, hydrateIcons, toast, count } from './core/ui.js';
 import * as multiverseView from './views/multiverseView.js';
 import * as graphView from './views/graphView.js';
 import * as docsView from './views/docsView.js';
 import * as architectView from './views/architectView.js';
 import * as learnView from './views/learnView.js';
-import { installPeek } from './peek.js';
-import { installTooltips } from './tooltip.js';
-import { installWordCards } from './words.js';
-import { LANGS, getLang, setLang } from './i18n.js';
+import { openSettings } from './views/settings.js';
+import { installPeek } from './overlays/peek.js';
+import { installTooltips } from './overlays/tooltip.js';
+import { installWordCards } from './overlays/words.js';
+import { LANGS, getLang, setLang } from './core/i18n.js';
 
 const ROUTES = {
   '': { view: multiverseView, name: 'Multiverse', nav: 'home' },
@@ -188,73 +187,6 @@ export function openPalette() {
   input.focus();
 }
 
-// ---------- Settings ----------
-
-export function openSettings(focus) {
-  const s = getSettings();
-  const field = (label, control, help) => h('label', { class: 'field' }, h('span', { class: 'field-label' }, label), control, help && h('span', { class: 'field-help' }, help));
-  const text = (key, attrs = {}) => h('input', { class: 'input', type: 'text', value: s[key], spellcheck: 'false', autocomplete: 'off', oninput: (e) => (s[key] = e.target.value.trim()), ...attrs });
-  const select = (key, options) => h('select', { class: 'input', onchange: (e) => (s[key] = e.target.value) }, options.map(([v, l]) => h('option', { value: v, selected: s[key] === v }, l)));
-
-  const testOut = h('span', { class: 'field-help' });
-  const testBtn = h('button', { class: 'btn', type: 'button', onclick: async () => {
-    if (!s.ghOwner || !s.ghRepo || !s.ghToken) {
-      testOut.textContent = 'Fill in owner, repository and token first.';
-      testOut.className = 'field-help warn';
-      return;
-    }
-    testBtn.disabled = true;
-    testOut.className = 'field-help';
-    testOut.textContent = 'Testing…';
-    try {
-      const r = await testConnection(s);
-      testOut.textContent = r.canPush ? `Connected to ${r.name} (${r.private ? 'private' : 'public'}) with write access.` : `Connected to ${r.name}, but this token cannot write to it.`;
-      testOut.className = `field-help ${r.canPush ? 'ok' : 'warn'}`;
-    } catch (err) {
-      testOut.textContent = err.message;
-      testOut.className = 'field-help warn';
-    }
-    testBtn.disabled = false;
-  } }, 'Test connection');
-
-  const body = h('div', { class: 'settings' },
-    h('section', { id: 'settings-ai' },
-      h('h3', {}, icon('sparkles'), 'AI Knowledge Architect'),
-      h('p', { class: 'muted' }, 'The Architect talks to Claude directly from this browser using your own Anthropic API key. Without a key it runs in an offline demo mode that only files your text into a skeleton.'),
-      field('Anthropic API key', text('aiKey', { type: 'password', placeholder: 'sk-ant-…' })),
-      h('div', { class: 'field-row' },
-        field('Model', select('aiModel', MODELS.map((m) => [m.id, `${m.label} — ${m.note}`]))),
-        field('Effort', select('aiEffort', [['low', 'Low — quickest'], ['medium', 'Medium'], ['high', 'High — most thorough']])),
-      ),
-    ),
-    h('section', { id: 'settings-github' },
-      h('h3', {}, icon('github'), 'GitHub publishing'),
-      h('p', { class: 'muted' }, 'When connected, approving and publishing a note commits it as a Markdown file to your repository. Until then, published notes are kept in this browser only.'),
-      h('div', { class: 'field-row' }, field('Owner', text('ghOwner', { placeholder: 'your-username' })), field('Repository', text('ghRepo', { placeholder: 'sn-universe' }))),
-      h('div', { class: 'field-row' }, field('Branch', text('ghBranch', { placeholder: 'main' })), field('Content folder', text('ghDir', { placeholder: 'content' }))),
-      field('Personal access token', text('ghToken', { type: 'password', placeholder: 'github_pat_…' }), 'A fine-grained token limited to this one repository with “Contents: Read and write”.'),
-      h('div', { class: 'field-inline' }, testBtn, testOut),
-    ),
-    h('p', { class: 'muted small' }, icon('info'), 'Both keys are stored only in this browser (localStorage) and are sent only to api.anthropic.com and api.github.com. Don’t save them on a shared computer.'),
-  );
-
-  const modal = openModal({
-    title: 'Settings',
-    body,
-    footer: [
-      h('button', { class: 'btn', type: 'button', onclick: () => modal.close() }, 'Cancel'),
-      h('button', { class: 'btn primary', type: 'button', onclick: () => {
-        saveSettings({ ...s, ghBranch: s.ghBranch || 'main', ghDir: (s.ghDir || 'content').replace(/^\/+|\/+$/g, '') });
-        renderStatus();
-        modal.close();
-        toast('Settings saved', 'success');
-        window.dispatchEvent(new Event('snu:settings'));
-      } }, 'Save settings'),
-    ],
-  });
-  if (focus) $(`#settings-${focus}`, modal.el)?.scrollIntoView({ block: 'start' });
-}
-
 /** EN / Telugish switch in the top bar. Translated screens (Mission Control so far) follow it. */
 function renderLangSwitch() {
   fill($('#lang-switch'), LANGS.map((l) => h('button', {
@@ -267,12 +199,10 @@ function renderLangSwitch() {
 // ---------- Boot ----------
 
 async function boot() {
-  // Developer frame meter: add ?perf to the URL.
-  if (new URLSearchParams(location.search).has('perf')) import('./engine/perf.js').then((m) => m.showPerfMeter());
-  // Automatic quality audit: add ?audit to the URL (rules in docs/QUALITY.md).
-  if (new URLSearchParams(location.search).has('audit')) import('./engine/audit.js').then((m) => m.installAudit());
-  // Scenario sweep: add ?sweep to play a page like a visitor and audit every step (js/engine/sweep.js).
-  if (new URLSearchParams(location.search).has('sweep')) window.addEventListener('load', () => setTimeout(() => import('./engine/sweep.js').then((m) => m.runSweep()), 2500), { once: true });
+  // Developer tools (frame meter, audit, scenario sweep): ?dev, ?perf, ?audit or ?sweep before the #.
+  // Loaded only when asked for; see js/devtools/panel.js.
+  const params = new URLSearchParams(location.search);
+  if (['dev', 'perf', 'audit', 'sweep', 'sweep-child'].some((f) => params.has(f))) import('./devtools/panel.js').then((m) => m.installDevtools(params));
   installTooltips();
   buildChrome();
   renderLangSwitch();
@@ -284,10 +214,13 @@ async function boot() {
     }
   });
   on('vault', renderStatus);
+  window.addEventListener('snu:settings', renderStatus);
   $('#view').append(h('div', { class: 'loading' }, h('div', { class: 'orbit' }), h('p', {}, 'Mapping the universe…')));
   await loadVault();
   document.querySelector('.topbar-name').textContent = vault.name;
   if (vault.error && !vault.notes.length) toast(`Could not load notes: ${vault.error}`, 'error', 7000);
+  // Voice dashboard (?voice): which explanation clips are recorded and playable; see js/devtools/voice.js.
+  if (params.has('voice')) import('./devtools/voice.js').then((m) => m.installVoiceBoard());
   installPeek();
   installWordCards();
   window.addEventListener('hashchange', route);

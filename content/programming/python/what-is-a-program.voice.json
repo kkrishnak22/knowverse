@@ -1,0 +1,27 @@
+{
+  "model": "Kokoro-82M",
+  "voice": "af_heart",
+  "parts": {
+    "intro": {
+      "file": "what-is-a-program.voice/intro.mp3",
+      "key": "46c76a1a"
+    },
+    "see": {
+      "file": "what-is-a-program.voice/see.mp3",
+      "key": "328e750b"
+    },
+    "play": {
+      "file": "what-is-a-program.voice/play.mp3",
+      "key": "993f72c4",
+      "seconds": 13.72
+    },
+    "remember": {
+      "file": "what-is-a-program.voice/remember.mp3",
+      "key": "d89681b8"
+    },
+    "explain": {
+      "file": "what-is-a-program.voice/explain.mp3",
+      "key": "32c6d63a"
+    }
+  }
+}

@@ -2,11 +2,11 @@
 title: Operators and expressions
 type: subtopic
 category: Python
-parent: Module 1 · The basics
+parent: Chapter 3 · The basics
 description: Operators do maths, compare values and combine True and False.
 tags: [python, operators]
 lesson: true
-order: 8
+order: 12
 status: draft
 updated: 2026-11-16
 ---

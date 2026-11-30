@@ -5,9 +5,9 @@
 //
 // Installed once (app.js); works in every view because it listens on the document.
 
-import { h, icon } from './ui.js';
-import { BY_ID, findTerms, wordText } from './glossary.js';
-import { getLang } from './i18n.js';
+import { h, icon } from '../core/ui.js';
+import { BY_ID, findTerms, wordText } from '../data/glossary.js';
+import { getLang } from '../core/i18n.js';
 
 const KEY = 'knowverse.words.seen';
 const GAP = 8;

@@ -3,10 +3,11 @@
 // (js/glossary.js) shows that meaning; anything else says it is not available yet.
 // Installed once (app.js); works in every view because it listens on the document.
 
-import { vault } from './store.js';
-import { h, icon } from './ui.js';
-import { lookupTerm, wordText } from './glossary.js';
-import { getLang } from './i18n.js';
+import { vault } from '../core/store.js';
+import { h, icon } from '../core/ui.js';
+import { lookupTerm, wordText } from '../data/glossary.js';
+import { getLang } from '../core/i18n.js';
+import { journeyHref } from '../core/course.js';
 
 const TYPE_LABEL = { hub: 'Universe', category: 'Course / category', topic: 'Topic', subtopic: 'Topic' };
 let panel = null;
@@ -69,7 +70,11 @@ export function installPeek() {
     const link = e.target.closest?.('.wikilink');
     if (link) {
       e.preventDefault();
-      openPeek({ noteId: link.dataset.note, term: link.dataset.term || link.textContent });
+      // A lesson or a course is a place to go, not a word to look up: go straight to the level or
+      // the journey map. Everything else opens the quick look.
+      const go = journeyHref(link.dataset.note && vault.byId.get(link.dataset.note));
+      if (go) location.hash = go;
+      else openPeek({ noteId: link.dataset.note, term: link.dataset.term || link.textContent });
       return;
     }
     if (panel && !e.target.closest('.peek')) closePeek();

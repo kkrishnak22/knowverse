@@ -1,12 +1,13 @@
 // Documentation viewer: file tree, article, and a context panel
 // (local graph, outline, backlinks, related topics).
 
-import { vault, on, colorOf, backlinks, related, ancestors, getUi, setUi, isLocalOnly, removeLocalNote, loadVault, inLang } from '../store.js';
-import { termifyProse } from '../words.js';
-import { htmlLang } from '../i18n.js';
-import { ForceGraph } from '../graph.js';
-import { renderMarkdown } from '../markdown.js';
-import { $, h, fill, icon, toast } from '../ui.js';
+import { vault, on, colorOf, backlinks, related, ancestors, getUi, setUi, isLocalOnly, removeLocalNote, loadVault, inLang } from '../core/store.js';
+import { mapHrefFor } from '../core/course.js';
+import { termifyProse } from '../overlays/words.js';
+import { htmlLang } from '../core/i18n.js';
+import { ForceGraph } from '../engine/graph.js';
+import { renderMarkdown } from '../core/markdown.js';
+import { $, h, fill, icon, toast } from '../core/ui.js';
 import { draftFromNote } from './architectView.js';
 import { hydrate, SELF_TRANSLATING } from '../kit/blocks.js';
 
@@ -103,6 +104,9 @@ function defaultNote() {
 /** Show a note. `relang`: the language changed, so keep the reader's place and any live game. */
 function show(id, relang = false) {
   const note = (id && vault.byId.get(id)) || (!id && defaultNote());
+  // A course (or one of its chapters) is played on its journey map, not read as a page.
+  const map = mapHrefFor(note);
+  if (map) return void location.replace(map);
   root.classList.remove('tree-open');
   if (!note) {
     currentId = null;
@@ -242,8 +246,8 @@ function renderArticle(note, keepLive = false) {
       note.tags.length > 0 && h('div', { class: 'tags' }, note.tags.map((t) => h('span', { class: 'tag' }, `#${t}`))),
     ),
     h('div', { class: 'prose', html: html || '<p class="muted">This note has no content yet.</p>' }),
-    kids.length > 0 && h('section', { class: 'child-grid' },
-      h('h2', {}, note.type === 'hub' ? 'Categories' : note.type === 'category' ? 'Topics in this category' : 'Subtopics'),
+    kids.length > 0 && !/```kv-journey/.test(note.body) && h('section', { class: 'child-grid' },
+      h('h2', {}, 'Inside'),
       h('div', { class: 'cards' }, kids.map((k) => h('a', { class: 'card', href: `#/note/${k.id}`, style: { '--c': colorOf(k) } },
         h('span', { class: 'card-title' }, h('span', { class: 'dot', style: { background: colorOf(k) } }), k.title),
         h('span', { class: 'card-desc' }, k.description || 'No description yet'),

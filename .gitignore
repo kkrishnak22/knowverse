@@ -4,3 +4,15 @@ node_modules/
 .DS_Store
 Thumbs.db
 content/bundle.json
+
+# Editors
+.vscode/
+.idea/
+
+# Local voice generator (Kokoro TTS): python environment, never committed
+.venv-voice/
+.venv-voice-te/
+
+# Live state of a voice recording run (npm run voice), shown by the ?voice dashboard
+voice-progress.json
+voice-progress.json.tmp

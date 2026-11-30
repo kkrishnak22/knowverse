@@ -12,7 +12,7 @@
 //   ...
 //   ```
 
-import { h, icon } from '../ui.js';
+import { h, icon } from '../core/ui.js';
 
 const COMMANDS = {
   forward: { label: 'Move forward', ico: 'arrowUp', tip: 'The robot moves one square the way it is facing' },

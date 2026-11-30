@@ -2,11 +2,11 @@
 title: Data types
 type: subtopic
 category: Python
-parent: Module 1 · The basics
+parent: Chapter 3 · The basics
 description: Every value has a type. The type decides what you can do with the value.
 tags: [python, types]
 lesson: true
-order: 6
+order: 10
 status: draft
 updated: 2026-11-16
 ---

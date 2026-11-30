@@ -1,6 +1,6 @@
 // Learn mode: interactive courses inside each universe.
-//   #/learn            → the course map for the current universe
-//   #/learn/<note id>  → one lesson: the interactive stage first, then tabs (See · Play · Remember · Explain · Exam)
+//   #/learn            → the course as a journey map (js/kit/journey/journey.js)
+//   #/learn/<note id>  → one lesson, played as a level (js/kit/journey/level.js)
 //
 // Courses are plain notes, so they follow the vault's hierarchy:
 //   hub → category (a course, e.g. "Python") → topic (a module) → subtopic with `lesson: true` (a lesson)
@@ -8,64 +8,23 @@
 // Text follows the language switch: the screen's words come from ./learnStrings.js and a lesson's
 // Telugish version (<name>.te.md) is used when there is one. Glossary words in lessons are underlined.
 
-import { vault, on, colorOf, lsGet, lsSet, currentUniverse, setUi, getUi, inLang } from '../store.js';
-import { renderMarkdown } from '../markdown.js';
-import { hydrate } from '../kit/blocks.js';
-import { h, fill, icon, toast } from '../ui.js';
-import { translator, getLang, htmlLang } from '../i18n.js';
-import { termifyProse } from '../words.js';
+import { vault, on, currentUniverse } from '../core/store.js';
+import { courses, courseOf } from '../core/course.js';
+import { mountMap3d } from '../kit/journey/map3d.js';
+import { mountLevel } from '../kit/journey/level.js';
+import { h, fill, icon } from '../core/ui.js';
+import { translator, htmlLang } from '../core/i18n.js';
 import { LEARN_STRINGS } from './learnStrings.js';
 
 const t = translator(LEARN_STRINGS);
 
-const PROGRESS_KEY = 'snu.learn';
-// Section headings stay "## See", "## Play"… in every language's Markdown; only their labels change.
-const SECTIONS = [
-  { key: 'see', label: 'See', ico: 'eye' },
-  { key: 'play', label: 'Play', ico: 'code' },
-  { key: 'remember', label: 'Remember', ico: 'clock' },
-  { key: 'explain', label: 'Explain', ico: 'message' },
-  { key: 'exam', label: 'Exam', ico: 'file' },
-];
 const SOON_ICONS = ['message', 'users', 'target', 'file', 'globe'];
 
 let root = null;
 let unhydrate = null;
 let current = null;
-let tab = null; // the open lesson tab, kept when the language changes
 
-// ---------- Progress (this browser only) ----------
-
-const progress = () => lsGet(PROGRESS_KEY, { done: {} });
-const isDone = (id) => Boolean(progress().done[id]);
-function setDone(id, done) {
-  const p = progress();
-  if (done) p.done[id] = Date.now();
-  else delete p.done[id];
-  lsSet(PROGRESS_KEY, p);
-}
-
-// ---------- Course structure ----------
-
-const byOrder = (a, b) => a.order - b.order || a.title.localeCompare(b.title, undefined, { numeric: true });
-
-/** Every course in the current universe: [{ course, modules: [{ module, lessons }], lessons }] */
-export function courses() {
-  const out = [];
-  for (const cat of vault.notes.filter((n) => n.type === 'category')) {
-    const modules = (vault.children.get(cat.id) || [])
-      .filter((m) => m.type === 'topic')
-      .map((m) => ({ module: m, lessons: (vault.children.get(m.id) || []).filter((l) => l.lesson).sort(byOrder) }))
-      .filter((m) => m.lessons.length)
-      .sort((a, b) => byOrder(a.module, b.module));
-    if (modules.length) out.push({ course: cat, modules, lessons: modules.flatMap((m) => m.lessons) });
-  }
-  return out.sort((a, b) => byOrder(a.course, b.course));
-}
-
-function courseOf(lesson) {
-  return courses().find((c) => c.lessons.includes(lesson)) || null;
-}
+export { courses };
 
 // ---------- Mount ----------
 
@@ -90,14 +49,16 @@ export function update(param) {
 
 function show(param, keepPlace = false) {
   const same = keepPlace && param === current;
-  if (!same) tab = null;
+  // A language change on the map relabels it in place (the 3D world is not rebuilt).
+  if (same && root.classList.contains('journey-mode') && unhydrate?.relabel?.()) return void (root.lang = htmlLang());
   current = param || '';
   const top = root.scrollTop;
   unhydrate?.();
   unhydrate = null;
   root.lang = htmlLang();
   const note = param && vault.byId.get(param);
-  if (note && note.lesson) renderLesson(note);
+  root.classList.remove('journey-mode');
+  if (note && note.lesson) renderLevel(note);
   else renderMap();
   root.scrollTop = same ? top : 0;
 }
@@ -132,179 +93,17 @@ function renderMap() {
     return;
   }
 
-  fill(root, h('div', { class: 'learn-wrap' },
-    h('div', { class: 'learn-main' }, list.map(renderCourse)),
-    soon,
-  ));
+  // The course as an adventure map (js/kit/journey/map3d.js, or the flat journey.js without 3D). One course per universe today;
+  // a course id in the URL picks it when there are more.
+  const picked = list.find((c) => c.course.id === current) || list[0];
+  root.classList.add('journey-mode');
+  unhydrate = mountMap3d(root, picked, { t });
 }
 
-// Which modules the student has collapsed on the course map.
-const closedModules = () => getUi().learnClosed || [];
-function rememberModule(id, open) {
-  const closed = closedModules().filter((x) => x !== id);
-  if (!open) closed.push(id);
-  setUi({ learnClosed: closed });
-}
-function setModules(courseEl, open) {
-  for (const d of courseEl.querySelectorAll('details.module')) d.open = open;
-}
+// ---------- Level ----------
 
-function renderCourse({ course: courseNote, modules, lessons }) {
-  const course = inLang(courseNote);
-  const color = colorOf(courseNote);
-  const ready = lessons.filter((l) => !l.placeholder);
-  const done = ready.filter((l) => isDone(l.id)).length;
-  const next = ready.find((l) => !isDone(l.id)) || ready[0];
-  let number = 0;
-
-  return h('section', { class: 'course', style: { '--c': color } },
-    h('header', { class: 'course-hero' },
-      h('div', { class: 'course-glow' }),
-      h('span', { class: 'kicker' }, icon('learn'), t('course')),
-      h('h1', {}, course.title),
-      course.description && h('p', { class: 'lead' }, course.description),
-      h('div', { class: 'course-progress' },
-        h('div', { class: 'bar' }, h('span', { style: { width: `${ready.length ? (done / ready.length) * 100 : 0}%` } })),
-        h('span', {}, t('progress', done, ready.length)),
-      ),
-      next && h('a', { class: 'btn primary', href: `#/learn/${next.id}` }, icon('play'), done ? t('continue', inLang(next).title) : t('start', inLang(next).title)),
-    ),
-    h('div', { class: 'module-tools' },
-      h('button', { class: 'btn ghost small-btn', type: 'button', onclick: (e) => setModules(e.target.closest('.course'), true) }, icon('unfold'), t('expandAll')),
-      h('button', { class: 'btn ghost small-btn', type: 'button', onclick: (e) => setModules(e.target.closest('.course'), false) }, icon('fold'), t('collapseAll'))),
-    modules.map(({ module: moduleNote, lessons: ls }) => ((module) => h('details', { class: 'module', open: !closedModules().includes(module.id), 'data-id': module.id, ontoggle: (e) => rememberModule(module.id, e.target.open) },
-      h('summary', { class: 'module-head', title: t('moduleToggle') }, icon('chevron', 'module-twisty'), h('h2', {}, module.title), module.description && h('p', {}, module.description),
-        h('span', { class: 'module-count' }, `${ls.filter((l) => isDone(l.id)).length}/${ls.length}`)),
-      h('div', { class: 'lesson-list' }, ls.map((l) => {
-        number++;
-        const state = l.placeholder ? 'soon' : isDone(l.id) ? 'done' : l === next ? 'next' : '';
-        return h(l.placeholder ? 'div' : 'a', { class: `lesson-row ${state}`, href: l.placeholder ? null : `#/learn/${l.id}` },
-          h('span', { class: 'lesson-num' }, state === 'done' ? icon('check') : String(number).padStart(2, '0')),
-          h('span', { class: 'lesson-text' }, h('strong', {}, inLang(l).title), h('span', {}, inLang(l).description)),
-          h('span', { class: 'lesson-state' }, state === 'soon' ? t('stateSoon') : state === 'next' ? t('stateNext') : state === 'done' ? t('stateDone') : ''),
-          !l.placeholder && icon('chevron'),
-        );
-      })),
-    ))(inLang(moduleNote))),
-  );
-}
-
-// ---------- Lesson ----------
-
-/** Split a lesson body into the intro (before the first ## heading) and the known sections. */
-export function splitSections(body) {
-  const lines = String(body).split('\n');
-  const parts = { intro: [] };
-  let cur = 'intro';
-  let inFence = false;
-  for (const line of lines) {
-    if (/^```/.test(line)) inFence = !inFence;
-    const m = !inFence && line.match(/^##\s+(.+?)\s*$/);
-    if (m) {
-      const key = SECTIONS.find((s) => s.label.toLowerCase() === m[1].toLowerCase())?.key;
-      if (key) {
-        cur = key;
-        parts[cur] = [];
-        continue;
-      }
-    }
-    (parts[cur] ||= []).push(line);
-  }
-  return Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v.join('\n').trim()]));
-}
-
-function renderLesson(note) {
-  const view = inLang(note); // the words; `note` keeps its place in the course
-  const info = courseOf(note);
-  const lessons = info?.lessons || [note];
-  const at = lessons.indexOf(note);
-  const prev = lessons.slice(0, at).reverse().find((l) => !l.placeholder);
-  const next = lessons.slice(at + 1).find((l) => !l.placeholder);
-  const module = inLang(vault.parentOf.get(note.id));
-  const color = colorOf(note);
-  const parts = splitSections(view.body);
-  const untranslated = getLang() === 'te' && !note.te && !note.placeholder;
-  setUi({ lastLesson: note.id });
-  document.title = `${view.title} · ${inLang(info?.course)?.title || 'Learn'} · ${vault.name}`;
-
-  const panels = {};
-  const tabs = SECTIONS.map((s) => {
-    const content = parts[s.key];
-    panels[s.key] = h('div', { class: 'lesson-panel', role: 'tabpanel', hidden: true },
-      content
-        ? h('div', { class: 'prose', html: renderMarkdown(content).html })
-        : h('div', { class: 'soon-panel' }, icon('lock'), h('p', {}, t('sections')[s.key][1])));
-    return h('button', { class: `lesson-tab ${content ? '' : 'empty'}`, type: 'button', role: 'tab', 'data-key': s.key, onclick: () => select(s.key) }, icon(s.ico), t('sections')[s.key][0]);
-  });
-  const tabBar = h('div', { class: 'lesson-tabs', role: 'tablist' }, tabs);
-  function select(key) {
-    tab = key;
-    for (const b of tabs) b.classList.toggle('active', b.dataset.key === key);
-    for (const [k, p] of Object.entries(panels)) p.hidden = k !== key;
-  }
-
-  const doneBtn = h('button', { class: `btn ${isDone(note.id) ? 'done' : 'primary'}`, type: 'button', onclick: () => {
-    const now = !isDone(note.id);
-    setDone(note.id, now);
-    doneBtn.className = `btn ${now ? 'done' : 'primary'}`;
-    doneBtn.replaceChildren(icon('check'), now ? t('understood') : t('iUnderstood'));
-    if (now) toast(next ? t('toastNext', inLang(next).title) : t('toastDone'), 'success');
-    renderStrip();
-  } }, icon('check'), isDone(note.id) ? t('understood') : t('iUnderstood'));
-
-  const strip = h('nav', { class: 'lesson-strip', 'aria-label': t('lessons') });
-  function renderStrip() {
-    let n = 0;
-    fill(strip, lessons.map((l) => {
-      n++;
-      return h(l.placeholder ? 'div' : 'a', { class: `strip-card ${l === note ? 'active' : ''} ${isDone(l.id) ? 'done' : ''} ${l.placeholder ? 'soon' : ''}`, href: l.placeholder ? null : `#/learn/${l.id}` },
-        h('span', { class: 'strip-num' }, isDone(l.id) ? icon('check') : n),
-        h('span', { class: 'strip-title' }, inLang(l).title),
-        l.placeholder && h('span', { class: 'strip-soon' }, t('stripSoon')));
-    }));
-    strip.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }
-
-  const doneCount = lessons.filter((l) => isDone(l.id)).length;
-  const article = h('article', { class: 'lesson', style: { '--c': color } },
-    h('div', { class: 'lesson-bar' },
-      h('nav', { class: 'crumbs' },
-        h('a', { href: '#/learn' }, t('learn')), h('span', { class: 'sep' }, '/'),
-        info && [h('a', { href: '#/learn' }, inLang(info.course).title), h('span', { class: 'sep' }, '/')],
-        module && [h('span', {}, module.title), h('span', { class: 'sep' }, '/')],
-        h('span', { class: 'here' }, view.title)),
-      h('span', { class: 'spacer' }),
-      h('span', { class: 'pill' }, t('doneCount', doneCount, lessons.filter((l) => !l.placeholder).length)),
-      h('a', { class: 'btn ghost', href: `#/note/${note.id}`, title: t('docViewTitle') }, icon('book'), h('span', {}, t('docView'))),
-      prev && h('a', { class: 'icon-btn', href: `#/learn/${prev.id}`, title: t('prev', inLang(prev).title), 'aria-label': t('prevAria') }, icon('chevronLeft')),
-      next && h('a', { class: 'icon-btn', href: `#/learn/${next.id}`, title: t('next', inLang(next).title), 'aria-label': t('nextAria') }, icon('chevron')),
-    ),
-    h('header', { class: 'lesson-head' },
-      h('span', { class: 'kicker' }, t('lessonKicker', at + 1, module?.title)),
-      h('h1', {}, view.title),
-      view.description && h('p', { class: 'lead' }, view.description),
-      untranslated && h('p', { class: 'lesson-lang-note' }, icon('globe'), t('noTelugish')),
-    ),
-    note.placeholder
-      ? h('div', { class: 'soon-panel big' }, icon('lock'), h('p', {}, t('building')))
-      : [
-          parts.intro && h('div', { class: 'prose lesson-intro', html: renderMarkdown(parts.intro).html }),
-          tabBar,
-          Object.values(panels),
-          h('footer', { class: 'lesson-foot' },
-            doneBtn,
-            next && h('a', { class: 'btn', href: `#/learn/${next.id}` }, t('next', inLang(next).title), icon('arrowRight'))),
-        ],
-    strip,
-  );
-
-  fill(root, article);
-  // Underline glossary words once per lesson, across all tabs, before kit blocks come alive.
-  const scope = new Set();
-  const intro = article.querySelector('.lesson-intro');
-  if (intro) termifyProse(intro, scope);
-  for (const p of Object.values(panels)) termifyProse(p, scope);
-  select(tab && parts[tab] ? tab : SECTIONS.find((s) => parts[s.key])?.key || 'see');
-  renderStrip();
-  unhydrate = hydrate(article);
+/** A lesson opens as a level of the journey (js/kit/journey/level.js). */
+function renderLevel(note) {
+  const course = courseOf(note) || { course: note, modules: [], lessons: [note] };
+  unhydrate = mountLevel(root, note, { t, course });
 }

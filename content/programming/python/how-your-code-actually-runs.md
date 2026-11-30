@@ -2,11 +2,11 @@
 title: How your code actually runs
 type: subtopic
 category: Python
-parent: Module 0 · Before you code
+parent: Chapter 2 · Before you code
 description: Python reads your code one line at a time, from top to bottom.
 tags: [python, interpreter, basics]
 lesson: true
-order: 3
+order: 7
 status: draft
 updated: 2026-11-16
 ---

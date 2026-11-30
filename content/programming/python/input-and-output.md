@@ -2,11 +2,11 @@
 title: Input and output
 type: subtopic
 category: Python
-parent: Module 1 · The basics
+parent: Chapter 3 · The basics
 description: input() reads what the user types. print() shows results.
 tags: [python, input, output]
 lesson: true
-order: 7
+order: 11
 status: draft
 updated: 2026-11-16
 ---

@@ -13,7 +13,7 @@
 //   age = 20   # Python makes the value 20 and sticks the name age on it
 //   ```
 
-import { h, icon, esc, whenVisible, whenWanted } from '../ui.js';
+import { h, icon, esc, whenVisible, whenWanted } from '../core/ui.js';
 import { createEditor } from './editor.js';
 import { trace, loadPython, pythonLoaded } from './python.js';
 
