@@ -22,6 +22,7 @@ import { easeFactor, clamp, Inertia } from '../../engine/camera.js';
 import { createNoise, rng, smoothstep } from '../rover/noise.js';
 import { worldLayout } from './layout.js';
 import { roundedBox, bevelCylinder, domeShell, quonset, lattice } from './shapes.js';
+import { buildLessonScenes } from './scenes3d.js';
 
 const reduced = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -361,7 +362,7 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(C.sky);
-  scene.fog = new THREE.Fog(C.sky, 52 * LENS, 128 * LENS); // the far edge fades into a soft haze
+  // No fog: the cities and the highway stay crisp to the edge of the view.
   scene.environment = skyEnvironment(renderer);
   scene.environmentIntensity = 0.3;
   const camera = new THREE.PerspectiveCamera(VIEW.fov, 1, 2, 170 * LENS);
@@ -387,7 +388,7 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
   sun.castShadow = true;
   const SHADOW_RES = 2048; // 4096 looked crisper but cost 267 ms to warm and dropped frames while moving
   sun.shadow.mapSize.set(SHADOW_RES, SHADOW_RES);
-  Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 140 });
+  Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 180 }); // wide enough for the zoomed-out view
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
   sun.shadow.radius = 1.1;
@@ -442,9 +443,11 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
   await pause();
   // ---------- the road ----------
   const b = layout.bounds;
-  const lead = [new THREE.Vector3(b.x0 - 55, 0, pads[0] ? pads[0].z - 9 : 0), new THREE.Vector3(b.x0 - 14, 0, pads[0] ? pads[0].z - 4 : 0)];
-  const tail = [new THREE.Vector3(b.x1 + 14, 0, pads.at(-1) ? pads.at(-1).z + 4 : 0), new THREE.Vector3(b.x1 + 55, 0, pads.at(-1) ? pads.at(-1).z + 9 : 0)];
-  const curve = new THREE.CatmullRomCurve3([...lead, ...pads.map((p) => new THREE.Vector3(p.x, 0, p.z)), ...tail], false, 'centripetal');
+  const r0 = layout.route[0] || [0, 0];
+  const r1 = layout.route.at(-1) || [0, 0];
+  const lead = [new THREE.Vector3(r0[0] - 55, 0, r0[1] - 7), new THREE.Vector3(r0[0] - 16, 0, r0[1] - 1)];
+  const tail = [new THREE.Vector3(r1[0] + 16, 0, r1[1] + 1), new THREE.Vector3(r1[0] + 55, 0, r1[1] + 7)];
+  const curve = new THREE.CatmullRomCurve3([...lead, ...layout.route.map(([x, z]) => new THREE.Vector3(x, 0, z)), ...tail], false, 'centripetal');
   const total = curve.getLength();
   const samples = [];
   const N = Math.max(60, Math.round(total / 0.35));
@@ -468,8 +471,17 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
   textures.push(paver);
   const roadMat = new THREE.MeshStandardMaterial({ map: paver, roughness: 0.78, polygonOffset: true, polygonOffsetFactor: -1 });
   mats.road = roadMat;
-  const road = mesh(ribbon(samples, -ROAD_HALF, ROAD_HALF, 0.05, ROAD_HALF * 2), roadMat);
-  road.castShadow = false;
+  /** Samples (with sideways normals) along a list of [x, z] points. */
+  const sampleAlong = (points) => {
+    const c = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
+    const len = c.getLength();
+    const n = Math.max(8, Math.round(len / 0.35));
+    const out = [];
+    for (let i = 0; i <= n; i++) { const u = i / n; const pt = c.getPointAt(u); const tan = c.getTangentAt(u); out.push({ x: pt.x, z: pt.z, nx: -tan.z, nz: tan.x, d: u * len }); }
+    return out;
+  };
+  const fronts = layout.cities.map((c) => sampleAlong(c.front));
+  for (const sm of [samples, ...fronts]) mesh(ribbon(sm, -ROAD_HALF, ROAD_HALF, sm === samples ? 0.05 : 0.048, ROAD_HALF * 2), roadMat).castShadow = false;
   // A raised kerb on both sides (top, inner and outer face) and a soft shadow where it meets the sand.
   const fade = fadeTexture();
   textures.push(fade);
@@ -480,7 +492,9 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
   mats.dust = new THREE.MeshBasicMaterial({ color: '#f4e4cc', alphaMap: fade, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 });
   mats.track = new THREE.MeshBasicMaterial({ color: '#7a5634', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
   const KERB = 0.26;
-  for (const side of [-1, 1]) {
+  // the front halves keep their kerbs clear of the junctions with the highway
+  const kerbed = [samples, ...fronts.map((sm) => sm.filter((q) => q.d > 2.4 && q.d < sm.at(-1).d - 2.4))];
+  for (const samples of kerbed) for (const side of [-1, 1]) {
     const a0 = side * ROAD_HALF;
     const a1 = side * (ROAD_HALF + KERB);
     mesh(ribbon(samples, Math.min(a0, a1), Math.max(a0, a1), 0.22), mats.curb).castShadow = false;
@@ -500,7 +514,7 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
   // ---------- the ground: soft dunes, flat where the road and buildings stand ----------
   const noise = createNoise(11);
   const W = b.x1 - b.x0 + 200;
-  const D = 160;
+  const D = 240;
   const ground = new THREE.PlaneGeometry(W, D, Math.round(W / 1.6), Math.round(D / 1.6)).rotateX(-Math.PI / 2);
   ground.translate((b.x0 + b.x1) / 2, 0, 0);
   const gp = ground.attributes.position;
@@ -523,6 +537,17 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
   };
   const tmp = new THREE.Color();
   const coarse = samples.filter((_, i) => i % 4 === 0);
+  // Distance outside the nearest city platform (negative inside): a rounded rectangle.
+  const PLATE_R = 4;
+  const cityDist = (x, z) => {
+    let best = Infinity;
+    for (const c of layout.cities) {
+      const qx = Math.abs(x - c.cx) - (c.halfW - PLATE_R);
+      const qz = Math.abs(z - c.cz) - (c.halfD - PLATE_R);
+      best = Math.min(best, Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - PLATE_R);
+    }
+    return best;
+  };
   for (let i = 0; i < gp.count; i++) {
     const x = gp.getX(i);
     const z = gp.getZ(i);
@@ -531,7 +556,12 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
     dRoad = Math.sqrt(dRoad);
     const dune = noise.fbm2(x * 0.03, z * 0.045, 4) * 3.2 + noise.fbm2(x * 0.15, z * 0.15, 3) * 0.3;
     const flat = smoothstep(ROAD_HALF + 1, ROAD_HALF + 9, dRoad);
-    gp.setY(i, (dune + 0.6) * flat - 0.02);
+    // The sand dips around each city so its platform stands up; the highway stays on a causeway.
+    const dc = cityDist(x, z);
+    const dip = 1 - smoothstep(0.4, 10, dc);
+    const corridor = 1 - smoothstep(ROAD_HALF + 0.8, ROAD_HALF + 4, dRoad);
+    const yBase = (dune + 0.6) * flat - 0.02;
+    gp.setY(i, dc < 0 ? -0.4 : yBase + (-1.6 - yBase) * dip * (1 - corridor));
     const k = noise.fbm2(x * 0.08 + 40, z * 0.08, 3) * 0.5 + 0.5;
     const patch = smoothstep(0.1, 0.45, noise.fbm2(x * 0.03 - 70, z * 0.045 + 15, 3)); // broad darker fields
     tmp.copy(cSand);
@@ -868,50 +898,90 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
       landingCircle(x + 4.6, z + s * 0.4, 1.8, mats.paintWhite);
     }
   };
-  // Each chapter's stretch of road is lined on both sides: a main building every few metres on one
-  // side, and a smaller cluster across the road from it, so no stretch of the view is bare sand.
-  for (const zone of layout.zones) {
-    await pause(); // one chapter per step
-    const kind = zone.index % 3;
+  // ---------- cities: one raised platform per chapter, its loop road on top, a gate at the exit ----------
+  mats.plateLow ||= new THREE.MeshStandardMaterial({ color: '#9aa1ad', roughness: 0.85 });
+  mats.gateLamp ||= new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff1c8', emissiveIntensity: 2 });
+  const plateShape = (hw, hd, rad) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-hw + rad, -hd);
+    sh.lineTo(hw - rad, -hd); sh.quadraticCurveTo(hw, -hd, hw, -hd + rad);
+    sh.lineTo(hw, hd - rad); sh.quadraticCurveTo(hw, hd, hw - rad, hd);
+    sh.lineTo(-hw + rad, hd); sh.quadraticCurveTo(-hw, hd, -hw, hd - rad);
+    sh.lineTo(-hw, -hd + rad); sh.quadraticCurveTo(-hw, -hd, -hw + rad, -hd);
+    return sh;
+  };
+  for (const c of layout.cities) {
+    await pause(); // one city per step
+    const kind = c.index % 3;
     const acc = accents[kind];
-    const spots = [0.06, 0.28, 0.5, 0.72, 0.94];
-    spots.forEach((k, j) => {
-      const s = j % 2 ? 1 : -1; // alternate sides of the road
-      const main = lot(zone, k, s, kind === 2 ? 5 : 5.5);
-      const near = lot(zone, k + 0.08, -s, 2.6);
-      const { x, z } = main;
-      walkway(x, z);
-      const pick = j % 3;
-      if (kind === 0) {
-        if (pick === 0) (habitat(x, z, 2.3, s, acc), habitat(x + 5, z + s * 1.2, 1.5, s, acc), tube(x, z, x + 5, z + s * 1.2));
-        if (pick === 1) (hangar(x, z, acc), greenhouse(x + 6.2, z + s * 0.6, 2.1));
-        if (pick === 2) (habitat(x, z, 2, s, acc), commsTower(x + 4, z + s * 1.4), dish(x - 4, z + s * 1.2));
-        [() => cargo(near.x, near.z, acc), () => solar(near.x - 1, near.z - 1.7, 2), () => habitat(near.x, near.z, 1.2, -s, acc)][j % 3]();
-      } else if (kind === 1) {
-        if (pick === 0) (launchPad(x, z, acc), tank(x + 5, z - s * 0.5, acc), tank(x + 5, z + s * 2.2, acc));
-        if (pick === 1) (bunker(x, z, s, acc), dish(x + 4.4, z + s * 1.2, 1.4), commsTower(x - 4, z + s * 1.4, 5.5));
-        if (pick === 2) (launchPad(x, z, acc), solar(x - 5.4, z - 1.7, 3));
-        [() => tank(near.x, near.z, acc), () => cargo(near.x, near.z, acc), () => dish(near.x, near.z, 1.1)][j % 3]();
-      } else {
-        const n = 2 + Math.floor(r() * 3);
-        if (roadDist(x, z + s * 1.8) > ROAD_HALF + 5) {
-          at(roundedBox(11, 0.1, 8.6, 0.05), mats.concrete, x, 0, z + s * 1.8);
-          for (let gx = -1; gx <= 1; gx++) at(roundedBox(0.06, 0.02, 8.2, 0.01, 1), mats.path, x + gx * 3.4 + 1.7, 0.1, z + s * 1.8).castShadow = false;
-          at(roundedBox(10.6, 0.02, 0.06, 0.01, 1), mats.path, x, 0.1, z + s * 1.8).castShadow = false;
-        }
-        for (let i = 0; i < n; i++) tower(x + (i % 3) * 3.4 - 3.4, z + Math.floor(i / 3) * 3.6 * s, 2.6 + r() * (pick === 1 ? 7 : 4), acc);
-        plaza(near.x, near.z, acc);
-        plaza(x + 1.7, z + s * 3.8 + s * 3.6, acc);
-        const far = lot(zone, k + 0.1, s, 13);
-        for (let i = 0; i < 3; i++) tower(far.x + (i - 1) * 3.6, far.z + (i % 2) * 2.4 * s, 3 + r() * 6, acc);
-      }
-      // A cable from each main building back to a junction box behind it (not in the city).
-      if (kind !== 2 && j < spots.length - 1) (cable(x + 2.5, z, x + 2.5, z + s * 3.2), at(roundedBox(0.7, 0.6, 0.5, 0.08), mats.metal, x + 2.5, 0, z + s * 3.45));
+    // the platform: a pale top slab over a darker layer, standing out of the dipped sand
+    const top = keep(new THREE.ExtrudeGeometry(plateShape(c.halfW, c.halfD, PLATE_R), { depth: 0.7, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.12, bevelSegments: 2, curveSegments: 20 }).rotateX(-Math.PI / 2).translate(c.cx, -0.83, c.cz));
+    const low = keep(new THREE.ExtrudeGeometry(plateShape(c.halfW + 0.3, c.halfD + 0.3, PLATE_R + 0.3), { depth: 1.1, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.15, bevelSegments: 2, curveSegments: 20 }).rotateX(-Math.PI / 2).translate(0, -2.1, 0).translate(c.cx, 0, c.cz));
+    mats.plateTop ||= new THREE.MeshStandardMaterial({ color: '#e2cfb8', roughness: 0.9 });
+    const plate = new THREE.Mesh(top, [mats.plateTop, mats.padSide]);
+    const base = new THREE.Mesh(low, [mats.plateLow, mats.plateLow]);
+    plate.receiveShadow = base.receiveShadow = true;
+    plate.castShadow = base.castShadow = true;
+    scene.add(plate, base);
+    taken.push({ x: c.cx, z: c.cz, R: Math.hypot(c.halfW, c.halfD) * 0.92 });
+    // the gate over the exit spur: two pillars and an arch in the chapter's colour (the quiz checkpoint)
+    const { x: gx, z: gz } = c.gate;
+    const GW = ROAD_HALF + 0.75;
+    for (const dx of [-1, 1]) at(roundedBox(0.7, 2.6, 0.7, 0.14), mats.white, gx + dx * GW, 0, gz);
+    at(new THREE.TorusGeometry(GW, 0.32, 12, 32, Math.PI), acc, gx, 2.6, gz);
+    for (let i = 0; i < 5; i++) { const t = ((i + 0.5) / 5) * Math.PI; at(new THREE.SphereGeometry(0.11, 10, 8), mats.gateLamp, gx + Math.cos(t) * GW, 2.6 + Math.sin(t) * GW, gz + 0.32); }
+    // Buildings on the platform, clear of the loop and both spurs (which run along x = cx ± A).
+    // Tall ones stand on the side away from the camera (−z) so they never hide a pad; the camera side
+    // gets only low ones. For a city on the far side, −z is behind its pads; on the near side, it is
+    // between the loop and the highway.
+    const A = c.A;
+    const B = c.B;
+    const behind = c.cz - B - 6; // the tall row, behind the loop
+    const nearZ = c.cz + B + 5; // low things on the camera side
+    const sideL = [c.cx - A - 5.6, c.cz];
+    const sideR = [c.cx + A + 5.6, c.cz];
+    const scenesBehind = kind === 0 && c.side < 0; // chapter 1 keeps its back for the lesson scenes
+    const row = [];
+    for (let x = c.cx - A + 3; x <= c.cx + A - 3 + 1e-6; x += 4.6) row.push(x);
+    // the camera side: a row of low pieces in the chapter's look, so the platform never looks bare
+    const lowRow = [];
+    for (let x = c.cx - A + 2.5; x <= c.cx + A - 2.5 + 1e-6; x += 5.5) lowRow.push(x);
+    lowRow.forEach((x, i) => {
+      const z = nearZ + (i % 2) * 1.2;
+      if (kind === 0) [() => solar(x - 1, z - 1, 2), () => cargo(x, z, acc), () => landingCircle(x, z, 1.6, mats.paintWhite)][i % 3]();
+      else if (kind === 1) [() => landingCircle(x, z, 1.8, mats.paintWhite), () => cargo(x, z, acc), () => solar(x - 1, z - 1, 2)][i % 3]();
+      else plaza(x, z, acc);
     });
-    // The chapter's landmark, set well back from the road in the middle of its stretch.
-    const lm = lot(zone, 0.4, zone.index % 2 ? 1 : -1, 9);
-    landmark(kind, lm.x, lm.z, zone.index % 2 ? 1 : -1, acc);
+    if (kind === 0) {
+      greenhouse(c.cx, c.cz, 2.2);
+      habitat(sideL[0], scenesBehind ? c.cz + B + 1 : sideL[1], 2.1, 1, acc);
+      // with the lesson scenes behind, the right side's pieces move forward, clear of scene 4
+      const rz = scenesBehind ? c.cz + B + 2 : sideR[1];
+      habitat(sideR[0], rz - 1.5, 1.5, 1, acc);
+      dish(sideR[0] + 0.5, rz + 3.5, 1.2);
+      if (!scenesBehind) row.forEach((x, i) => (i % 2 ? greenhouse(x, behind, 1.6) : habitat(x, behind, 1.8, 1, acc)));
+    } else if (kind === 1) {
+      landingCircle(c.cx, c.cz, 2.4, mats.paintWhite);
+      cargo(c.cx + 3.2, c.cz + 0.6, acc);
+      bunker(...sideL, 1, acc);
+      tank(...sideR, acc);
+      // the rocket in the middle of the tall row, fuel tanks and a comms tower either side
+      launchPad(c.cx, behind - 0.5, acc);
+      commsTower(row[0], behind, 6);
+      tank(row[1] ?? c.cx - 4.5, behind, acc);
+      tank(row.at(-1), behind, acc);
+    } else {
+      plaza(c.cx, c.cz, acc);
+      row.forEach((x, i) => tower(x, behind + (i % 2) * 0.8, 3.5 + r() * 5, acc));
+      tower(...sideL, 6, acc);
+      tower(...sideR, 4.5, acc);
+    }
   }
+  // Chapter 1's four funny lesson scenes beside pads 01–04 (./scenes3d.js).
+  const lessonScenes = buildLessonScenes({ mats, pads: pads.filter((p) => p.chapter === 0), samples, roadHalf: ROAD_HALF });
+  lessonScenes.geos.forEach(keep);
+  taken.push(...lessonScenes.footprints);
+  scene.add(lessonScenes.group);
   into = scene;
   await pause();
   const before = [...props.children].map((m) => m.geometry);
@@ -1078,7 +1148,7 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
   let disposed = false;
 
   // ---------- camera state ----------
-  const cam = { x: pads[0]?.x ?? 0, z: pads[0]?.z ?? 0, r: 42 * LENS, rGoal: 42 * LENS };
+  const cam = { x: pads[0]?.x ?? 0, z: pads[0]?.z ?? 0, r: 64 * LENS, rGoal: 64 * LENS }; // far enough to see a whole city and the highway
   const inset = { right: 0, bottom: 0 };
   let width = 1;
   let height = 1;
@@ -1090,8 +1160,8 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
 
   // A tall, narrow screen (a phone) stands further back, so it sees as much road as a wide one.
   let fit = 1;
-  const minR = () => 24 * fit * LENS;
-  const maxR = () => 70 * fit * LENS;
+  const minR = () => 30 * fit * LENS;
+  const maxR = () => 120 * fit * LENS;
   const clampTarget = () => {
     cam.x = clamp(cam.x, b.x0, b.x1);
     cam.z = clamp(cam.z, b.z0 + 2, b.z1 - 2);
@@ -1102,7 +1172,7 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
     camera.position.set(cam.x + cam.r * Math.sin(pol) * Math.sin(az), cam.r * Math.cos(pol), cam.z + cam.r * Math.sin(pol) * Math.cos(az));
     camera.lookAt(cam.x, 0, cam.z);
     // Keep the shadow box around what is on screen, snapped to its texels so shadows never shimmer.
-    const step = 56 / SHADOW_RES;
+    const step = 96 / SHADOW_RES;
     const tx = Math.round(cam.x / step) * step;
     const tz = Math.round(cam.z / step) * step;
     sun.target.position.set(tx, 0, tz);
@@ -1149,7 +1219,7 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
   function project(id) {
     const p = padOf.get(id);
     if (!p) return { x: 0, y: 0, on: false };
-    return projectPoint(p.x, 1.5 + (padParts.get(id)?.lift || 0), p.z);
+    return projectPoint(p.x, 2.6 + (padParts.get(id)?.lift || 0), p.z); // high enough to clear the pad at the zoomed-out view
   }
   function roverScreen() {
     v.set(rover.position.x, 1.6, rover.position.z).project(camera);
@@ -1406,7 +1476,9 @@ export async function createWorld(host, { chapters, onPick, onHover, onRender })
       dirty = true;
       ticker.wake();
     },
-    flyTo(x, z, { ms = null, zoom = null } = {}) {
+    flyTo(x, z0, { ms = null, zoom = null } = {}) {
+      // Aim halfway between the spot and the highway (z = 0), so the city and its road share the view.
+      const z = z0 * 0.5;
       inertia.stop();
       const dist = Math.hypot(x - cam.x, z - cam.z);
       if (reduced() || ms === 0) {

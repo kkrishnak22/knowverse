@@ -200,7 +200,7 @@ export function mountMap3d(el, data, { t }) {
     }
     world.layout.zones.forEach((zone, ci) => {
       const firstPad = world.layout.pads.find((pd) => pd.chapter === ci);
-      const s = projectPoint(zone.x0 + 1.5, 0.2, (firstPad?.z ?? 0) - 6.5);
+      const s = projectPoint(zone.x0 + 1.5, 0.2, (firstPad?.z ?? 0) + 7.5); // near side of the road, clear of chapter 1's lesson scenes
       // Near the edge of the screen the label slides along it rather than being cut off.
       const w = zoneEls[ci].offsetWidth || 200;
       const lo = 16 + w * 0.1;
@@ -272,10 +272,10 @@ export function mountMap3d(el, data, { t }) {
     if (!ui.journeyIntro && !reduced()) {
       // First visit: the view starts over the far end of the road and glides back to level 1.
       const far = world.layout.pads.at(-1);
-      world.flyTo(far.x, far.z, { ms: 0, zoom: 64 });
+      world.flyTo(far.x, far.z, { ms: 0, zoom: 95 });
       world.park(target);
       world.select(target, { fly: false });
-      world.flyTo(world.layout.pads[0].x, world.layout.pads[0].z, { ms: 3200, zoom: 40 });
+      world.flyTo(world.layout.pads[0].x, world.layout.pads[0].z, { ms: 3200, zoom: 64 });
       setUi({ journeyIntro: true });
     } else if (justDone) {
       // Back from a finished level: the rover drives on to the next pad.

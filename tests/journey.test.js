@@ -49,18 +49,40 @@ test('a level\'s length: rover levels are fixed, lessons go by their words', () 
   assert.ok(minutesFor({ body: 'word '.repeat(1100) }) > 10);
 });
 
-test('3D map: pads in order along the road, chapters apart, inside the bounds', async () => {
-  const { worldLayout, PAD_STEP, ZONE_GAP } = await import('../js/kit/journey/layout.js');
+test('3D map: one city per chapter beside the highway, pads in order on its loop', async () => {
+  const { worldLayout, SIDE_GAP } = await import('../js/kit/journey/layout.js');
   const chapters = [
-    { id: 'a', levels: [{ id: 'a1' }, { id: 'a2' }, { id: 'a3' }] },
+    { id: 'a', levels: [{ id: 'a1' }, { id: 'a2' }, { id: 'a3' }, { id: 'a4' }] },
     { id: 'b', levels: [{ id: 'b1' }, { id: 'b2' }] },
+    { id: 'c', levels: [{ id: 'c1' }, { id: 'c2' }, { id: 'c3' }, { id: 'c4' }, { id: 'c5' }, { id: 'c6' }] },
   ];
   const w = worldLayout(chapters);
-  assert.deepEqual(w.pads.map((p) => p.id), ['a1', 'a2', 'a3', 'b1', 'b2']);
-  assert.deepEqual(w.pads.map((p) => p.chapter), [0, 0, 0, 1, 1]);
-  for (let i = 1; i < w.pads.length; i++) assert.ok(w.pads[i].x > w.pads[i - 1].x, 'the road runs one way');
-  assert.equal(w.pads[3].x - w.pads[2].x, PAD_STEP + ZONE_GAP, 'a gap between chapters');
-  assert.equal(w.zones.length, 2);
-  assert.ok(w.zones[0].x1 <= w.zones[1].x0, 'chapter zones do not overlap');
+  assert.deepEqual(w.pads.map((p) => p.chapter), [0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2]);
+  assert.equal(w.cities.length, 3);
+  // cities alternate sides, and the highway (z = 0) passes clear of every platform
+  w.cities.forEach((c, i) => {
+    assert.equal(c.side, i % 2 ? 1 : -1);
+    assert.ok(Math.abs(c.cz) - c.halfD >= SIDE_GAP - 1e-9, `city ${i} stands beside the road`);
+  });
+  // every pad stands on its own city's platform, on the half of the loop away from the highway
+  for (const p of w.pads) {
+    const c = w.cities[p.chapter];
+    assert.ok(Math.abs(p.x - c.cx) < c.halfW && Math.abs(p.z - c.cz) < c.halfD, `${p.id} is on city ${p.chapter}`);
+    assert.ok(c.side < 0 ? p.z <= c.cz + 0.01 : p.z >= c.cz - 0.01, `${p.id} faces away from the highway`);
+  }
+  // pads come in course order along the route, never doubling back
+  const along = (p) => {
+    let best = 0;
+    let bestD = Infinity;
+    let acc = 0;
+    w.route.forEach((q, i) => {
+      if (i) acc += Math.hypot(q[0] - w.route[i - 1][0], q[1] - w.route[i - 1][1]);
+      const d = (q[0] - p.x) ** 2 + (q[1] - p.z) ** 2;
+      if (d < bestD) (bestD = d), (best = acc);
+    });
+    assert.ok(bestD < 0.5, `the route passes through ${p.id}`);
+    return best;
+  };
+  for (let i = 1; i < w.pads.length; i++) assert.ok(along(w.pads[i]) > along(w.pads[i - 1]), `${w.pads[i].id} after ${w.pads[i - 1].id}`);
   for (const p of w.pads) assert.ok(p.x > w.bounds.x0 && p.x < w.bounds.x1 && p.z > w.bounds.z0 && p.z < w.bounds.z1);
 });

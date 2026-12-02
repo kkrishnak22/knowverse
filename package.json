@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Knowverse \u2014 a knowledge multiverse: universe navigator, Obsidian-style knowledge graphs and an AI documentation workspace.",
+  "description": "Knowverse — a knowledge multiverse: universe navigator, Obsidian-style knowledge graphs and an AI documentation workspace.",
   "scripts": {
     "start": "node scripts/serve.mjs",
     "index": "node scripts/build-index.mjs",
@@ -12,12 +12,13 @@
     "vendor:three": "esbuild scripts/vendor-three.mjs --bundle --format=esm --platform=browser --minify --outfile=vendor/three.js && node scripts/copy-draco.mjs",
     "test": "node --test tests/",
     "check": "node scripts/check-syntax.mjs && npm test",
-    "voice": "node scripts/voice.mjs"
+    "voice": "node scripts/voice.mjs",
+    "vendor:map": "esbuild src/learn-map/world.jsx --bundle --format=esm --platform=browser --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=vendor/learn-map.js"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.8.0",
-    "three": "0.187.0",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
   },
   "engines": {
     "node": ">=20"
