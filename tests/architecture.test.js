@@ -151,3 +151,15 @@ test('nothing imports the entry point', () => {
   const offenders = jsFiles.filter((f) => importsOf(f).some((s) => resolve(dirname(f), s) === app)).map(rel);
   assert.deepEqual(offenders, []);
 });
+
+// Motion that asks the browser for frames itself runs faster on a 120 Hz screen and keeps going in a
+// hidden tab. It uses frameLoop or playOverTime (app/shared/motion/) instead. The three older files
+// only fade a panel in; the list may only shrink.
+const MAY_ASK_FOR_FRAMES = ['app/shared/screen-words.js', 'app/notes/quick-look-panel.js', 'app/notes/underlined-words.js', 'app/shared/tooltips.js'];
+test('nothing asks the browser for animation frames itself', () => {
+  const asking = files('app')
+    .map((path) => path.replaceAll('\\', '/'))
+    .filter((path) => path.endsWith('.js') && !path.startsWith('app/developer-tools/') && !MAY_ASK_FOR_FRAMES.includes(path))
+    .filter((path) => /\brequestAnimationFrame\(/.test(readFileSync(path, 'utf8')));
+  assert.deepEqual(asking, []);
+});

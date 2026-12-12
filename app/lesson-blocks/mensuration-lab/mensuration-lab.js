@@ -3,8 +3,12 @@
 // drag dimension sliders, toggle Classroom Chalkboard mode, and test predictions.
 
 import { make, showInside } from '../../shared/page-pieces.js';
-import { switchLook, setText, removeFromPage } from '../../shared/browser-words.js';
+import { switchLook, setText, setTheValue, removeFromPage } from '../../shared/browser-words.js';
+import { theUserWantsLessMotion } from '../../shared/screen-words.js';
+import { playOverTime, slowInSlowOut } from '../../shared/motion/change-over-time.js';
 import { statsFor, mountThreeStage } from './solids-3d.js';
+
+const UNFOLDING_TIME = 1100; // milliseconds, for the whole net
 
 const SHAPES = [
   ['cube', 'Cube'],
@@ -76,7 +80,7 @@ function renderChallengeBox(challengeBox, state) {
 export function openTheMensurationLab(where, blockText = '') {
   const initialShape = /cylinder/i.test(blockText) ? 'cylinder' : /cuboid/i.test(blockText) ? 'cuboid' : 'cube';
   const state = { shape: initialShape, l: 4, b: 3, h: 5, r: 2.5, unfold: 0, chalkboard: false, challenge: false, yaw: 0.65, pitch: 0.45 };
-  let animId = 0;
+  let stopUnfolding = () => {};
 
   const wrap = make('div', { class: 'kvm-wrap' });
   const canvasBox = make('div', { class: 'kvm-canvas-box' }, make('div', { class: 'kvm-hint' }, 'Drag to rotate 3D solid'));
@@ -96,25 +100,23 @@ export function openTheMensurationLab(where, blockText = '') {
   const refresh = () => { stage.rebuild(); renderCards(cardsBox, state); };
   let unfoldSlider = null;
 
+  const unfoldTo = (amount) => {
+    state.unfold = amount;
+    setTheValue(unfoldSlider.input, amount);
+    setText(unfoldSlider.valSpan, `${Math.round(amount * 100)}%`);
+    refresh();
+  };
+
   const animateUnfold = () => {
-    cancelAnimationFrame(animId);
-    const goal = state.unfold < 0.5 ? 1 : 0;
-    const step = () => {
-      const diff = goal - state.unfold;
-      if (Math.abs(diff) < 0.02) state.unfold = goal;
-      else state.unfold += diff * 0.12;
-      if (unfoldSlider) {
-        unfoldSlider.input.value = String(state.unfold);
-        setText(unfoldSlider.valSpan, `${Math.round(state.unfold * 100)}%`);
-      }
-      refresh();
-      if (state.unfold !== goal) animId = requestAnimationFrame(step);
-    };
-    animId = requestAnimationFrame(step);
+    stopUnfolding();
+    const from = state.unfold;
+    const goal = from < 0.5 ? 1 : 0;
+    if (theUserWantsLessMotion()) return unfoldTo(goal);
+    stopUnfolding = playOverTime(UNFOLDING_TIME * Math.abs(goal - from), (share) => unfoldTo(from + (goal - from) * slowInSlowOut(share)));
   };
 
   const renderControls = () => {
-    unfoldSlider = makeSlider(state, 'Unfold Net', 'unfold', 0, 1, 0.02, '%', refresh);
+    unfoldSlider = makeSlider(state, 'Unfold Net', 'unfold', 0, 1, 0.02, '%', () => { stopUnfolding(); refresh(); });
     const rows = [unfoldSlider.row];
     if (state.shape === 'cube') rows.push(makeSlider(state, 'Side (a)', 'l', 1, 7, 0.5, ' cm', refresh).row);
     else if (state.shape === 'cuboid') {
@@ -173,7 +175,7 @@ export function openTheMensurationLab(where, blockText = '') {
   renderChallengeBox(challengeBox, state);
 
   return () => {
-    cancelAnimationFrame(animId);
+    stopUnfolding();
     stage.dispose();
     removeFromPage(wrap);
   };

@@ -200,8 +200,14 @@ export function mountThreeStage(canvasBox, state) {
     renderer.render(scene, camera);
   }
 
-  function rebuild() {
+  // The old solid's shapes and colours stay in the graphics card's memory until told to go.
+  function throwAwayTheOldSolid() {
     scene.remove(solidGroup);
+    solidGroup.traverse((part) => { part.geometry?.dispose(); part.material?.dispose(); });
+  }
+
+  function rebuild() {
+    throwAwayTheOldSolid();
     if (state.shape === 'cube') solidGroup = buildBoxNet(state.l, state.l, state.l, state.unfold);
     else if (state.shape === 'cuboid') solidGroup = buildBoxNet(state.l, state.b, state.h, state.unfold);
     else solidGroup = buildCylinderNet(state.r, state.h, state.unfold);
@@ -248,6 +254,7 @@ export function mountThreeStage(canvasBox, state) {
       canvasBox.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      throwAwayTheOldSolid();
       renderer.dispose();
     },
   };

@@ -1,8 +1,9 @@
 // Interactive Algebraic Identities Tile Lab (```kv-tiles):
 // Visual geometric proofs for (a + b)^2, (a - b)^2, and (a + b)(a - b) = a^2 - b^2.
+// Pointing at a tile lights it and its line in the list; nothing is drawn again for that.
 
 import { make, makeDrawingPiece, showInside } from '../../shared/page-pieces.js';
-import { setText, removeFromPage, switchLook } from '../../shared/browser-words.js';
+import { setText, removeFromPage, switchLook, findAllOnPage, detailOf, whenThisHappens } from '../../shared/browser-words.js';
 
 const IDENTITIES = [
   { id: 'plus', label: '(a + b)²' },
@@ -11,7 +12,7 @@ const IDENTITIES = [
 ];
 
 export function openTheAlgebraTiles(where) {
-  const state = { mode: 'plus', a: 5, b: 2, lit: '' };
+  const state = { mode: 'plus', a: 5, b: 2 };
 
   const wrap = make('div', { class: 'kvt-lab-wrap' });
   const tabs = make('div', { class: 'kvm-tabs' });
@@ -20,10 +21,12 @@ export function openTheAlgebraTiles(where) {
   const legendBox = make('div', { class: 'kvt-legend' });
   const slidersBox = make('div', { class: 'kvm-controls' });
 
-  const drawPiece = (x, y, w, h, fill, label, sub, key) => {
-    const g = makeDrawingPiece('g', { class: `kvt-piece${state.lit === key ? ' lit' : ''}` });
-    g.addEventListener('pointerenter', () => { state.lit = key; render(); });
-    g.addEventListener('pointerleave', () => { state.lit = ''; render(); });
+  const lightUp = (part) => findAllOnPage('[data-part]', wrap).forEach((thing) => switchLook(thing, 'lit', detailOf(thing, 'part') === part));
+
+  const drawPiece = (x, y, w, h, fill, label, sub, part) => {
+    const g = makeDrawingPiece('g', { class: 'kvt-piece', 'data-part': part });
+    whenThisHappens('pointerenter', () => lightUp(part), { on: g });
+    whenThisHappens('pointerleave', () => lightUp(''), { on: g });
     g.append(
       makeDrawingPiece('rect', { x, y, width: w, height: h, fill, stroke: '#0f172a', 'stroke-width': 2.2, rx: 5 }),
       makeDrawingPiece('text', { x: x + w / 2, y: y + h / 2 - 4, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': 13, 'font-weight': 700 }, label),
@@ -32,8 +35,8 @@ export function openTheAlgebraTiles(where) {
     svg.append(g);
   };
 
-  const chip = (color, label, value, key) =>
-    make('div', { class: `kvt-term-chip${state.lit === key ? ' lit' : ''}`, style: { borderLeftColor: color } },
+  const chip = (color, label, value, part) =>
+    make('div', { class: 'kvt-term-chip', 'data-part': part, style: { borderLeftColor: color } },
       make('span', {}, label),
       make('strong', {}, value),
     );
