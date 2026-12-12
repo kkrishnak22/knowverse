@@ -1,0 +1,362 @@
+/* Interactive CBSE Class 8 Maths blocks: Mensuration 3D Chalkboard, Linear Balance Scale, Algebraic Tile Lab */
+
+.kvm-wrap {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.25fr) minmax(260px, 1fr);
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #e2e8f0;
+  margin: 18px 0;
+}
+
+.kvm-wrap.chalkboard {
+  background: #132a22;
+  border-color: rgba(253, 230, 138, 0.35);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 820px) {
+  .kvm-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kvm-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kvm-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kvm-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kvm-tab {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.65);
+  color: #cbd5e1;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.kvm-tab.active {
+  background: #38bdf8;
+  color: #0f172a;
+  border-color: #38bdf8;
+}
+
+.kvm-wrap.chalkboard .kvm-tab.active {
+  background: #fde68a;
+  color: #132a22;
+  border-color: #fde68a;
+}
+
+.kvm-canvas-box {
+  position: relative;
+  height: 330px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.14), rgba(2, 6, 23, 0.85));
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  cursor: grab;
+  touch-action: none;
+}
+
+.kvm-canvas-box:active {
+  cursor: grabbing;
+}
+
+.kvm-wrap.chalkboard .kvm-canvas-box {
+  background: radial-gradient(circle at 50% 35%, rgba(253, 230, 138, 0.08), rgba(10, 26, 20, 0.92));
+  border-color: rgba(253, 230, 138, 0.25);
+}
+
+.kvm-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  font-size: 0.74rem;
+  color: rgba(226, 232, 240, 0.7);
+  pointer-events: none;
+}
+
+.kvm-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kvm-slider-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+}
+
+.kvm-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+}
+
+.kvm-wrap.chalkboard .kvm-slider-row input[type="range"] {
+  accent-color: #fde68a;
+}
+
+.kvm-val {
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: #7dd3fc;
+}
+
+.kvm-wrap.chalkboard .kvm-val {
+  color: #fde68a;
+}
+
+.kvm-cards {
+  display: grid;
+  gap: 8px;
+}
+
+.kvm-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.kvm-wrap.chalkboard .kvm-card {
+  background: rgba(15, 38, 30, 0.75);
+  border-color: rgba(253, 230, 138, 0.22);
+}
+
+.kvm-card-label {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.kvm-card-formula {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+.kvm-card-result {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #5eead4;
+  margin-top: 2px;
+}
+
+.kvm-wrap.chalkboard .kvm-card-result {
+  color: #fde68a;
+}
+
+.kvm-challenge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.09);
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+}
+
+.kvm-input {
+  width: 96px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.kvm-feedback {
+  font-size: 0.84rem;
+  font-weight: 600;
+  width: 100%;
+}
+
+.kvm-feedback.ok {
+  color: #4ade80;
+}
+
+.kvm-feedback.bad {
+  color: #f87171;
+}
+
+/* Balance Scale (kv-balance) */
+.kvb-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #e2e8f0;
+  margin: 18px 0;
+}
+
+.kvb-eq-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.75);
+}
+
+.kvb-eq-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.kvb-status {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.15);
+  color: #4ade80;
+}
+
+.kvb-status.solved {
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+}
+
+.kvb-scale-svg {
+  width: 100%;
+  max-height: 230px;
+  display: block;
+}
+
+.kvb-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.kvb-op-btn {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kvb-op-btn:hover {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+.kvb-trace {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.kvb-trace-step {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.6);
+  color: #cbd5e1;
+}
+
+/* Algebraic Identities Tile Lab (kv-tiles) */
+.kvt-lab-wrap {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.1fr) minmax(250px, 1fr);
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #e2e8f0;
+  margin: 18px 0;
+}
+
+@media (max-width: 820px) {
+  .kvt-lab-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kvt-grid-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.kvt-square-svg {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+.kvt-piece {
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.kvt-piece:hover {
+  opacity: 0.88;
+}
+
+.kvt-legend {
+  display: grid;
+  gap: 8px;
+}
+
+.kvt-term-chip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.72);
+  border-left: 4px solid transparent;
+  font-size: 0.88rem;
+}

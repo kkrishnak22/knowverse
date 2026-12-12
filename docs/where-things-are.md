@@ -82,6 +82,9 @@ See `app/lesson-blocks/start-here.md`. One folder per piece:
 | `kv-figure` | Pictures drawn in code | `app/lesson-blocks/drawn-pictures/` |
 | `kv-journey` | The journey's front door | `app/lesson-blocks/course-front-door/` |
 | `kv-film` | A note told as a voiced film (card, chip, theatre) | `app/lesson-blocks/played-film/` |
+| `kv-mensuration` | Interactive 3D Cube, Cuboid & Cylinder with net unfolding | `app/lesson-blocks/mensuration-lab/` |
+| `kv-balance` | Interactive pan balance for solving linear equations | `app/lesson-blocks/balance-scale/` |
+| `kv-tiles` | Visual area-model proof for algebraic identities | `app/lesson-blocks/algebra-tiles/` |
 
 Shared by several pieces: `app/lesson-blocks/python-runner/` (real Python in the page, the code
 editor) and `app/lesson-blocks/memory-picture/` (the 3D picture of memory).

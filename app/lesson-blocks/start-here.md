@@ -19,6 +19,9 @@ undoes everything it started.
 | `drawn-pictures/` | `kv-figure` | Pictures drawn in code |
 | `course-front-door/` | `kv-journey` | The journey's front door |
 | `played-film/` | `kv-film` | A note told as a voiced film; see `docs/making-played-lessons.md` |
+| `mensuration-lab/` | `kv-mensuration` | Interactive 3D Cube, Cuboid & Cylinder with net unfolding and chalkboard mode |
+| `balance-scale/` | `kv-balance` | Interactive pan balance for solving linear equations |
+| `algebra-tiles/` | `kv-tiles` | Visual area-model proof for algebraic identities |
 | `python-runner/` | (used by others) | Real Python in the page, step by step, and the code editor |
 | `memory-picture/` | (used by others) | The 3D picture of Python's memory |
 

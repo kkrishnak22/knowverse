@@ -27,6 +27,9 @@ export const BLOCK_MAKERS = {
   figure: () => import('./drawn-pictures/drawn-pictures.js').then((code) => code.openTheFigure),
   journey: () => import('./course-front-door/course-front-door.js').then((code) => code.openTheJourneyDoor),
   film: () => import('./played-film/played-film.js').then((code) => code.openTheFilm),
+  mensuration: () => import('./mensuration-lab/mensuration-lab.js').then((code) => code.openTheMensurationLab),
+  balance: () => import('./balance-scale/balance-scale.js').then((code) => code.openTheBalanceScale),
+  tiles: () => import('./algebra-tiles/algebra-tiles.js').then((code) => code.openTheAlgebraTiles),
 };
 
 /** Each open block's close function, so a page can keep or close one block on its own. */
