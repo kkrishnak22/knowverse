@@ -1,5 +1,5 @@
 // Interactive 3D Mensuration Chalkboard (```kv-mensuration):
-// Students explore Cube, Cuboid, and Cylinder in 3D, unfold them into 2D nets,
+// Students explore Cube, Cuboid, and Cylinder in 3D, animate net unfolding,
 // drag dimension sliders, toggle Classroom Chalkboard mode, and test predictions.
 
 import { make, showInside } from '../../shared/page-pieces.js';
@@ -27,7 +27,7 @@ function makeSlider(state, label, key, min, max, step, unit, onChange) {
       onChange();
     },
   });
-  return make('label', { class: 'kvm-slider-row' }, make('span', {}, label), input, valSpan);
+  return { row: make('label', { class: 'kvm-slider-row' }, make('span', {}, label), input, valSpan), input, valSpan };
 }
 
 function renderCards(cardsBox, state) {
@@ -76,6 +76,7 @@ function renderChallengeBox(challengeBox, state) {
 export function openTheMensurationLab(where, blockText = '') {
   const initialShape = /cylinder/i.test(blockText) ? 'cylinder' : /cuboid/i.test(blockText) ? 'cuboid' : 'cube';
   const state = { shape: initialShape, l: 4, b: 3, h: 5, r: 2.5, unfold: 0, chalkboard: false, challenge: false, yaw: 0.65, pitch: 0.45 };
+  let animId = 0;
 
   const wrap = make('div', { class: 'kvm-wrap' });
   const canvasBox = make('div', { class: 'kvm-canvas-box' }, make('div', { class: 'kvm-hint' }, 'Drag to rotate 3D solid'));
@@ -93,20 +94,39 @@ export function openTheMensurationLab(where, blockText = '') {
 
   const stage = mountThreeStage(canvasBox, state);
   const refresh = () => { stage.rebuild(); renderCards(cardsBox, state); };
+  let unfoldSlider = null;
+
+  const animateUnfold = () => {
+    cancelAnimationFrame(animId);
+    const goal = state.unfold < 0.5 ? 1 : 0;
+    const step = () => {
+      const diff = goal - state.unfold;
+      if (Math.abs(diff) < 0.02) state.unfold = goal;
+      else state.unfold += diff * 0.12;
+      if (unfoldSlider) {
+        unfoldSlider.input.value = String(state.unfold);
+        setText(unfoldSlider.valSpan, `${Math.round(state.unfold * 100)}%`);
+      }
+      refresh();
+      if (state.unfold !== goal) animId = requestAnimationFrame(step);
+    };
+    animId = requestAnimationFrame(step);
+  };
 
   const renderControls = () => {
-    const rows = [makeSlider(state, 'Unfold Net', 'unfold', 0, 1, 0.02, '%', refresh)];
-    if (state.shape === 'cube') rows.push(makeSlider(state, 'Side (a)', 'l', 1, 7, 0.5, ' cm', refresh));
+    unfoldSlider = makeSlider(state, 'Unfold Net', 'unfold', 0, 1, 0.02, '%', refresh);
+    const rows = [unfoldSlider.row];
+    if (state.shape === 'cube') rows.push(makeSlider(state, 'Side (a)', 'l', 1, 7, 0.5, ' cm', refresh).row);
     else if (state.shape === 'cuboid') {
       rows.push(
-        makeSlider(state, 'Length (l)', 'l', 1, 7, 0.5, ' cm', refresh),
-        makeSlider(state, 'Breadth (b)', 'b', 1, 7, 0.5, ' cm', refresh),
-        makeSlider(state, 'Height (h)', 'h', 1, 7, 0.5, ' cm', refresh),
+        makeSlider(state, 'Length (l)', 'l', 1, 7, 0.5, ' cm', refresh).row,
+        makeSlider(state, 'Breadth (b)', 'b', 1, 7, 0.5, ' cm', refresh).row,
+        makeSlider(state, 'Height (h)', 'h', 1, 7, 0.5, ' cm', refresh).row,
       );
     } else {
       rows.push(
-        makeSlider(state, 'Radius (r)', 'r', 1, 4.5, 0.5, ' cm', refresh),
-        makeSlider(state, 'Height (h)', 'h', 2, 8, 0.5, ' cm', refresh),
+        makeSlider(state, 'Radius (r)', 'r', 1, 4.5, 0.5, ' cm', refresh).row,
+        makeSlider(state, 'Height (h)', 'h', 2, 8, 0.5, ' cm', refresh).row,
       );
     }
     showInside(slidersBox, ...rows);
@@ -126,6 +146,7 @@ export function openTheMensurationLab(where, blockText = '') {
   );
   showInside(tabsBox, ...shapeButtons);
 
+  const animBtn = make('button', { type: 'button', class: 'kvm-tab', onclick: animateUnfold }, 'Animate Net');
   const chalkBtn = make('button', {
     type: 'button',
     class: 'kvm-tab',
@@ -145,13 +166,14 @@ export function openTheMensurationLab(where, blockText = '') {
       renderChallengeBox(challengeBox, state);
     },
   }, 'Predict Mode');
-  showInside(modeRow, chalkBtn, challengeBtn);
+  showInside(modeRow, animBtn, chalkBtn, challengeBtn);
 
   renderControls();
   refresh();
   renderChallengeBox(challengeBox, state);
 
   return () => {
+    cancelAnimationFrame(animId);
     stage.dispose();
     removeFromPage(wrap);
   };
