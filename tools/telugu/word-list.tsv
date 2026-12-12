@@ -1,0 +1,210 @@
+# The English words our Telugish keeps, each with the one Telugu spelling the voice reads.
+# Rules: docs/telugu-style-guide.md. One word per line: caption word (English letters, lower case),
+# a tab, the Telugu spelling, a tab, a note in English (optional). Every English word a film says must
+# be here; tools/telugu/compare-telugish-with-telugu.mjs and tests/telugu-spelling.test.js check it.
+# Status: drafted by Claude from the spellings already recorded, to be reviewed by the owner.
+#
+# ServiceNow and its parts
+servicenow	సర్వీస్‌నౌ	ServiceNow (one word in captions)
+service	సర్వీస్	in a spoken web address: "service now dot com"
+now	నౌ	in a spoken web address
+instance	ఇన్‌స్టెన్స్
+instances	ఇన్‌స్టెన్సెస్
+database	డేటాబేస్
+databases	డేటాబేసెస్
+development	డెవలప్‌మెంట్
+production	ప్రొడక్షన్
+test	టెస్ట్
+personal	పర్సనల్
+program	ప్రోగ్రామ్
+version	వెర్షన్
+versions	వెర్షన్స్
+upgrade	అప్‌గ్రేడ్
+update	అప్‌డేట్
+release	రిలీజ్
+configuration	కాన్ఫిగరేషన్
+script	స్క్రిప్ట్
+scripts	స్క్రిప్ట్స్
+rule	రూల్
+rules	రూల్స్
+form	ఫారమ్	said "faaram" in Telugu speech; please confirm
+incident	ఇన్సిడెంట్
+ticket	టికెట్
+tickets	టికెట్స్
+field	ఫీల్డ్
+fields	ఫీల్డ్స్
+value	వాల్యూ
+category	కేటగిరీ
+condition	కండిషన్
+builder	బిల్డర్
+actions	యాక్షన్స్
+assignment	అసైన్‌మెంట్
+group	గ్రూప్
+hardware	హార్డ్‌వేర్
+flow	ఫ్లో
+follow	ఫాలో
+designer	డిజైనర్
+workflow	వర్క్‌ఫ్లో
+studio	స్టూడియో
+code	కోడ్
+low	లో	"low code"; spelt like the Telugu word లో
+no	నో	"no code"
+settings	సెట్టింగ్స్
+setting	సెట్టింగ్
+# People and work
+companies	కంపెనీస్
+developer	డెవలపర్
+developers	డెవలపర్స్
+employees	ఎంప్లాయీస్
+company	కంపెనీ
+team	టీమ్
+it	ఐటీ	"IT team"; captions write IT
+office	ఆఫీస్
+# Computers and the web
+open	ఓపెన్
+websites	వెబ్‌సైట్స్
+run	రన్
+data	డేటా
+web	వెబ్
+address	అడ్రస్
+browser	బ్రౌజర్
+website	వెబ్‌సైట్
+site	సైట్
+dot	డాట్
+com	కామ్
+app	యాప్
+software	సాఫ్ట్‌వేర్
+computers	కంప్యూటర్స్
+laptop	ల్యాప్‌టాప్
+phone	ఫోన్
+android	ఆండ్రాయిడ్
+ios	ఐఓఎస్
+server	సర్వర్
+online	ఆన్‌లైన్
+install	ఇన్‌స్టాల్
+security	సెక్యూరిటీ
+holes	హోల్స్
+fixes	ఫిక్సెస్
+fix	ఫిక్స్
+tools	టూల్స్
+tool	టూల్
+boxes	బాక్సెస్
+problem	ప్రాబ్లమ్
+problems	ప్రాబ్లమ్స్
+features	ఫీచర్స్
+# Doing words kept in English
+build	బిల్డ్
+improve	ఇంప్రూవ్
+edit	ఎడిట్
+compare	కంపేర్
+decide	డిసైడ్
+check	చెక్
+imagine	ఇమాజిన్
+debug	డీబగ్
+drag	డ్రాగ్
+connect	కనెక్ట్
+select	సెలెక్ట్
+set	సెట్
+add	యాడ్
+break	బ్రేక్
+report	రిపోర్ట్
+type	టైప్
+join	జాయిన్
+share	షేర్
+attack	అటాక్
+practice	ప్రాక్టీస్
+# Everyday English words people say inside Telugu
+try	ట్రై
+film	ఫిల్మ్
+before	బిఫోర్	"Before you script", the next film's name
+you	యూ	"Before you script"
+copy	కాపీ
+time	టైమ్
+free	ఫ్రీ
+place	ప్లేస్
+plan	ప్లాన్
+safe	సేఫ్
+easy	ఈజీ
+already	ఆల్రెడీ
+weeks	వీక్స్
+steps	స్టెప్స్
+way	వే
+docs	డాక్స్
+ready-made	రెడీమేడ్
+turn	టర్న్
+is	ఇస్	inside a condition: "category is hardware"
+spare	స్పేర్
+explosion	ఎక్స్‌ప్లోజన్
+# Game words (the instance film)
+game	గేమ్
+world	వరల్డ్
+worlds	వరల్డ్స్
+friends	ఫ్రెండ్స్
+palace	ప్యాలెస్
+cricket	క్రికెట్
+ground	గ్రౌండ్
+match	మ్యాచ్
+dragon	డ్రాగన్
+groups	గ్రూప్స్
+# Names
+google	గూగుల్
+zudio	జూడియో
+xanadu	జానడూ
+yokohama	యోకోహామా
+zurich	జ్యూరిక్
+australia	ఆస్ట్రేలియా
+# Numbers in a spoken address (dev one two three four five)
+dev	డెవ్
+one	వన్
+two	టూ
+three	త్రీ
+four	ఫోర్
+five	ఫైవ్
+zomato	జొమాటో
+amazon	అమెజాన్
+rapido	ర్యాపిడో
+flipkart	ఫ్లిప్‌కార్ట్
+order	ఆర్డర్
+ready	రెడీ
+wifi	వైఫై
+laptops	ల్యాప్‌టాప్స్
+pages	పేజెస్
+manager	మేనేజర్
+licence	లైసెన్స్
+row	రో
+person	పర్సన్
+raise	రైజ్
+start	స్టార్ట్
+list	లిస్ట్
+phones	ఫోన్స్
+password	పాస్‌వర్డ్
+black	బ్లాక్
+requests	రిక్వెస్ట్స్
+approve	అప్రూవ్
+request	రిక్వెస్ట్
+accept	యాక్సెప్ట్
+colleague	కొలీగ్
+article	ఆర్టికల్
+answers	ఆన్సర్స్
+quick	క్విక్
+answer	ఆన్సర్
+hr	హెచ్‌ఆర్
+questions	క్వెశ్చన్స్
+question	క్వెశ్చన్
+case	కేస్
+todo	టూడూ
+shared	షేర్డ్
+surprise	సర్‌ప్రైజ్
+lunch	లంచ్
+whatsapp	వాట్సాప్	WhatsApp
+messages	మెసేజెస్
+members	మెంబర్స్
+servers	సర్వర్స్
+invite	ఇన్వైట్
+building	బిల్డింగ్
+computer	కంప్యూటర్
+on	ఆన్
+link	లింక్
+tap	ట్యాప్
+acme	ఆక్మీ	made-up company name in examples
+globex	గ్లోబెక్స్	made-up company name in examples

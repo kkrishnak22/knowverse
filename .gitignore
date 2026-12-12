@@ -16,3 +16,7 @@ content/bundle.json
 # Live state of a voice recording run (npm run voice), shown by the ?voice dashboard
 voice-progress.json
 voice-progress.json.tmp
+
+# Every take the Telugu recorder tried, kept so a re-run only records what changed
+.voice-takes/
+.telugu-words/

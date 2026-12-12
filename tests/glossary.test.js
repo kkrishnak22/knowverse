@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GLOSSARY, findTerms, lookupTerm } from '../js/data/glossary.js';
+import { GLOSSARY, findTerms, lookupTerm } from '../app/notes/word-meanings.js';
 
 const ids = (text, seen) => findTerms(text, seen).filter((s) => s.id).map((s) => `${s.id}:${s.text}`);
 
@@ -27,7 +27,7 @@ test('longest phrase wins and whole words only', () => {
 });
 
 test('case is ignored but the original text is kept', () => {
-  assert.deepEqual(ids('MISSION CONTROL // What is programming?'), ['mission-control:MISSION CONTROL', 'programming:programming']);
+  assert.deepEqual(ids('ROVER GAME // What is PROGRAMMING?'), ['rover:ROVER', 'programming:PROGRAMMING']);
 });
 
 test('a word is marked once per seen set', () => {

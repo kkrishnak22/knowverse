@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<!-- A design mockup, not site code: how a visual ServiceNow lesson could look at laptop size.
+     Scroll the text on the left; the stage on the right acts out the sentence you are on.
+     Open at http://localhost:4173/docs/mockups/visual-lesson-screen.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup · visual lesson screen</title>
+<style>
+  :root { --bg:#05060d; --panel:rgba(255,255,255,.05); --line:rgba(255,255,255,.12); --text:#e8eaf6; --dim:#9aa0bf; --accent:#3b82f6; --good:#22c55e; --bad:#ef4444; --warn:#f59e0b; --ease:cubic-bezier(.22,1,.36,1); }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--text); font:15px/1.6 Inter, system-ui, sans-serif; height:100vh; overflow:hidden; display:grid; grid-template-columns:56px 1fr; }
+  .rail { border-right:1px solid var(--line); display:flex; flex-direction:column; align-items:center; gap:18px; padding-top:14px; }
+  .rail i { width:22px; height:22px; border-radius:7px; background:rgba(255,255,255,.08); }
+  .rail i.on { background:var(--accent); }
+  main { display:grid; grid-template-rows:48px minmax(0,1fr); min-width:0; height:100vh; }
+  .top { display:flex; align-items:center; gap:14px; padding:0 18px; border-bottom:1px solid var(--line); font-size:13px; color:var(--dim); }
+  .top b { color:var(--text); }
+  .top .lang { margin-left:auto; display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .top .lang button { background:none; border:0; color:var(--dim); padding:4px 10px; cursor:pointer; font:inherit; }
+  .top .lang button.on { background:rgba(255,255,255,.1); color:var(--text); }
+  .body { display:grid; grid-template-columns:minmax(360px, 34%) 1fr; min-height:0; overflow:hidden; }
+
+  /* Left: the words. Each beat is one sentence-sized block; the one you are on is lit. */
+  .words { overflow-y:auto; padding:28vh 36px 50vh 40px; scroll-behavior:smooth; }
+  .words h1 { font-size:28px; letter-spacing:-.02em; line-height:1.2; margin-bottom:6px; }
+  .words .eyebrow { font:600 11px ui-monospace, monospace; letter-spacing:.2em; color:var(--dim); text-transform:uppercase; }
+  .beat { padding:22px 0 22px 18px; margin:26vh 0; border-left:3px solid transparent; color:var(--dim); transition:color .4s, border-color .4s; }
+  .beat:first-of-type { margin-top:6vh; }
+  .beat.on { color:var(--text); border-color:var(--accent); }
+  .beat strong { color:var(--text); }
+  .beat .n { font:600 11px ui-monospace, monospace; color:var(--accent); display:block; margin-bottom:4px; }
+
+  /* Right: the stage. Top half the funny picture, bottom half the real screen, then the caption bar. */
+  .stage { position:relative; display:grid; grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto; gap:12px; padding:16px 18px 14px 6px; min-height:0; }
+  .box { position:relative; min-height:0; border:1px solid var(--line); border-radius:16px; background:var(--panel); overflow:hidden; }
+  .box .tag { position:absolute; top:10px; left:12px; font:600 10.5px ui-monospace, monospace; letter-spacing:.16em; color:var(--dim); text-transform:uppercase; z-index:2; }
+  svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  svg text { font-family:Inter, system-ui, sans-serif; }
+  .paper { transition:transform .7s var(--ease), opacity .5s; opacity:0; }
+  .truck { transition:transform 1.4s var(--ease); transform:translateX(-620px); opacity:0; } [data-beat] .truck { transition:transform 1.4s var(--ease), opacity .3s; }
+  .stamp { transition:opacity .4s .9s, transform .4s .9s var(--ease); opacity:0; transform:scale(1.6); transform-box:fill-box; transform-origin:center; }
+  .sweat { opacity:0; transition:opacity .3s 1.2s; }
+  .menuok { opacity:0; transition:opacity .4s 1s; }
+  .count { transition:opacity .3s; }
+  [data-beat="1"] .paper.p0 { opacity:1; }
+  [data-beat="2"] .paper, [data-beat="3"] .paper, [data-beat="4"] .paper, [data-beat="5"] .paper { opacity:1; }
+  [data-beat="3"] .truck, [data-beat="4"] .truck, [data-beat="5"] .truck { transform:translateX(0); opacity:1; }
+  [data-beat="3"] .stamp, [data-beat="4"] .stamp, [data-beat="5"] .stamp { opacity:1; transform:scale(1); }
+  [data-beat="3"] .sweat, [data-beat="3"] .menuok, [data-beat="4"] .menuok, [data-beat="5"] .menuok { opacity:1; }
+  .dimmed { transition:opacity .6s; }
+  [data-beat="4"] .dimmed, [data-beat="5"] .dimmed { opacity:.25; }
+
+  /* The real screen: three views, one shown per beat. */
+  .view { position:absolute; inset:38px 16px 14px; opacity:0; transform:translateY(10px); transition:opacity .5s, transform .6s var(--ease); pointer-events:none; }
+  [data-beat="1"] .v-list, [data-beat="2"] .v-list, [data-beat="3"] .v-upgrade, [data-beat="4"] .v-builder, [data-beat="5"] .v-builder { opacity:1; transform:none; pointer-events:auto; }
+  .form { background:#f4f5f8; color:#1f2333; border-radius:10px; height:100%; padding:12px 16px; font-size:13px; overflow:hidden; }
+  .form .title { font-weight:700; margin-bottom:8px; display:flex; gap:10px; align-items:center; }
+  .form .title small { font-weight:400; color:#6b7084; }
+  .tabs { display:flex; gap:2px; border-bottom:1px solid #d5d8e2; margin-bottom:10px; }
+  .tabs span { padding:4px 12px; font-size:12px; color:#6b7084; }
+  .tabs span.on { color:#1f2333; border-bottom:2px solid #2563eb; }
+  .row { display:flex; align-items:center; gap:8px; margin:8px 0; }
+  .row label { width:110px; color:#4a4f63; font-size:12px; }
+  .pick { min-width:150px; height:28px; border:1px solid #c5c9d6; border-radius:5px; background:#fff; display:flex; align-items:center; padding:0 8px; font-size:12.5px; color:#9aa0b4; position:relative; overflow:hidden; }
+  .pick::after { content:attr(data-v); position:absolute; inset:0; padding:0 8px; display:flex; align-items:center; color:#1f2333; background:#fff; clip-path:inset(0 100% 0 0); transition:clip-path .5s var(--ease); }
+  [data-beat="4"] .pick::after { clip-path:inset(0 0 0 0); }
+  [data-beat="4"] .pick:nth-child(3)::after { transition-delay:.6s; }
+  [data-beat="4"] .pick:nth-child(4)::after { transition-delay:1.2s; }
+  [data-beat="4"] .row.act .pick::after { transition-delay:1.9s; }
+  .row.act .pick { min-width:260px; white-space:nowrap; }
+  .yourturn { display:none; }
+  [data-beat="5"] .yourturn { display:flex; }
+  [data-beat="5"] .shown-only-on-4 { display:none; }
+  select { height:28px; border:1px solid #c5c9d6; border-radius:5px; font:inherit; font-size:12.5px; padding:0 6px; }
+  .check { margin-left:auto; background:#2563eb; color:#fff; border:0; border-radius:6px; padding:6px 14px; font:inherit; font-size:12.5px; cursor:pointer; }
+  .verdict { font-size:12.5px; margin-left:110px; min-height:20px; }
+  .list .item { display:grid; grid-template-columns:24px 1fr 90px; gap:8px; padding:5px 0; border-bottom:1px solid #e3e5ec; font-size:12.5px; }
+  .list .item:nth-child(n+3) { display:none; }
+  [data-beat="2"] .list .item:nth-child(n+3) { display:grid; animation:drop .4s both; }
+  @keyframes drop { from { opacity:0; transform:translateY(-6px); } }
+  .list .more { color:#6b7084; font-size:12px; margin-top:6px; opacity:0; }
+  [data-beat="2"] .list .more { opacity:1; }
+  .bad { color:#b91c1c; font-weight:600; }
+
+  /* Caption bar: voice, the sentence being said, beat dots, Why? */
+  .bar { display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.04); }
+  .bar button { background:rgba(255,255,255,.08); border:1px solid var(--line); color:var(--text); border-radius:10px; height:38px; min-width:38px; padding:0 12px; font:inherit; cursor:pointer; }
+  .bar .play { background:var(--accent); border-color:transparent; }
+  .caption { flex:1; font-size:14.5px; line-height:1.4; }
+  .dots { display:flex; gap:6px; }
+  .dots i { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.2); cursor:pointer; }
+  .dots i.on { background:var(--accent); }
+  .why { position:absolute; right:18px; bottom:76px; width:340px; padding:14px 16px; border-radius:14px; background:rgba(16,19,36,.96); border:1px solid rgba(59,130,246,.5); box-shadow:0 20px 50px rgba(0,0,0,.6); font-size:14px; opacity:0; transform:translateY(8px); transition:opacity .25s, transform .3s var(--ease); pointer-events:none; }
+  .why.open { opacity:1; transform:none; pointer-events:auto; }
+  .why b { color:#93c5fd; display:block; margin-bottom:4px; }
+  .right { position:relative; display:contents; }
+</style>
+</head>
+<body>
+<nav class="rail"><i></i><i></i><i class="on"></i><i></i><i></i></nav>
+<main>
+  <div class="top"><b>Knowverse</b> / ServiceNow / Scripting / Before you script
+    <div class="lang"><button class="on" data-lang="en">EN</button><button data-lang="te">Telugish</button></div>
+  </div>
+  <div class="body">
+    <section class="words" id="words">
+      <span class="eyebrow">Lesson · Before you script</span>
+      <h1>Avoid scripting with the Condition Builder</h1>
+      <article class="beat" data-n="1"><span class="n">1 / 5</span><span data-en="Before we learn scripting, let's see how to <strong>avoid</strong> it. Meet two twin companies." data-te="Scripting nerchukune mundu, daanni ela <strong>avoid</strong> cheyalo chuddam. Iddaru twin companies ni kalavandi."></span></article>
+      <article class="beat" data-n="2"><span class="n">2 / 5</span><span data-en="Company A writes a script for everything. One script becomes ten, then a hundred, then <strong>500</strong>." data-te="Company A prati daaniki script raastundi. Okati padi avtundi, tarvata vanda, tarvata <strong>500</strong>."></span></article>
+      <article class="beat" data-n="3"><span class="n">3 / 5</span><span data-en="Then <strong>upgrade day</strong> comes. Company A's changed scripts are skipped, and someone must review all 500 by hand. Company B used menus, and glides through." data-te="Tarvata <strong>upgrade day</strong> vastundi. Company A maarchina scripts skip avtayi, evaro 500 ni chetho review cheyali. Company B menus vaadindi, smooth ga velipotundi."></span></article>
+      <article class="beat" data-n="4"><span class="n">4 / 5</span><span data-en="Company B's secret: the <strong>Condition Builder</strong>. Three menus: a field, a check, a value. No code at all." data-te="Company B secret: <strong>Condition Builder</strong>. Moodu menus: oka field, oka check, oka value. Asalu code ledu."></span></article>
+      <article class="beat" data-n="5"><span class="n">5 / 5</span><span data-en="<strong>Your turn.</strong> Make every new Hardware incident go to the Hardware team. Pick the menus on the right." data-te="<strong>Mee turn.</strong> Prati kotta Hardware incident ni Hardware team ki pampandi. Right side menus select cheyandi."></span></article>
+    </section>
+
+    <section class="stage" id="stage" data-beat="1">
+      <div class="box"><span class="tag">The story</span>
+        <svg viewBox="0 0 800 300" aria-label="Two companies on upgrade day">
+          <line x1="0" y1="250" x2="800" y2="250" stroke="rgba(255,255,255,.15)"/>
+          <!-- Company A: a tower of script papers -->
+          <rect x="70" y="120" width="190" height="130" rx="8" fill="rgba(239,68,68,.12)" stroke="rgba(239,68,68,.5)"/>
+          <text x="165" y="275" text-anchor="middle" fill="#fca5a5" font-size="15" font-weight="700">Company A · scripts</text>
+          <g id="pile"></g>
+          <text class="count" id="count" x="165" y="105" text-anchor="middle" fill="#fff" font-size="22" font-weight="800"></text>
+          <g class="stamp"><rect x="70" y="160" width="190" height="40" rx="6" fill="rgba(25,6,8,.92)" stroke="#ef4444" stroke-width="4" transform="rotate(-8 165 180)"/><text x="165" y="187" text-anchor="middle" fill="#ef4444" font-size="15" font-weight="900" transform="rotate(-8 165 180)">SKIPPED · REVIEW</text></g>
+          <g transform="translate(300 205)"><circle r="18" fill="#fde68a"/><circle cx="-6" cy="-3" r="2" fill="#1f2333"/><circle cx="6" cy="-3" r="2" fill="#1f2333"/><path d="M-7 8 q7 -5 14 0" stroke="#1f2333" stroke-width="2" fill="none"/><path class="sweat" d="M16 -14 q4 6 0 9 q-4 -3 0 -9" fill="#60a5fa"/><text y="42" text-anchor="middle" fill="#9aa0bf" font-size="11">the admin</text></g>
+          <!-- Company B: three tidy menus -->
+          <g class="dimmed-b">
+            <rect x="540" y="120" width="190" height="130" rx="8" fill="rgba(34,197,94,.1)" stroke="rgba(34,197,94,.5)"/>
+            <text x="635" y="275" text-anchor="middle" fill="#86efac" font-size="15" font-weight="700">Company B · menus</text>
+            <g fill="#fff" opacity=".9"><rect x="565" y="145" width="140" height="22" rx="4"/><rect x="565" y="175" width="140" height="22" rx="4"/><rect x="565" y="205" width="140" height="22" rx="4"/></g>
+            <g class="menuok"><circle cx="720" cy="125" r="16" fill="#22c55e"/><path d="M712 125 l6 6 l10 -12" stroke="#fff" stroke-width="3" fill="none"/></g>
+          </g>
+          <!-- The upgrade truck -->
+          <g class="truck"><g transform="translate(360 196)"><rect width="120" height="44" rx="6" fill="#3b82f6"/><rect x="120" y="12" width="34" height="32" rx="5" fill="#2563eb"/><circle cx="26" cy="48" r="9" fill="#111"/><circle cx="128" cy="48" r="9" fill="#111"/><text x="60" y="28" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">UPGRADE</text></g></g>
+        </svg>
+      </div>
+
+      <div class="box"><span class="tag">The real screen</span>
+        <div class="view v-list"><div class="form list"><div class="title">Business Rules <small>Company A</small></div>
+          <div class="item"><span>1</span><span>Route hardware incidents</span><span>script</span></div>
+          <div class="item"><span>2</span><span>Set priority on VIP callers</span><span>script</span></div>
+          <div class="item"><span>3</span><span>Copy location to task</span><span>script</span></div>
+          <div class="item"><span>4</span><span>Close child incidents</span><span>script</span></div>
+          <div class="item"><span>5</span><span>Fill short description</span><span>script</span></div>
+          <div class="more">… and 495 more</div></div></div>
+        <div class="view v-upgrade"><div class="form"><div class="title">Upgrade report <small>Company A</small></div>
+          <div class="row"><label>Upgraded</label><span>Platform, apps, forms</span></div>
+          <div class="row"><label>Skipped</label><span class="bad">500 changed scripts · review each by hand</span></div>
+          <div class="row"><label>Time needed</label><span class="bad">weeks</span></div></div></div>
+        <div class="view v-builder"><div class="form"><div class="title">Business Rule <small>Hardware routing · no code</small></div>
+          <div class="tabs"><span class="on">When to run</span><span>Actions</span><span>Advanced</span></div>
+          <div class="shown-only-on-4">
+            <div class="row"><label>Filter Conditions</label><span class="pick" data-v="Category">-- choose field --</span><span class="pick" data-v="is">-- check --</span><span class="pick" data-v="Hardware">-- value --</span></div>
+            <div class="row act"><label>Set field values</label><span class="pick" data-v="Assignment group  ➜  Hardware">-- choose --</span></div>
+          </div>
+          <div class="row yourturn"><label>Filter Conditions</label>
+            <select id="f"><option>-- field --</option><option>Category</option><option>Priority</option><option>Caller</option></select>
+            <select id="o"><option>-- check --</option><option>is</option><option>is not</option></select>
+            <select id="v"><option>-- value --</option><option>Hardware</option><option>Software</option><option>Network</option></select>
+            <button class="check" id="check">Check</button></div>
+          <div class="verdict yourturn" id="verdict"></div></div></div>
+      </div>
+
+      <div class="bar">
+        <button class="play" id="play" title="Listen">▶</button>
+        <div class="caption" id="caption"></div>
+        <div class="dots" id="dots"></div>
+        <button id="whyBtn">Why?</button>
+      </div>
+      <div class="why" id="why"></div>
+    </section>
+  </div>
+</main>
+<script>
+  // Mockup behaviour only: which beat is lit follows the scroll, and the stage acts it out.
+  const words = document.getElementById('words'), stage = document.getElementById('stage');
+  const beats = [...document.querySelectorAll('.beat')];
+  const WHY = {
+    1: 'Because every script is something you must look after forever.',
+    2: 'Scripts pile up: each new need gets its own script, and nobody deletes old ones.',
+    3: "ServiceNow's upgrade skips anything you changed, so a person has to check it.",
+    4: 'Menus are safe: no typos, anyone can read them, and upgrades keep them working.',
+    5: 'Doing it once yourself is how you remember it.',
+  };
+  let lang = 'en', beat = 1;
+  const pile = document.getElementById('pile');
+  for (let i = 0; i < 24; i++) {
+    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    Object.assign(r.dataset, {});
+    r.setAttribute('class', `paper p${i}`);
+    r.setAttribute('x', 95 + (i % 4) * 36); r.setAttribute('y', 226 - Math.floor(i / 4) * 17);
+    r.setAttribute('width', 32); r.setAttribute('height', 14); r.setAttribute('rx', 2);
+    r.setAttribute('fill', '#fff'); r.style.transitionDelay = `${i * 40}ms`;
+    pile.append(r);
+  }
+  const dots = document.getElementById('dots');
+  beats.forEach((b, i) => { const d = document.createElement('i'); d.onclick = () => goTo(i + 1); dots.append(d); });
+  function textOf(b) { return b.querySelector('[data-en]').dataset[lang]; }
+  function render() {
+    beats.forEach((b) => { b.querySelector('[data-en]').innerHTML = textOf(b); b.classList.toggle('on', +b.dataset.n === beat); });
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i + 1 === beat));
+    stage.dataset.beat = beat;
+    document.getElementById('caption').innerHTML = textOf(beats[beat - 1]);
+    document.getElementById('count').textContent = beat === 1 ? '1 script' : '500 scripts';
+    document.getElementById('why').innerHTML = `<b>Why?</b>${WHY[beat]}`;
+  }
+  function goTo(n) { beats[n - 1].scrollIntoView({ block: 'center' }); }
+  words.addEventListener('scroll', () => {
+    const middle = words.getBoundingClientRect().top + words.clientHeight * 0.45;
+    let best = 1, bestGap = Infinity;
+    beats.forEach((b) => { const r = b.getBoundingClientRect(); const gap = Math.abs(r.top + r.height / 2 - middle); if (gap < bestGap) { bestGap = gap; best = +b.dataset.n; } });
+    if (best !== beat) { beat = best; render(); }
+  });
+  document.querySelectorAll('[data-lang]').forEach((btn) => btn.onclick = () => {
+    lang = btn.dataset.lang; document.querySelectorAll('[data-lang]').forEach((x) => x.classList.toggle('on', x === btn)); render();
+  });
+  document.getElementById('whyBtn').onclick = () => document.getElementById('why').classList.toggle('open');
+  // Listen: reads each beat aloud with the browser's own voice (the real site would use recorded clips), then moves on.
+  let playing = false;
+  document.getElementById('play').onclick = function () {
+    playing = !playing; this.textContent = playing ? '❚❚' : '▶';
+    if (!playing) return speechSynthesis.cancel();
+    const sayFrom = (n) => {
+      if (!playing || n > beats.length) { playing = false; this.textContent = '▶'; return; }
+      goTo(n);
+      const line = new SpeechSynthesisUtterance(beats[n - 1].querySelector('[data-en]').dataset.en.replace(/<[^>]+>/g, ''));
+      line.rate = 0.95; line.onend = () => setTimeout(() => sayFrom(n + 1), 900);
+      speechSynthesis.speak(line);
+    };
+    sayFrom(beat);
+  };
+  document.getElementById('check').onclick = () => {
+    const [f, o, v] = ['f', 'o', 'v'].map((id) => document.getElementById(id).value);
+    const verdict = document.getElementById('verdict');
+    if (f === 'Category' && o === 'is' && v === 'Hardware') { verdict.innerHTML = '✅ <b>Done, no code.</b> Every new Hardware incident now goes to the Hardware team.'; verdict.style.color = '#15803d'; }
+    else { verdict.innerHTML = `❌ <b>Not quite.</b> "${f} ${o} ${v}" would catch the wrong incidents. Which field says it is Hardware?`; verdict.style.color = '#b91c1c'; }
+  };
+  render();
+</script>
+</body>
+</html>

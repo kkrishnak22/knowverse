@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="../app/shared/site-look.css"><link rel="stylesheet" href="../app/lesson-blocks/played-film/played-film.css">
+<body style="margin:0;background:#000"><div id="here" style="position:relative;width:960px;height:540px"></div>
+<script type="module">
+import { getTheFilmReady } from '../app/lesson-blocks/played-film/film-loading.js';
+import { makeTheStage } from '../app/lesson-blocks/played-film/film-stage.js';
+const lang = new URLSearchParams(location.search).get('te') !== null ? 'te' : 'en';
+const ready = await getTheFilmReady(new URLSearchParams(location.search).get('film') || 'what-is-an-instance', lang, { withVoices: false });
+const stage = makeTheStage(ready.film, ready.timeline);
+document.getElementById('here').append(stage.room);
+stage.room.style.cssText = 'position:absolute;inset:0';
+window.timeline = ready.timeline;
+window.paint = (T) => stage.paintTheMoment(T);
+paint(0.01);
+window.ready = true;
+</script>

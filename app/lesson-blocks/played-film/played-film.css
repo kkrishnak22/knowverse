@@ -1,0 +1,200 @@
+/* A played film (app/lesson-blocks/played-film/): the poster card and chip on a note page, the
+   theatre it opens into, the player (sentences, picture, bar), and the film's own screen pieces.
+   Every class starts with film- so nothing here touches the rest of the site. */
+
+/* ---------- on the note page ---------- */
+.film-card { position: relative; max-width: 720px; margin: 8px 0 22px; border-radius: var(--radius-lg, 16px); overflow: hidden; aspect-ratio: 16 / 9; background: #05060d;
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .13); }
+.film-card-still { position: absolute; inset: 0; }
+.film-card-still .film-room { position: absolute; inset: 0; }
+.film-card-still .film-stage { border-radius: 0; box-shadow: none; }
+.film-card .film-badge { display: none; }
+.film-card-cover { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 16px; padding: 22px; border: 0; cursor: pointer; text-align: left; color: var(--text, #e7eaf3);
+  background: linear-gradient(180deg, rgba(5, 6, 13, 0) 35%, rgba(5, 6, 13, .92)); font: inherit; }
+.film-card-play { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--accent, #5eead4); color: #07090f; display: grid; place-items: center; font-size: 24px;
+  box-shadow: 0 0 0 8px rgba(94, 234, 212, .22); transition: transform .15s var(--ease); }
+.film-card-cover:hover .film-card-play, .film-card-cover:focus-visible .film-card-play { transform: scale(1.08); }
+.film-card-cover:focus-visible { outline: 2px solid var(--accent, #5eead4); outline-offset: -4px; }
+.film-card-words b { display: block; font-size: 20px; font-weight: 750; line-height: 1.25; }
+.film-card-words small { color: var(--text-2, #a4acc4); font-size: 13px; }
+.film-card-language { position: absolute; top: 14px; right: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(5, 6, 13, .75); color: var(--text, #e7eaf3); font: 600 12px var(--sans);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .13); pointer-events: none; }
+.film-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 18px; padding: 8px 16px 8px 8px; min-height: 46px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(94, 234, 212, .35); background: rgba(94, 234, 212, .08); color: var(--text, #e7eaf3); font: 600 14px var(--sans); transition: background-color .15s, border-color .15s; }
+.film-chip:hover, .film-chip:focus-visible { background: rgba(94, 234, 212, .16); border-color: var(--accent, #5eead4); }
+.film-chip i { width: 30px; height: 30px; border-radius: 50%; background: var(--accent, #5eead4); color: #07090f; display: grid; place-items: center; font-style: normal; font-size: 12px; }
+.film-chip small { color: var(--text-2, #a4acc4); font-weight: 500; }
+@media (max-width: 600px) {
+  .film-card-cover { padding: 14px; gap: 12px; }
+  .film-card-play { width: 48px; height: 48px; font-size: 18px; box-shadow: 0 0 0 6px rgba(94, 234, 212, .22); }
+  .film-card-words b { font-size: 16px; }
+  .film-card-words small { font-size: 12px; }
+  .film-chip { border-radius: 16px; }
+}
+
+/* ---------- the theatre ---------- */
+.film-theatre { position: fixed; z-index: 500; display: grid; grid-template-rows: 44px minmax(0, 1fr); background: #05060d; border-radius: var(--radius-lg, 16px); overflow: hidden;
+  box-shadow: 0 30px 80px -10px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .13); transform-origin: 0 0; transition: transform .42s var(--ease); }
+.film-theatre-head { display: flex; align-items: center; gap: 12px; padding: 0 6px 0 16px; border-bottom: 1px solid rgba(255, 255, 255, .07); color: var(--text-2, #a4acc4); font: 600 13px var(--sans); }
+.film-theatre-head b { color: var(--text, #e7eaf3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.film-close { margin-left: auto; flex: none; width: 40px; height: 40px; border-radius: 8px; border: 0; background: transparent; color: var(--text, #e7eaf3); font-size: 18px; cursor: pointer; }
+.film-close:hover, .film-close:focus-visible { background: rgba(255, 255, 255, .08); }
+.film-theatre-body { min-height: 0; display: grid; opacity: 0; transition: opacity .25s .3s; }
+.film-theatre.open .film-theatre-body { opacity: 1; }
+.film-waiting { place-self: center; color: var(--text-2, #a4acc4); font-size: 14px; }
+
+/* ---------- the player: sentences left, picture right with its bar right under it ---------- */
+.film-player { --film-bar-height: 84px; min-height: 0; display: grid; color: #e8eaf6; font: 15px/1.55 var(--sans); }
+.film-body { min-height: 0; display: grid; grid-template-columns: clamp(200px, var(--film-sentences-width, max(260px, 26%)), calc(100% - 420px)) 0 minmax(0, 1fr); }
+/* the line between the two sides (app/shared/panel-divider.js) sits in the middle column, which has no width */
+.film-body { --divider-colour: #3b82f6; }
+.film-sentences { overflow-y: auto; padding: 18px 20px 30vh 22px; scrollbar-width: thin; scrollbar-color: #2a2f45 transparent; }
+.film-sentences-title { font-size: 20px; letter-spacing: -.02em; line-height: 1.2; margin: 4px 0 12px; }
+.film-line { display: block; width: 100%; text-align: left; font: inherit; background: none; border: 0; border-left: 3px solid transparent; padding: 9px 0 9px 14px; color: #6b7194; cursor: pointer; transition: color .3s, border-color .3s; }
+.film-line:hover { color: #9aa0bf; }
+.film-line-number { display: block; font: 600 10.5px ui-monospace, monospace; color: #5a6190; letter-spacing: .08em; }
+.film-line.on { color: #b8bdd6; border-color: #3b82f6; }
+.film-line.on .film-line-number { color: #60a5fa; }
+.film-word.said { color: #fff; }
+.film-word.now { color: #fff; background: rgba(59, 130, 246, .35); border-radius: 4px; box-shadow: 0 0 0 2px rgba(59, 130, 246, .35); }
+/* the picture is as big as fits with the bar under it, and the bar is exactly as wide as the picture */
+.film-picture-side { min-width: 0; min-height: 0; padding: 14px 18px 10px; container-type: size; display: grid; place-items: center; }
+.film-frame { width: min(100cqw, (100cqh - var(--film-bar-height)) * 16 / 9); }
+.film-frame .film-room { width: 100%; aspect-ratio: 16 / 9; }
+.film-room { position: relative; min-height: 0; overflow: hidden; }
+.film-stage { position: absolute; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0; border-radius: 16px; overflow: hidden; background: #070a18;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 30px 80px rgba(0, 0, 0, .6); color: #1f2333; font: 15px/1.55 var(--sans); }
+.film-drawing { position: absolute; inset: 0; width: 960px; height: 540px; }
+.film-drawing text { font-family: var(--sans); }
+.film-big-play { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; background: rgba(5, 6, 13, .35); border: 0; cursor: pointer; color: #fff; }
+.film-big-play i { width: 84px; height: 84px; border-radius: 50%; background: #3b82f6; display: grid; place-items: center; box-shadow: 0 0 0 10px rgba(59, 130, 246, .25); font-style: normal; font-size: 30px; }
+.film-big-play.gone { display: none; }
+.film-badge { position: absolute; top: 16px; left: 18px; z-index: 9; font: 700 12px ui-monospace, monospace; letter-spacing: .12em; color: #9aa0bf; background: rgba(5, 6, 13, .6); padding: 5px 10px; border-radius: 8px; }
+
+/* captions: a few words at a time, the spoken word grows */
+.film-captions { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 120px); z-index: 9; text-align: center; font-weight: 900; font-size: 34px; letter-spacing: -.01em; line-height: 1.2; pointer-events: none; padding: 4px 16px 6px; border-radius: 16px; background: rgba(8, 10, 24, .5); }
+.film-captions:empty { display: none; }   /* a soft dark backing, so the words read on white pages too */
+.film-captions.off { display: none; }
+.film-captions span { display: inline-block; margin: 0 .2em; color: rgba(255, 255, 255, .55); text-shadow: 0 2px 0 #000, 0 0 18px rgba(0, 0, 0, .9); transition: transform .12s var(--ease), color .12s, background-color .12s; padding: 0 .12em; border-radius: 8px; }
+.film-captions span.said { color: #fff; }
+.film-captions span.now { transform: scale(1.22) translateY(-2px); color: #fff; }
+.film-captions span.key.said { color: #fde047; }
+.film-captions span.key.now { background: #fde047; color: #111; text-shadow: none; }
+.film-captions.enter span { animation: film-word-in .22s var(--ease) both; }
+.film-captions.enter span:nth-child(2) { animation-delay: .03s; }
+.film-captions.enter span:nth-child(3) { animation-delay: .06s; }
+.film-captions.enter span:nth-child(4) { animation-delay: .09s; }
+@keyframes film-word-in { from { opacity: 0; transform: translateY(10px) scale(.9); } }
+
+/* the bar: a slim line of parts, then one row of controls */
+.film-bar { height: var(--film-bar-height); padding-top: 8px; display: grid; grid-template-rows: 26px auto; align-content: start; gap: 4px; }
+.film-track { position: relative; cursor: pointer; user-select: none; touch-action: none; border-radius: 6px; }
+.film-track:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.film-parts { position: absolute; left: 0; right: 0; top: 50%; height: 5px; transform: translateY(-50%); transition: height .15s var(--ease); }
+.film-track:hover .film-parts, .film-track:focus-visible .film-parts { height: 9px; }
+.film-part { position: absolute; top: 0; bottom: 0; }
+.film-part::before, .film-part-fill { content: ''; position: absolute; inset: 0 3px 0 0; border-radius: 3px; }
+.film-part::before { background: rgba(255, 255, 255, .16); }
+.film-part.on::before { background: rgba(255, 255, 255, .26); }
+.film-part-fill { background: #3b82f6; transform-origin: 0 50%; transform: scaleX(var(--filled, 0)); }
+.film-knob-rail { position: absolute; inset: 0; pointer-events: none; transform: translateX(calc(var(--along, 0) * 100% - 100%)); }
+.film-knob { position: absolute; right: 0; top: 50%; width: 13px; height: 13px; margin: -6.5px -6.5px 0 0; border-radius: 50%; background: #fff; pointer-events: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .6); transition: box-shadow .15s; }
+.film-track:hover .film-knob { box-shadow: 0 1px 4px rgba(0, 0, 0, .6), 0 0 0 5px rgba(59, 130, 246, .35); }
+.film-part-tip { position: absolute; left: 0; bottom: 100%; margin-bottom: 4px; padding: 4px 10px; border-radius: 8px; background: #151a2e; color: #fff; font: 600 12.5px var(--sans); white-space: nowrap;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 8px 24px rgba(0, 0, 0, .5); opacity: 0; pointer-events: none; transition: opacity .12s; }
+.film-part-tip.shown { opacity: 1; }
+.film-bar-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.film-buttons { display: flex; align-items: center; gap: 4px; }
+.film-button { min-width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: #e8eaf6; cursor: pointer; font: 600 13px var(--sans); transition: background-color .15s; }
+.film-button:hover, .film-button:focus-visible { background: rgba(255, 255, 255, .1); }
+.film-button.film-main { width: 44px; height: 44px; border-radius: 50%; background: #3b82f6; font-size: 15px; }
+.film-button.film-main:hover, .film-button.film-main:focus-visible { background: #4f8ff7; }
+.film-button.on { color: #93c5fd; background: rgba(59, 130, 246, .18); }
+.film-voice-select { height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .14); background: #151a2e; color: #e8eaf6; font: 600 12.5px var(--sans); cursor: pointer; }
+.film-voice-select:hover, .film-voice-select:focus-visible { border-color: #3b82f6; outline: none; }
+.film-time { margin-left: 10px; font: 600 12.5px ui-monospace, monospace; color: #9aa0bf; white-space: nowrap; }
+.film-part-name { text-align: center; color: #c3c8de; font: 600 13.5px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Look closer (film-look-closer.js): see-through tap targets over the glowing things, and words and
+   buttons that take the place of the part's name in the bar, with a fade, only while the film waits. */
+.film-spots { position: absolute; inset: 0; pointer-events: none; }
+.film-spot { position: absolute; padding: 0; border: 0; border-radius: 14px; background: transparent; cursor: pointer; pointer-events: auto; }
+.film-spot:focus-visible { outline: 3px solid #fbbf24; outline-offset: 4px; }
+.film-bar-middle { position: relative; min-width: 0; display: grid; align-items: center; }
+.film-bar-middle > * { grid-area: 1 / 1; }
+.film-bar-middle .film-part-name { transition: opacity .25s ease; }
+.film-bar-middle:has(.film-closer-row.on) .film-part-name { opacity: 0; visibility: hidden; }
+.film-closer-row { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; }
+.film-closer-row.on { opacity: 1; visibility: visible; }
+.film-closer-hint { min-width: 0; color: #fde68a; font: 600 13.5px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.film-closer-row .film-button { padding: 0 14px; white-space: nowrap; background: rgba(255, 255, 255, .08); }
+.film-closer-row .film-closer-go, .film-closer-row .film-closer-back.ready { background: #3b82f6; }
+.film-closer-row .film-closer-go:hover, .film-closer-row .film-closer-go:focus-visible { background: #4f8ff7; }
+.film-closer-row .gone { display: none; }
+
+@media (max-width: 760px) {
+  .film-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .film-picture-side { order: -1; container-type: normal; display: block; padding: 8px 10px 4px; }
+  .film-frame { width: auto; }
+  .film-body .panel-divider { display: none; }
+  .film-sentences { border-top: 1px solid rgba(255, 255, 255, .1); padding: 10px 16px 40px; }
+  .film-sentences-title { display: none; }
+  .film-part-name { visibility: hidden; }
+  .film-time { margin-left: 4px; }
+}
+
+/* ---------- the film's screen pieces (films/before-you-script/screen-pieces.js) ---------- */
+.film-editor { position: absolute; left: 90px; top: 46px; width: 780px; height: 390px; z-index: 5; background: #f4f5f8; border-radius: 12px; overflow: hidden; color: #1f2333; box-shadow: 0 24px 70px rgba(0, 0, 0, .55); }
+.film-ed-head { position: relative; height: 44px; background: #293e40; display: flex; align-items: center; padding: 0 16px; color: #fff; font-size: 14px; }
+.film-ed-look { position: absolute; inset: 0; }
+.film-ed-title, .film-ed-save { position: relative; }
+.film-ed-save { margin-left: auto; background: #fff; color: #1f2333; border-radius: 6px; padding: 3px 12px; font-weight: 700; font-size: 12.5px; }
+.film-ed-body { display: grid; grid-template-columns: auto 1fr; height: calc(100% - 78px); }
+.film-ed-nav { width: 120px; background: #e5e7eb; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+.film-ed-nav i { height: 9px; border-radius: 5px; background: #cbd2df; }
+.film-ed-nav i:nth-child(odd) { width: 70%; }
+.film-ed-code { position: relative; padding: 14px 18px; }
+.film-ed-tab { font: 600 11px ui-monospace, monospace; letter-spacing: .08em; color: #6b7084; margin-bottom: 8px; }
+.film-ed-code pre { margin: 0; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14px 16px; font: 15px/1.75 ui-monospace, Consolas, monospace; min-height: 226px; white-space: pre; }
+.film-ed-n { color: #475569; display: inline-block; width: 26px; }
+.film-ed-caret { color: #7cc4ff; }
+.film-ed-why { position: absolute; right: 34px; top: 120px; background: #fde047; color: #111; font-weight: 900; font-size: 22px; padding: 8px 16px; border-radius: 12px; transform-origin: center; }
+.film-ed-stamp { position: absolute; left: 50%; top: 46%; margin: -34px 0 0 -150px; width: 300px; height: 68px; display: grid; place-items: center; border: 6px solid #ef4444; color: #ef4444; border-radius: 12px;
+  font: 900 36px var(--sans); letter-spacing: .12em; background: rgba(255, 255, 255, .85); }
+.film-ed-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: #111827; display: flex; justify-content: space-around; align-items: center; color: #fde047;
+  font: 700 11px ui-monospace, monospace; letter-spacing: .2em; text-transform: uppercase; }
+.film-real-chip { position: absolute; left: 50%; top: 60px; z-index: 9; margin-left: -170px; width: 340px; text-align: center; background: #fde047; color: #111; font-weight: 900; font-size: 20px; padding: 8px 18px; border-radius: 999px; white-space: nowrap; }
+.film-scrim { position: absolute; inset: 0; z-index: 4; background: radial-gradient(ellipse at 50% 45%, rgba(7, 10, 24, .55), #070a18 75%); }
+.film-browser { position: absolute; left: 70px; top: 52px; width: 820px; height: 400px; z-index: 5; background: #f4f5f8; border-radius: 12px; overflow: hidden; color: #1f2333; font-size: 13px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.film-chrome { height: 34px; background: #e2e6ee; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+.film-chrome i { width: 11px; height: 11px; border-radius: 50%; background: #cbd2df; }
+.film-url { margin-left: 14px; flex: 1; height: 22px; background: #fff; border-radius: 11px; display: flex; align-items: center; padding: 0 12px; font: 12px ui-monospace, monospace; color: #334155; }
+.film-url b { color: #0f172a; }
+.film-page { display: grid; grid-template-columns: 300px 1fr; gap: 16px; padding: 16px; }
+.film-panel { background: #fff; border-radius: 10px; padding: 12px 14px; position: relative; box-shadow: 0 1px 0 #dde1ea; }
+.film-panel h4 { margin: 0 0 8px; font-size: 13px; display: flex; justify-content: space-between; }
+.film-panel h4 small { color: #6b7084; font-weight: 500; }
+.film-row { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin: 7px 0; font-size: 12px; }
+.film-row label { color: #4a4f63; }
+.film-val { height: 27px; border: 1px solid #c5c9d6; border-radius: 5px; background: #fff; display: flex; align-items: center; padding: 0 8px; font-size: 12.5px; white-space: nowrap; overflow: hidden; }
+.film-ring { position: absolute; border: 3px solid #f59e0b; border-radius: 8px; pointer-events: none; box-shadow: 0 0 0 4px rgba(245, 158, 11, .2); }
+.film-tag { font: 700 10px ui-monospace, monospace; color: #b45309; letter-spacing: .08em; }
+.film-label { font: 600 10px ui-monospace, monospace; color: #6b7084; letter-spacing: .1em; display: block; margin: 10px 0 5px; }
+.film-menus { display: flex; gap: 8px; align-items: center; }
+.film-menu { min-width: 132px; height: 30px; border: 1px solid #c5c9d6; border-radius: 6px; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; font-size: 12.5px; font-weight: 600; position: relative; }
+.film-menu::after { content: '▾'; color: #94a3b8; font-size: 11px; }
+.film-ph { color: #9aa0b4; font-weight: 400; }
+.film-menu b { position: absolute; inset: 0 22px 0 0; display: flex; align-items: center; padding: 0 9px; background: #eef4ff; border-radius: 6px 0 0 6px; color: #1e293b; white-space: nowrap; }
+.film-tick { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.film-tick i { width: 15px; height: 15px; border-radius: 4px; background: #2563eb; display: grid; place-items: center; color: #fff; font-style: normal; font-size: 10px; }
+.film-nocode { position: absolute; right: 16px; bottom: 14px; background: #dcfce7; color: #15803d; font-weight: 800; border-radius: 9px; padding: 6px 12px; font-size: 14px; }
+.film-cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 8; pointer-events: none; }
+.film-cursor::before { content: ''; position: absolute; inset: 0; background: #111; clip-path: polygon(0 0, 0 78%, 22% 60%, 40% 100%, 52% 94%, 36% 56%, 66% 56%); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+.film-ripple { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 3px solid #2563eb; pointer-events: none; z-index: 7; }
+.film-turn select { height: 30px; border: 1px solid #94a3b8; border-radius: 6px; font: inherit; font-size: 12.5px; padding: 0 6px; min-width: 132px; background: #fff; color: #1f2333; }
+.film-turn button { height: 34px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 700; padding: 0 16px; cursor: pointer; margin-top: 14px; }
+.film-answer { margin-top: 10px; font-weight: 700; min-height: 20px; }
+.film-answer.film-good { color: #15803d; }
+.film-answer.film-bad { color: #b91c1c; }
+

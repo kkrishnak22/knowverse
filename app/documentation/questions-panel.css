@@ -1,0 +1,42 @@
+/* The side panel's two tabs (note-side-panel.js) and its Q&A tab (questions-panel.js). */
+
+.ctx-tabs { position: sticky; top: -14px; z-index: 1; display: flex; gap: 4px; margin: -14px -14px 0; padding: 8px 10px 0; background: var(--bg-1); border-bottom: 1px solid var(--line); }
+.ctx-tab { flex: 1; min-height: 44px; border-bottom: 2px solid transparent; font-size: 13.5px; color: var(--text-2); transition: var(--t-ui); }
+.ctx-tab:hover { color: var(--text); }
+.ctx-tab[aria-selected='true'] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+.ctx-tab-pane { display: flex; flex-direction: column; gap: 22px; }
+.ctx-tab-pane[hidden] { display: none; }
+
+.qa-pane { display: flex; flex-direction: column; gap: 10px; }
+.qa-in-short { background: var(--bg-2); border-radius: 12px; padding: 12px 14px; }
+.qa-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 4px; }
+.qa-pane .prose { font-size: 13.5px; line-height: 1.55; color: var(--text-2); }
+.qa-pane .prose p { margin: 0 0 6px; }
+.qa-pane .prose p:last-child { margin-bottom: 0; }
+.qa-pane .prose strong { color: var(--text); }
+.qa-head { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; font-size: 13px; color: var(--text-2); }
+.qa-all { min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-2); font-size: 12.5px; color: var(--text-2); transition: var(--t-ui); }
+.qa-all:hover { color: var(--text); border-color: var(--accent); }
+.qa-item { border: 1px solid var(--line); border-radius: 12px; transition: var(--t-ui); }
+.qa-item.open { border-color: var(--line-2); background: var(--bg-2); }
+.qa-ask { display: flex; gap: 8px; align-items: flex-start; width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--text); }
+.qa-sign::after { content: '+'; color: var(--text-3); font-weight: 400; }
+.qa-item.open .qa-sign::after { content: '\2212'; }
+.qa-ask > span:first-child { flex: 1; }
+.qa-answer { display: none; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+.qa-item.open .qa-answer { display: flex; }
+.qa-tag { align-self: flex-start; font-size: 11.5px; color: var(--accent-2); border: 1px solid rgba(124, 156, 255, 0.4); border-radius: 999px; padding: 1px 8px; }
+
+/* Below 1180px the side panel is hidden (site-look.css), so the Q&A shows at the end of the page. */
+.qa-under-article { display: none; margin-top: 40px; max-width: 720px; }
+@media (max-width: 1180px) { .qa-under-article { display: block; } }
+
+/* The button at the end of the article (find-the-questions.js); small screens show the questions right there instead. */
+.qa-find { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 36px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg-1); font-size: 14.5px; font-weight: 600; color: var(--text); transition: var(--t-ui); }
+.qa-find:hover { border-color: var(--accent); background: var(--bg-2); }
+.qa-find .ico { color: var(--accent); }
+@media (max-width: 1180px) { .qa-find { display: none; } }
+/* A short glow when a button brings the questions forward, so the eye finds them. */
+.qa-pane.qa-noticed { animation: qa-noticed 1.2s var(--ease); border-radius: 12px; }
+@keyframes qa-noticed { 0%, 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .qa-pane.qa-noticed { animation: none; } }

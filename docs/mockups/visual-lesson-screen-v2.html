@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<!-- Design mockup v2 (not site code): the "Before you script" note, played. Every note sentence is a
+     beat; the stage acts it out and shows only its key word; the voice is the game's Kokoro voice.
+     Open at http://localhost:4173/docs/mockups/visual-lesson-screen-v2.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup v2 · Before you script, played</title>
+<style>
+  :root { --bg:#05060d; --line:rgba(255,255,255,.12); --text:#e8eaf6; --dim:#9aa0bf; --blue:#3b82f6; --green:#22c55e; --red:#ef4444; --amber:#f59e0b; --ease:cubic-bezier(.22,1,.36,1); }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--text); font:15px/1.6 Inter, system-ui, sans-serif; height:100vh; overflow:hidden; display:grid; grid-template-columns:56px 1fr; }
+  .rail { border-right:1px solid var(--line); display:flex; flex-direction:column; align-items:center; gap:18px; padding-top:14px; }
+  .rail i { width:22px; height:22px; border-radius:7px; background:rgba(255,255,255,.08); } .rail i.on { background:var(--blue); }
+  main { display:grid; grid-template-rows:48px minmax(0,1fr); height:100vh; min-width:0; }
+  .top { display:flex; align-items:center; gap:14px; padding:0 18px; border-bottom:1px solid var(--line); font-size:13px; color:var(--dim); }
+  .top b { color:var(--text); }
+  .mode { margin-left:auto; display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+  .mode span { padding:4px 12px; } .mode .on { background:rgba(59,130,246,.25); color:var(--text); }
+  .body { display:grid; grid-template-columns:minmax(340px, 31%) 1fr; min-height:0; overflow:hidden; }
+
+  .words { overflow-y:auto; padding:22vh 30px 55vh 36px; scrollbar-width:thin; scrollbar-color:#2a2f45 transparent; }
+  .words h1 { font-size:26px; letter-spacing:-.02em; line-height:1.2; }
+  .eyebrow { font:600 11px ui-monospace, monospace; letter-spacing:.2em; color:var(--dim); text-transform:uppercase; }
+  .beat { padding:16px 0 16px 16px; margin:18vh 0; border-left:3px solid transparent; color:#6f7594; transition:color .4s, border-color .4s; cursor:pointer; }
+  .beat:first-of-type { margin-top:5vh; }
+  .beat.on { color:var(--text); border-color:var(--blue); }
+  .beat b { color:inherit; } .beat.on b { color:#bfdbfe; }
+  .beat .n { font:600 11px ui-monospace, monospace; color:var(--blue); display:block; margin-bottom:2px; }
+
+  .stage { position:relative; display:grid; grid-template-rows:minmax(0,1fr) auto; gap:12px; padding:14px 18px 14px 4px; min-height:0; }
+  .screen { position:relative; border:1px solid var(--line); border-radius:18px; overflow:hidden; background:radial-gradient(ellipse at 50% 0%, rgba(59,130,246,.10), transparent 60%), #080a14; }
+  .screen svg { position:absolute; inset:0; width:100%; height:100%; }
+  svg text { font-family:Inter, system-ui, sans-serif; }
+  .keyword { position:absolute; top:16px; left:18px; z-index:3; font-weight:800; font-size:22px; letter-spacing:-.01em; padding:6px 14px; border-radius:12px; background:rgba(59,130,246,.16); border:1px solid rgba(59,130,246,.45); }
+  .keyword.go { animation:kw .6s var(--ease) both; }
+  @keyframes kw { from { opacity:0; transform:translateY(-8px) scale(.96); } }
+
+  /* Scenes: only the current one shows; its pieces come in one after another (--d). */
+  .scene { opacity:0; transition:opacity .35s; pointer-events:none; }
+  .scene.on { opacity:1; }
+  .scene .in { opacity:0; }
+  .scene.go .in { animation:rise .7s var(--ease) both; animation-delay:var(--d, 0s); }
+  .scene.go .pop { animation-name:pop; } .scene.go .slide { animation-name:slide; animation-duration:1.4s; } .scene.go .stamp { animation-name:stamp; animation-duration:.45s; }
+  .scene.go .fill { animation:fill 2.2s var(--ease) both; animation-delay:var(--d,0s); transform-box:fill-box; transform-origin:left; }
+  .scene.go .shake { animation:rise .5s both, shake .5s var(--d) 3; }
+  .scene.go .fade-out { animation:fadeout .6s both; animation-delay:var(--d,0s); }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  @keyframes pop { 0% { opacity:0; transform:scale(.6); } 70% { opacity:1; transform:scale(1.06); } 100% { opacity:1; transform:none; } }
+  @keyframes slide { from { opacity:1; transform:translateX(-700px); } to { opacity:1; transform:none; } }
+  @keyframes stamp { from { opacity:0; transform:scale(1.8) rotate(-8deg); } to { opacity:1; transform:rotate(-8deg); } }
+  @keyframes fill { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  @keyframes shake { 0%,100% { transform:none; } 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
+  @keyframes fadeout { to { opacity:0; } }
+  .scene .in, .scene .fill { transform-box:fill-box; transform-origin:center; }
+
+  /* The real screen (beats 11–12): a ServiceNow-like form, our own drawing. */
+  .real { position:absolute; inset:64px 26px 22px; z-index:2; display:grid; grid-template-columns:300px 1fr; gap:18px; opacity:0; transform:translateY(12px); transition:opacity .5s, transform .6s var(--ease); pointer-events:none; }
+  .real.on { opacity:1; transform:none; pointer-events:auto; }
+  .card { background:#f4f5f8; color:#1f2333; border-radius:12px; padding:14px 16px; font-size:13px; }
+  .card h4 { font-size:13px; margin-bottom:10px; display:flex; justify-content:space-between; } .card h4 small { font-weight:400; color:#6b7084; }
+  .fieldrow { display:grid; grid-template-columns:110px 1fr; align-items:center; gap:8px; margin:7px 0; }
+  .fieldrow label { color:#4a4f63; font-size:12px; }
+  .fieldrow .val { height:28px; border:1px solid #c5c9d6; border-radius:5px; background:#fff; display:flex; align-items:center; padding:0 8px; font-size:12.5px; }
+  .hl { outline:3px solid rgba(245,158,11,.0); transition:outline-color .4s; }
+  .real.go .hl { animation:hl 1.4s .6s both; }
+  @keyframes hl { 0%,100% { box-shadow:none; } 30%,70% { box-shadow:0 0 0 3px #f59e0b; } }
+  .tag-field { font:700 10px ui-monospace, monospace; color:#b45309; letter-spacing:.1em; }
+  .tabs { display:flex; gap:2px; border-bottom:1px solid #d5d8e2; margin-bottom:10px; }
+  .tabs span { padding:4px 12px; font-size:12px; color:#6b7084; } .tabs .on { color:#1f2333; border-bottom:2px solid #2563eb; }
+  .builder { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .pick { min-width:120px; height:30px; border:1px solid #c5c9d6; border-radius:5px; background:#fff; display:flex; align-items:center; padding:0 8px; font-size:12.5px; color:#9aa0b4; position:relative; overflow:hidden; }
+  .pick::after { content:attr(data-v); position:absolute; inset:0; padding:0 8px; display:flex; align-items:center; color:#1f2333; font-weight:600; background:#eef4ff; clip-path:inset(0 100% 0 0); }
+  .real.go .pick::after { animation:reveal .5s var(--ease) both; animation-delay:var(--d); }
+  @keyframes reveal { to { clip-path:inset(0 0 0 0); } }
+  .menu-label { font:600 10px ui-monospace, monospace; color:#6b7084; letter-spacing:.1em; display:block; margin:12px 0 4px; }
+  .nocode { margin-top:14px; display:inline-block; background:#dcfce7; color:#15803d; font-weight:700; border-radius:8px; padding:4px 10px; font-size:12.5px; opacity:0; }
+  .real.go .nocode { animation:rise .5s 2.6s both; }
+  .turn { display:none; } .real.turn-on .turn { display:block; } .real.turn-on .demo { display:none; }
+  select { height:30px; border:1px solid #c5c9d6; border-radius:5px; font:inherit; font-size:12.5px; padding:0 6px; }
+  .check { background:#2563eb; color:#fff; border:0; border-radius:6px; padding:7px 16px; font:inherit; font-size:12.5px; cursor:pointer; margin-top:12px; }
+  .verdict { font-size:13px; margin-top:10px; min-height:22px; }
+
+  .bar { display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.04); }
+  .bar button { background:rgba(255,255,255,.08); border:1px solid var(--line); color:var(--text); border-radius:10px; height:40px; min-width:40px; padding:0 12px; font:inherit; cursor:pointer; }
+  .bar .play { background:var(--blue); border-color:transparent; font-size:15px; }
+  .bar button.on { background:rgba(59,130,246,.3); }
+  .caption { flex:1; font-size:14.5px; line-height:1.4; color:var(--dim); }
+  .dots { display:flex; gap:6px; } .dots i { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.2); cursor:pointer; } .dots i.on { background:var(--blue); }
+  .why { position:absolute; right:18px; bottom:80px; z-index:5; width:340px; padding:14px 16px; border-radius:14px; background:rgba(16,19,36,.97); border:1px solid rgba(59,130,246,.5); box-shadow:0 20px 50px rgba(0,0,0,.6); font-size:14px; opacity:0; transform:translateY(8px); transition:opacity .25s, transform .3s var(--ease); pointer-events:none; }
+  .why.open { opacity:1; transform:none; pointer-events:auto; } .why b { color:#93c5fd; display:block; margin-bottom:4px; }
+  @media (prefers-reduced-motion: reduce) { .scene.go .in, .scene.go .fill { animation-duration:.01s !important; animation-delay:0s !important; } }
+</style>
+</head>
+<body>
+<nav class="rail"><i></i><i></i><i class="on"></i><i></i><i></i></nav>
+<main>
+  <div class="top"><b>Knowverse</b> / ServiceNow / Scripting / Before you script
+    <div class="mode"><span>📖 Read</span><span class="on">▶ Play</span></div>
+  </div>
+  <div class="body">
+    <section class="words" id="words"><span class="eyebrow">Before you script</span><h1>Why avoid scripts, and how</h1></section>
+    <section class="stage">
+      <div class="screen" id="screen">
+        <div class="keyword" id="keyword"></div>
+        <svg viewBox="0 0 960 540" aria-hidden="true">
+          <defs>
+            <g id="paper"><rect width="44" height="56" rx="4" fill="#f1f5f9"/><rect x="8" y="12" width="28" height="4" rx="2" fill="#94a3b8"/><rect x="8" y="22" width="22" height="4" rx="2" fill="#94a3b8"/><rect x="8" y="32" width="26" height="4" rx="2" fill="#94a3b8"/><text x="22" y="50" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b">&lt;/&gt;</text></g>
+            <g id="menus"><rect width="150" height="26" rx="5" fill="#fff"/><rect y="34" width="150" height="26" rx="5" fill="#fff"/><rect y="68" width="150" height="26" rx="5" fill="#fff"/><path d="M134 10 l6 6 l6 -6 M134 44 l6 6 l6 -6 M134 78 l6 6 l6 -6" stroke="#64748b" stroke-width="2" fill="none"/></g>
+            <g id="admin"><circle r="20" fill="#fde68a"/><circle cx="-7" cy="-4" r="2.4" fill="#1f2333"/><circle cx="7" cy="-4" r="2.4" fill="#1f2333"/><path d="M-8 9 q8 -6 16 0" stroke="#1f2333" stroke-width="2.4" fill="none"/><rect x="-22" y="24" width="44" height="40" rx="12" fill="#475569"/></g>
+            <g id="check"><circle r="13" fill="#22c55e"/><path d="M-6 0 l4 5 l8 -9" stroke="#fff" stroke-width="3" fill="none"/></g>
+            <g id="cross"><circle r="13" fill="#ef4444"/><path d="M-5 -5 l10 10 M5 -5 l-10 10" stroke="#fff" stroke-width="3"/></g>
+          </defs>
+
+          <!-- 1 · Why avoid scripts? -->
+          <g class="scene" data-s="1">
+            <g class="in pop" style="--d:.1s"><use href="#paper" transform="translate(400 170) scale(2.6)"/></g>
+            <text class="in pop" style="--d:.6s" x="600" y="230" font-size="120" font-weight="900" fill="#3b82f6">?</text>
+            <g class="in" style="--d:1.2s"><rect x="300" y="390" width="360" height="44" rx="22" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.15)"/><text x="480" y="418" text-anchor="middle" font-size="16" fill="#cbd5e1">First: how ServiceNow changes over time 🕒</text></g>
+          </g>
+
+          <!-- 2 · Instance: each company gets its own copy -->
+          <g class="scene" data-s="2">
+            <g class="in pop" style="--d:.1s"><ellipse cx="480" cy="120" rx="120" ry="50" fill="rgba(59,130,246,.2)" stroke="#3b82f6"/><text x="480" y="126" text-anchor="middle" font-size="20" font-weight="800" fill="#bfdbfe">ServiceNow</text></g>
+            <g class="in" style="--d:.5s">
+              <path d="M420 165 L230 300 M480 170 L480 300 M540 165 L730 300" stroke="rgba(59,130,246,.5)" stroke-width="2" stroke-dasharray="6 6"/>
+            </g>
+            <g class="in" style="--d:.7s"><rect x="160" y="330" width="140" height="120" rx="6" fill="#1e293b"/><text x="230" y="475" text-anchor="middle" fill="#94a3b8" font-size="14">Company A</text></g>
+            <g class="in" style="--d:.8s"><rect x="410" y="330" width="140" height="120" rx="6" fill="#1e293b"/><text x="480" y="475" text-anchor="middle" fill="#94a3b8" font-size="14">Company B</text></g>
+            <g class="in" style="--d:.9s"><rect x="660" y="330" width="140" height="120" rx="6" fill="#1e293b"/><text x="730" y="475" text-anchor="middle" fill="#94a3b8" font-size="14">Company C</text></g>
+            <g class="in pop" style="--d:1.3s"><rect x="185" y="285" width="90" height="34" rx="8" fill="#3b82f6"/><text x="230" y="307" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">instance</text></g>
+            <g class="in pop" style="--d:1.5s"><rect x="435" y="285" width="90" height="34" rx="8" fill="#3b82f6"/><text x="480" y="307" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">instance</text></g>
+            <g class="in pop" style="--d:1.7s"><rect x="685" y="285" width="90" height="34" rx="8" fill="#3b82f6"/><text x="730" y="307" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">instance</text></g>
+            <text class="in" style="--d:2.2s" x="480" y="520" text-anchor="middle" font-size="16" fill="#cbd5e1">every company gets its own copy</text>
+          </g>
+
+          <!-- 3 · A new version twice a year, named after a city -->
+          <g class="scene" data-s="3">
+            <line class="in" style="--d:.1s" x1="80" y1="300" x2="880" y2="300" stroke="rgba(255,255,255,.3)" stroke-width="3"/>
+            <path class="in" style="--d:.1s" d="M880 300 l-14 -9 v18 z" fill="rgba(255,255,255,.3)"/>
+            <g class="in pop" style="--d:.5s"><rect x="120" y="215" width="150" height="60" rx="10" fill="#1e293b" stroke="#475569"/><text x="195" y="243" text-anchor="middle" font-size="18" font-weight="800" fill="#e2e8f0">Xanadu</text><text x="195" y="264" text-anchor="middle" font-size="12" fill="#94a3b8">version</text></g>
+            <g class="in pop" style="--d:1.0s"><rect x="320" y="215" width="150" height="60" rx="10" fill="#1e293b" stroke="#475569"/><text x="395" y="243" text-anchor="middle" font-size="18" font-weight="800" fill="#e2e8f0">Yokohama</text><text x="395" y="264" text-anchor="middle" font-size="12" fill="#94a3b8">6 months later</text></g>
+            <g class="in pop" style="--d:1.5s"><rect x="520" y="215" width="150" height="60" rx="10" fill="#1e3a8a" stroke="#3b82f6"/><text x="595" y="243" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">Zurich</text><text x="595" y="264" text-anchor="middle" font-size="12" fill="#bfdbfe">6 months later</text></g>
+            <g class="in pop" style="--d:2.0s"><rect x="720" y="215" width="130" height="60" rx="10" fill="none" stroke="#475569" stroke-dasharray="6 5"/><text x="785" y="251" text-anchor="middle" font-size="16" fill="#94a3b8">next…</text></g>
+            <text class="in" style="--d:2.5s" x="480" y="380" text-anchor="middle" font-size="22" font-weight="800" fill="#bfdbfe">2 new versions every year, each named after a city</text>
+          </g>
+
+          <!-- 4 · Upgrade = your phone getting a new version -->
+          <g class="scene" data-s="4">
+            <g class="in" style="--d:.1s"><rect x="150" y="110" width="170" height="300" rx="26" fill="#111827" stroke="#475569" stroke-width="3"/><text x="235" y="200" text-anchor="middle" font-size="16" fill="#cbd5e1">Your phone</text><text x="235" y="240" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">v17 → v18</text><rect x="180" y="270" width="110" height="10" rx="5" fill="#334155"/><rect class="fill" style="--d:.6s" x="180" y="270" width="110" height="10" rx="5" fill="#22c55e"/><text x="235" y="310" text-anchor="middle" font-size="13" fill="#94a3b8">updating…</text></g>
+            <text class="in pop" style="--d:1.2s" x="420" y="280" text-anchor="middle" font-size="60" font-weight="900" fill="#3b82f6">=</text>
+            <g class="in" style="--d:1.5s"><rect x="520" y="170" width="300" height="180" rx="14" fill="#1e293b" stroke="#3b82f6"/><text x="670" y="210" text-anchor="middle" font-size="16" fill="#cbd5e1">Your instance</text><text x="670" y="250" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">Yokohama → Zurich</text><rect x="580" y="275" width="180" height="10" rx="5" fill="#334155"/><rect class="fill" style="--d:2s" x="580" y="275" width="180" height="10" rx="5" fill="#22c55e"/><text x="670" y="318" text-anchor="middle" font-size="13" fill="#94a3b8">upgrading…</text></g>
+            <text class="in" style="--d:3.2s" x="480" y="470" text-anchor="middle" font-size="17" fill="#cbd5e1">📅 about once a year, to keep getting support</text>
+          </g>
+
+          <!-- 5 · Most scripts keep working; one may break -->
+          <g class="scene" data-s="5">
+            <text class="in" style="--d:.1s" x="250" y="110" text-anchor="middle" font-size="16" fill="#94a3b8">your phone, after the update</text>
+            <text class="in" style="--d:.1s" x="700" y="110" text-anchor="middle" font-size="16" fill="#94a3b8">your scripts, after the upgrade</text>
+            <g class="in" style="--d:.4s" fill="#334155">
+              <rect x="150" y="140" width="56" height="56" rx="14"/><rect x="222" y="140" width="56" height="56" rx="14"/><rect x="294" y="140" width="56" height="56" rx="14"/>
+              <rect x="150" y="212" width="56" height="56" rx="14"/><rect x="294" y="212" width="56" height="56" rx="14"/>
+            </g>
+            <g class="in shake" style="--d:1.6s"><rect x="222" y="212" width="56" height="56" rx="14" fill="#7f1d1d" stroke="#ef4444" stroke-width="2"/><text x="250" y="246" text-anchor="middle" font-size="22">💥</text></g>
+            <g class="in" style="--d:1.8s"><rect x="160" y="300" width="180" height="40" rx="8" fill="#1f2937" stroke="#ef4444"/><text x="250" y="325" text-anchor="middle" font-size="14" fill="#fca5a5">"App has stopped"</text></g>
+            <g class="in" style="--d:2.4s">
+              <use href="#paper" x="560" y="150"/><use href="#paper" x="620" y="150"/><use href="#paper" x="680" y="150"/><use href="#paper" x="740" y="150"/><use href="#paper" x="800" y="150"/>
+            </g>
+            <g class="in pop" style="--d:3.0s"><use href="#check" x="582" y="235"/><use href="#check" x="642" y="235"/><use href="#check" x="762" y="235"/><use href="#check" x="822" y="235"/></g>
+            <g class="in pop" style="--d:3.6s"><use href="#cross" x="702" y="235"/></g>
+            <text class="in" style="--d:4.0s" x="702" y="290" text-anchor="middle" font-size="14" fill="#fca5a5">used something the new version changed</text>
+            <text class="in" style="--d:4.4s" x="480" y="430" text-anchor="middle" font-size="20" font-weight="800" fill="#e2e8f0">most keep working · some can break</text>
+          </g>
+
+          <!-- 6 · An edited ServiceNow script is skipped -->
+          <g class="scene" data-s="6">
+            <g class="in" style="--d:.1s"><use href="#paper" transform="translate(150 230) scale(1.8)"/><text x="190" y="360" text-anchor="middle" font-size="14" fill="#cbd5e1">ServiceNow's script,</text><text x="190" y="378" text-anchor="middle" font-size="14" font-weight="700" fill="#fbbf24">edited by you ✏️</text></g>
+            <g class="in slide" style="--d:.7s"><rect x="380" y="290" width="200" height="80" rx="10" fill="#3b82f6"/><rect x="580" y="315" width="56" height="55" rx="8" fill="#2563eb"/><circle cx="420" cy="378" r="14" fill="#0f172a"/><circle cx="600" cy="378" r="14" fill="#0f172a"/><text x="480" y="324" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">UPGRADE</text><text x="480" y="346" text-anchor="middle" font-size="12" fill="#dbeafe">new version + new fixes ✨</text></g>
+            <g class="in stamp" style="--d:2.3s"><rect x="110" y="250" width="170" height="44" rx="6" fill="rgba(25,6,8,.92)" stroke="#ef4444" stroke-width="4"/><text x="195" y="279" text-anchor="middle" font-size="18" font-weight="900" fill="#ef4444">SKIPPED</text></g>
+            <text class="in" style="--d:2.8s" x="195" y="420" text-anchor="middle" font-size="14" fill="#fca5a5">your copy stays · no new fixes</text>
+            <g class="in" style="--d:3.4s">
+              <use href="#admin" x="780" y="190"/>
+              <use href="#paper" x="700" y="270"/><use href="#paper" x="816" y="270"/>
+              <text x="780" y="300" text-anchor="middle" font-size="22" fill="#e2e8f0">⇄</text>
+              <text x="780" y="355" text-anchor="middle" font-size="14" fill="#cbd5e1">compare by hand,</text><text x="780" y="373" text-anchor="middle" font-size="14" fill="#cbd5e1">decide what to keep</text>
+            </g>
+          </g>
+
+          <!-- 7 · 500 scripts to test after every upgrade -->
+          <g class="scene" data-s="7">
+            <g id="pile500"></g>
+            <text class="in" style="--d:.2s" x="250" y="110" text-anchor="middle" font-size="40" font-weight="900" fill="#fff" id="counter">500 scripts</text>
+            <g class="in" style="--d:1.4s"><use href="#admin" x="560" y="300"/><rect x="600" y="300" width="70" height="90" rx="6" fill="#f1f5f9"/><path d="M612 322 h40 M612 342 h40 M612 362 h40" stroke="#94a3b8" stroke-width="3"/><text x="620" y="292" font-size="13" fill="#94a3b8">test each</text></g>
+            <g class="in" style="--d:2.0s"><rect x="740" y="180" width="140" height="150" rx="12" fill="#1e293b" stroke="#475569"/><rect x="740" y="180" width="140" height="38" rx="12" fill="#ef4444"/><text x="810" y="206" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">CALENDAR</text><text class="in pop" style="--d:2.4s" x="810" y="272" text-anchor="middle" font-size="28" font-weight="900" fill="#fff">week 1</text></g>
+            <text class="in pop" style="--d:3.0s" x="810" y="312" text-anchor="middle" font-size="15" fill="#fca5a5">week 2, week 3…</text>
+            <text class="in" style="--d:3.6s" x="480" y="470" text-anchor="middle" font-size="20" font-weight="800" fill="#e2e8f0">after every upgrade · all 500 · weeks</text>
+          </g>
+
+          <!-- 8 · Menus stay safe in upgrades -->
+          <g class="scene" data-s="8">
+            <g class="in" style="--d:.1s"><use href="#menus" transform="translate(150 200)"/><text x="225" y="330" text-anchor="middle" font-size="14" fill="#cbd5e1">a rule made from menus</text></g>
+            <g class="in slide" style="--d:.5s"><rect x="420" y="240" width="200" height="80" rx="10" fill="#3b82f6"/><rect x="620" y="265" width="56" height="55" rx="8" fill="#2563eb"/><circle cx="460" cy="328" r="14" fill="#0f172a"/><circle cx="640" cy="328" r="14" fill="#0f172a"/><text x="520" y="285" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">UPGRADE</text></g>
+            <g class="in pop" style="--d:2.0s"><g transform="translate(0 -80)"><path d="M260 170 l40 14 v30 c0 26 -18 42 -40 50 c-22 -8 -40 -24 -40 -50 v-30 z" fill="#22c55e" transform="translate(-35 0)"/><path d="M212 214 l10 10 l18 -20" stroke="#fff" stroke-width="4" fill="none"/></g></g>
+            <g class="in" style="--d:2.6s"><rect x="700" y="160" width="220" height="64" rx="12" fill="rgba(34,197,94,.12)" stroke="rgba(34,197,94,.6)"/><text x="810" y="187" text-anchor="middle" font-size="14" font-weight="700" fill="#86efac">built and tested</text><text x="810" y="207" text-anchor="middle" font-size="14" font-weight="700" fill="#86efac">by ServiceNow</text></g>
+            <text class="in" style="--d:3.2s" x="480" y="440" text-anchor="middle" font-size="17" fill="#cbd5e1">ServiceNow's docs: easier to debug (find and fix mistakes) and to upgrade</text>
+          </g>
+
+          <!-- 9 · Two more problems: big, and maybe not needed -->
+          <g class="scene" data-s="9">
+            <text class="in" style="--d:.1s" x="240" y="100" text-anchor="middle" font-size="22" font-weight="800" fill="#fca5a5">They get big</text>
+            <g class="in pop" style="--d:.4s"><use href="#paper" x="80" y="200"/><text x="102" y="290" text-anchor="middle" font-size="16" fill="#fff">1</text></g>
+            <g class="in pop" style="--d:1.0s"><use href="#paper" x="170" y="190"/><use href="#paper" x="178" y="198"/><use href="#paper" x="186" y="206"/><text x="208" y="290" text-anchor="middle" font-size="16" fill="#fff">10</text></g>
+            <g class="in pop" style="--d:1.6s"><use href="#paper" x="280" y="170"/><use href="#paper" x="290" y="180"/><use href="#paper" x="300" y="190"/><use href="#paper" x="310" y="200"/><use href="#paper" x="320" y="210"/><use href="#paper" x="330" y="220"/><text x="352" y="300" text-anchor="middle" font-size="16" fill="#fff">100</text></g>
+            <line class="in" style="--d:.1s" x1="480" y1="90" x2="480" y2="460" stroke="rgba(255,255,255,.1)"/>
+            <text class="in" style="--d:2.4s" x="720" y="100" text-anchor="middle" font-size="22" font-weight="800" fill="#fcd34d">Maybe not needed</text>
+            <g class="in" style="--d:2.8s"><g class="fade-out" style="--d:4.2s"><use href="#paper" transform="translate(600 180) scale(1.6)"/><text x="635" y="290" text-anchor="middle" font-size="14" fill="#94a3b8">script, 2019</text></g></g>
+            <text class="in" style="--d:3.6s" x="720" y="240" text-anchor="middle" font-size="40" fill="#fcd34d">→</text>
+            <g class="in pop" style="--d:4.4s"><rect x="770" y="200" width="150" height="34" rx="6" fill="#fff"/><text x="790" y="223" font-size="13" fill="#1f2333">built-in option</text><path d="M900 212 l6 6 l6 -6" stroke="#64748b" stroke-width="2" fill="none"/><text x="845" y="270" text-anchor="middle" font-size="14" fill="#86efac">a menu, today ✓</text></g>
+          </g>
+
+          <!-- 10 · No code → Low code → Code -->
+          <g class="scene" data-s="10">
+            <g class="in" style="--d:.2s"><rect x="110" y="330" width="240" height="110" rx="10" fill="rgba(34,197,94,.18)" stroke="#22c55e"/><text x="230" y="365" text-anchor="middle" font-size="20" font-weight="800" fill="#86efac">1 · No code</text><text x="230" y="392" text-anchor="middle" font-size="14" fill="#cbd5e1">pick from menus</text><use href="#menus" transform="translate(170 400) scale(.4)"/></g>
+            <g class="in" style="--d:1.2s"><rect x="360" y="250" width="240" height="190" rx="10" fill="rgba(245,158,11,.14)" stroke="#f59e0b"/><text x="480" y="285" text-anchor="middle" font-size="20" font-weight="800" fill="#fcd34d">2 · Low code</text><text x="480" y="312" text-anchor="middle" font-size="14" fill="#cbd5e1">Flow Designer: drag and connect</text><rect x="400" y="340" width="50" height="34" rx="6" fill="#fff"/><rect x="510" y="340" width="50" height="34" rx="6" fill="#fff"/><path d="M450 357 h60" stroke="#fcd34d" stroke-width="3"/><path d="M500 351 l10 6 l-10 6" fill="#fcd34d"/></g>
+            <g class="in" style="--d:2.2s"><rect x="610" y="170" width="240" height="270" rx="10" fill="rgba(239,68,68,.12)" stroke="#ef4444"/><text x="730" y="205" text-anchor="middle" font-size="20" font-weight="800" fill="#fca5a5">3 · Code</text><text x="730" y="232" text-anchor="middle" font-size="14" fill="#cbd5e1">only if 1 and 2 can't</text><use href="#paper" transform="translate(705 270) scale(1.1)"/></g>
+            <g class="in pop" style="--d:3.0s"><circle cx="230" cy="300" r="16" fill="#3b82f6"/><text x="230" y="275" text-anchor="middle" font-size="14" font-weight="700" fill="#bfdbfe">start here</text></g>
+          </g>
+
+          <!-- 11 and 12 use the real-screen panel below; the stage behind stays quiet. -->
+          <g class="scene" data-s="11"></g><g class="scene" data-s="12"></g>
+        </svg>
+
+        <div class="real" id="real">
+          <div class="card"><h4>Incident <small>INC0010023</small></h4>
+            <div class="fieldrow"><label>Short description</label><div class="val">My laptop won't start</div></div>
+            <div class="fieldrow"><label>Category <span class="tag-field">FIELD</span></label><div class="val hl">Hardware</div></div>
+            <div class="fieldrow"><label>Priority</label><div class="val">3 - Moderate</div></div>
+            <div class="fieldrow"><label>Assignment group</label><div class="val" id="ag">(empty)</div></div>
+          </div>
+          <div class="card"><h4>Business Rule <small>runs by itself when a record is saved</small></h4>
+            <div class="tabs"><span class="on">When to run</span><span>Actions</span><span>Advanced</span></div>
+            <div class="demo">
+              <span class="menu-label">CONDITION BUILDER · FIELD · CHECK · VALUE</span>
+              <div class="builder"><span class="pick" style="--d:.6s" data-v="Category">field</span><span class="pick" style="--d:1.1s" data-v="is">check</span><span class="pick" style="--d:1.6s" data-v="Hardware">value</span></div>
+              <span class="menu-label">SET FIELD VALUES</span>
+              <div class="builder"><span class="pick" style="--d:2.1s; min-width:290px" data-v="Assignment group  →  Hardware">choose</span></div>
+              <span class="nocode">✓ No code at all</span>
+            </div>
+            <div class="turn">
+              <span class="menu-label">YOUR TURN · PICK THE THREE MENUS</span>
+              <div class="builder">
+                <select id="f"><option>-- field --</option><option>Category</option><option>Priority</option><option>Short description</option></select>
+                <select id="o"><option>-- check --</option><option>is</option><option>is not</option></select>
+                <select id="v"><option>-- value --</option><option>Hardware</option><option>Software</option><option>Network</option></select>
+              </div>
+              <span class="menu-label">SET FIELD VALUES</span>
+              <div class="builder"><div class="val" style="min-width:290px; height:30px; border:1px solid #c5c9d6; border-radius:5px; background:#fff; display:flex; align-items:center; padding:0 8px; font-size:12.5px; color:#1f2333">Assignment group  →  Hardware</div></div>
+              <button class="check" id="check">Check</button>
+              <div class="verdict" id="verdict"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bar">
+        <button class="play" id="play" title="Listen">▶</button>
+        <button id="prev" title="Back">◀</button><button id="next" title="Next">▶▶</button>
+        <div class="caption" id="caption"></div>
+        <div class="dots" id="dots"></div>
+        <button id="cc" title="Subtitles">CC</button>
+        <button id="whyBtn">Why?</button>
+      </div>
+      <div class="why" id="why"></div>
+    </section>
+  </div>
+</main>
+<script src="before-you-script-beats.js"></script>
+<script>
+  // Mockup behaviour only. The beat you are on follows the scroll; the stage plays that beat's scene.
+  const B = window.BEATS, $ = (id) => document.getElementById(id);
+  const WHY = [
+    'Every script is something you must look after forever. To see why, you need to know about upgrades.',
+    'Each company changes its own copy (adds rules, scripts) without touching anyone else\'s.',
+    'New versions bring fixes and new features. ServiceNow keeps improving, like phone makers do.',
+    'Old versions stop getting support, so every company has to move forward.',
+    'A new version can change or remove things. A script that relied on them no longer finds them.',
+    'ServiceNow won\'t overwrite your edit, because that would throw your work away. So a person must decide.',
+    'Testing one script takes time; 500 of them take weeks, after every upgrade.',
+    'ServiceNow tests its own menus for every new version. Your script is tested only by you.',
+    'Every new need gets a new script, and old ones are rarely deleted.',
+    'The less code, the less there is to break and to test.',
+    'Picking from menus: no typos, anyone can read it, and upgrades keep it working.',
+    'Doing it once yourself is how you remember it.',
+  ];
+  let beat = 1, subtitles = false, playing = false;
+  const words = $('words');
+  B.forEach((b, i) => {
+    const el = document.createElement('article');
+    el.className = 'beat'; el.dataset.n = i + 1;
+    el.innerHTML = `<span class="n">${i + 1} / ${B.length}</span>${b.en}`;
+    el.onclick = () => goTo(i + 1);
+    words.append(el);
+    const d = document.createElement('i'); d.onclick = () => goTo(i + 1); $('dots').append(d);
+  });
+  // The pile of 500 (drawn as 60 papers).
+  const pile = $('pile500');
+  for (let i = 0; i < 60; i++) {
+    const u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    u.setAttribute('href', '#paper'); u.setAttribute('class', 'in pop');
+    u.setAttribute('x', 70 + (i % 10) * 36); u.setAttribute('y', 370 - Math.floor(i / 10) * 40);
+    u.setAttribute('transform', 'scale(1)'); u.style.setProperty('--d', `${0.3 + i * 0.015}s`);
+    pile.append(u);
+  }
+  function restart(el, cls) { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); }
+  function show() {
+    document.querySelectorAll('.beat').forEach((el) => el.classList.toggle('on', +el.dataset.n === beat));
+    [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i + 1 === beat));
+    document.querySelectorAll('.scene').forEach((s) => {
+      const mine = +s.dataset.s === beat;
+      s.classList.toggle('on', mine);
+      if (mine) restart(s, 'go'); else s.classList.remove('go');
+    });
+    $('keyword').textContent = B[beat - 1].key; restart($('keyword'), 'go');
+    const real = $('real');
+    real.classList.toggle('on', beat >= 11); real.classList.toggle('turn-on', beat === 12);
+    if (beat === 12) $('ag').textContent = '(empty)';
+    if (beat === 11) { restart(real, 'go'); setTimeout(() => { if (beat === 11) $('ag').textContent = 'Hardware'; }, 2600); $('ag').textContent = '(empty)'; }
+    $('caption').innerHTML = subtitles ? B[beat - 1].en : `<span style="opacity:.6">Beat ${beat} of ${B.length}</span>`;
+    $('why').innerHTML = `<b>Why?</b>${WHY[beat - 1]}`;
+  }
+  function goTo(n) { n = Math.max(1, Math.min(B.length, n)); document.querySelector(`.beat[data-n="${n}"]`).scrollIntoView({ block: 'center', behavior: 'smooth' }); setBeat(n); }
+  function setBeat(n) { if (n !== beat) { beat = n; show(); } }
+  let scrollTimer;
+  words.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      const middle = words.getBoundingClientRect().top + words.clientHeight * 0.45;
+      let best = beat, gap = Infinity;
+      document.querySelectorAll('.beat').forEach((el) => { const r = el.getBoundingClientRect(); const g = Math.abs(r.top + r.height / 2 - middle); if (g < gap) { gap = g; best = +el.dataset.n; } });
+      setBeat(best);
+    }, 90);
+  });
+  $('prev').onclick = () => goTo(beat - 1); $('next').onclick = () => goTo(beat + 1);
+  $('cc').onclick = function () { subtitles = !subtitles; this.classList.toggle('on', subtitles); show(); };
+  $('whyBtn').onclick = () => $('why').classList.toggle('open');
+  // Listen: plays the recorded Kokoro clip for each beat, then moves to the next one.
+  const audio = new Audio();
+  function playFrom(n) {
+    if (!playing || n > B.length) { playing = false; $('play').textContent = '▶'; return; }
+    goTo(n);
+    audio.src = `voice/beat-${n}.mp3`;
+    audio.onended = () => setTimeout(() => playFrom(beat + 1), 700);
+    audio.play().catch(() => { playing = false; $('play').textContent = '▶'; });
+  }
+  $('play').onclick = () => {
+    playing = !playing; $('play').textContent = playing ? '❚❚' : '▶';
+    if (playing) playFrom(beat); else audio.pause();
+  };
+  $('check').onclick = () => {
+    const [f, o, v] = ['f', 'o', 'v'].map((id) => $(id).value);
+    const out = $('verdict');
+    if (f === 'Category' && o === 'is' && v === 'Hardware') { $('ag').textContent = 'Hardware'; out.innerHTML = '✅ <b>Done, with no code.</b> Every new Hardware incident now goes to the Hardware team.'; out.style.color = '#15803d'; }
+    else { out.innerHTML = `❌ <b>Not quite.</b> "${f} ${o} ${v}" catches the wrong incidents. Which field says the problem is Hardware?`; out.style.color = '#b91c1c'; }
+  };
+  show(); restart(document.querySelector('.scene[data-s="1"]'), 'go');
+</script>
+</body>
+</html>

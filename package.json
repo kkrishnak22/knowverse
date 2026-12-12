@@ -5,15 +5,15 @@
   "type": "module",
   "description": "Knowverse — a knowledge multiverse: universe navigator, Obsidian-style knowledge graphs and an AI documentation workspace.",
   "scripts": {
-    "start": "node scripts/serve.mjs",
-    "index": "node scripts/build-index.mjs",
-    "seed": "node scripts/seed-placeholders.mjs && node scripts/build-index.mjs",
-    "vendor": "esbuild scripts/vendor-entry.mjs --bundle --format=esm --platform=browser --minify --outfile=vendor/anthropic-sdk.js",
-    "vendor:three": "esbuild scripts/vendor-three.mjs --bundle --format=esm --platform=browser --minify --outfile=vendor/three.js && node scripts/copy-draco.mjs",
+    "start": "node tools/run-the-site-locally.mjs",
+    "index": "node tools/make-the-note-list.mjs",
+    "seed": "node tools/add-placeholder-notes.mjs && node tools/make-the-note-list.mjs",
+    "vendor": "esbuild tools/bundle-the-claude-library.mjs --bundle --format=esm --platform=browser --minify --outfile=outside-libraries/anthropic-sdk.js",
+    "vendor:three": "esbuild tools/bundle-the-3d-library.mjs --bundle --format=esm --platform=browser --minify --outfile=outside-libraries/three.js && node tools/copy-the-3d-model-decoder.mjs",
     "test": "node --test tests/",
-    "check": "node scripts/check-syntax.mjs && npm test",
-    "voice": "node scripts/voice.mjs",
-    "vendor:map": "esbuild src/learn-map/world.jsx --bundle --format=esm --platform=browser --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=vendor/learn-map.js"
+    "check": "node tools/check-every-file-reads.mjs && npm test",
+    "voice": "node tools/record-voices.mjs",
+    "film-voice": "node tools/record-a-film-voice.mjs"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.8.0",

@@ -1,0 +1,38 @@
+// Every word of today's questions on Learn (questions-today.js), in English and Telugish.
+
+export const QUESTIONS_TODAY_WORDS = {
+  en: {
+    title: "Today's questions",
+    howMany: (n) => `Today: ${n} question${n === 1 ? '' : 's'}`,
+    minutes: (n) => `about ${n} minute${n === 1 ? '' : 's'}`,
+    mixed: 'From pages you have read, mixed together.',
+    start: 'Start',
+    caughtUp: "You're all caught up",
+    caughtUpText: 'More come back tomorrow. Read a new page to add more.',
+    count: (at, of) => `${at} of ${of}`,
+    from: (title) => `From "${title}"`,
+    askMore: 'Ask me this one more often',
+    willAskMore: 'It will come back tomorrow',
+    openPage: 'Open the page',
+    next: 'Next',
+    doneTitle: 'Done for today',
+    doneText: 'See you tomorrow.',
+  },
+  te: {
+    title: 'Ee roju questions',
+    howMany: (n) => `Ee roju: ${n} question${n === 1 ? '' : 's'}`,
+    minutes: (n) => `sumaru ${n} ${n === 1 ? 'nimisham' : 'nimishalu'}`,
+    mixed: 'Meeru chadivina pages nunchi, kalipi.',
+    start: 'Start',
+    caughtUp: 'Anni ayipoyayi',
+    caughtUpText: 'Repu inkonni vastayi. Inkonni kavalante kotta page chadavandi.',
+    count: (at, of) => `${of} lo ${at}`,
+    from: (title) => `"${title}" nunchi`,
+    askMore: 'Idi inka tarachuga adugu',
+    willAskMore: 'Idi repu malli vastundi',
+    openPage: 'Page open cheyyi',
+    next: 'Next',
+    doneTitle: 'Ee rojuki ayipoyindi',
+    doneText: 'Repu kaluddam.',
+  },
+};

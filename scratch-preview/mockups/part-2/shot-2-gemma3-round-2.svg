@@ -1,0 +1,88 @@
+<svg width="960" height="540" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="960" height="540" fill="#f3e9dc"/>
+  <rect x="0" y="470" width="960" height="70" fill="#d9c3a5" rx="35"/>
+  <rect x="50" y="35" width="860" height="470" rx="46" fill="#1f2430"/>
+  <rect x="80" y="60" width="800" height="420" rx="24" fill="#bfe3f7"/>
+  <ellipse rx="70" ry="26" fill="#b7865a" cx="190" cy="160"/>
+  <ellipse rx="72" ry="12" fill="#7cc36a" cx="760" cy="150"/>
+  <path d="M118 88 L132 104 L118 120 L104 104 Z" fill="#ff7a59"/>
+  <text x="144" y="114" font-size="30" font-weight="800" fill="#1d3557" font-family="sans-serif">Kite Islands</text>
+  <circle cx="780" cy="104" r="14" fill="#ffc93c"/>
+  <text x="802" y="114" font-size="24" fill="#1d3557">250</text>
+  <g id="player-0" transform="translate(250,250)">
+    <circle r="50" fill="#ff7a59" stroke="#ff7a59" stroke-width="6"/>
+    <circle r="26" fill="#c68a62" cx="250" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="250" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="250" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="250" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="250" cy="276"/>
+    <rect x="200" y="276" width="60" height="26" fill="#e07a5f"/>
+    <rect x="200" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="200" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="200" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="200" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <text x="230" y="330" font-size="20" text-anchor="middle" fill="#1d3557">Priya</text>
+    <text x="230" y="352" font-size="15" text-anchor="middle" fill="#ff7a59">You</text>
+  </g>
+  <g id="player-1" transform="translate(365,250)">
+    <circle r="56" fill="#ff7a59" stroke="#ff7a59" stroke-width="6"/>
+    <circle r="26" fill="#c68a62" cx="365" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="365" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="365" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="365" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="365" cy="276"/>
+    <rect x="306" y="276" width="60" height="26" fill="#e07a5f"/>
+    <rect x="306" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="306" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="306" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="306" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <text x="340" y="330" font-size="20" text-anchor="middle" fill="#1d3557">Meena</text>
+    <text x="340" y="352" font-size="15" text-anchor="middle" fill="#ff7a59">You</text>
+  </g>
+  <g id="player-2" transform="translate(480,250)">
+    <circle r="50" fill="#ff7a59" stroke="#ff7a59" stroke-width="6"/>
+    <circle r="26" fill="#c68a62" cx="480" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="480" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="480" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="480" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="480" cy="276"/>
+    <rect x="421" y="276" width="60" height="26" fill="#e07a5f"/>
+    <rect x="421" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="421" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="421" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="421" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <text x="450" y="330" font-size="20" text-anchor="middle" fill="#1d3557">Arjun</text>
+    <text x="450" y="352" font-size="15" text-anchor="middle" fill="#ff7a59">You</text>
+  </g>
+  <g id="player-3" transform="translate(595,250)">
+    <circle r="50" fill="#ff7a59" stroke="#ff7a59" stroke-width="6"/>
+    <circle r="26" fill="#c68a62" cx="595" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="595" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="595" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="595" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="595" cy="276"/>
+    <rect x="536" y="276" width="60" height="26" fill="#e07a5f"/>
+    <rect x="536" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="536" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="536" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="536" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <text x="565" y="330" font-size="20" text-anchor="middle" fill="#1d3557">Sana</text>
+    <text x="565" y="352" font-size="15" text-anchor="middle" fill="#ff7a59">You</text>
+  </g>
+  <g id="player-4" transform="translate(710,250)">
+    <circle r="50" fill="#ff7a59" stroke="#ff7a59" stroke-width="6"/>
+    <circle r="26" fill="#c68a62" cx="710" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="710" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="710" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="710" cy="276"/>
+    <circle r="26" fill="#c68a62" cx="710" cy="276"/>
+    <rect x="651" y="276" width="60" height="26" fill="#e07a5f"/>
+    <rect x="651" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="651" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="651" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <rect x="651" y="276" width="60" height="26" fill="#f2d7d5"/>
+    <text x="680" y="330" font-size="20" text-anchor="middle" fill="#1d3557">Vikram</text>
+    <text x="680" y="352" font-size="15" text-anchor="middle" fill="#ff7a59">You</text>
+  </g>
+  <rect x="360" y="390" width="240" height="62" rx="31" fill="#ff7a59" text-anchor="middle" font-size="24" font-weight="800" fill="white">Play together</text>
+</svg>

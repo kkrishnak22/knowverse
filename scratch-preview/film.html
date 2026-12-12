@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="../app/shared/site-look.css"><link rel="stylesheet" href="../app/learn/learn.css"><link rel="stylesheet" href="../app/lesson-blocks/played-film/played-film.css">
+<body><button id="open">Open film</button>
+<script type="module">
+import { openTheTheatre } from '../app/lesson-blocks/played-film/film-theatre.js';
+const lang = new URLSearchParams(location.search).get('te') !== null ? 'te' : 'en';
+const button = document.getElementById('open');
+window.close3d = openTheTheatre(button, 'what-is-an-instance', { from: 1, language: lang, heading: 'What is an instance' });
+</script>

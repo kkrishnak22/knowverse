@@ -1,0 +1,185 @@
+We are going to create an SVG that is 960x540 with viewBox="0 0 960 5:40" (but note: the problem says 540, so we use 540).
+
+ Steps:
+ 1. The entire SVG is 960x540.
+ 2. We have a smartphone (landscape) that is 860x470 (but note: the problem says the phone body is about 860 wide and 470 tall). However, the SVG is 960x540, so we center the phone.
+    - We'll set the phone to be centered at ( (960 - 860)/2, (540 - 470)/2 ) = (50, 35) from the top-left of the SVG? But note: the problem says the phone body is 860x470 and we want it to fill most of the picture.
+
+ However, note: the problem says "a dark rounded phone body about 860 wide and 470 tall". So we'll make the phone body a rectangle with rounded corners? But the problem says "rounded shapes". We'll do rounded rectangles.
+
+ 3. Behind the phone: a soft warm office background (pale wall, hint of desk at the bottom). We'll draw a gradient or solid color? The problem says "soft warm office background". We can do a light beige or pale yellow with a very soft gradient? But note: no gradients heavier than a soft shade. So we'll do a very subtle gradient or a solid color? Let's do a solid pale yellow for simplicity? But the problem says "a hint of a desk at the bottom". So we'll draw a very light beige for the wall and a very light gray for the desk at the bottom.
+
+ 4. On the phone screen: 
+    - Top left: "Kite Islands" with a small kite next to it.
+    - Top right: a small coin counter (we'll do a number, e.g., "5 coins" but the problem says "a small coin counter", so we can do a number like "5" and a coin icon? But the problem says "coin counter", so we'll do a small number and a coin symbol? However, the problem says "a small coin counter", so we'll do a number and a coin icon? But to keep it simple, we'll do a number and a coin emoji? But the problem says "no gradients heavier than a soft shade", so we'll use solid colors.
+
+ However, note: the problem says "All words must fit inside their shapes, at least 14 pixels tall". So we have to be careful with the text.
+
+ 5. The row of five player pictures: 
+    - Each picture: round head, hair shape, shirt color. We'll draw simple circles for heads, then a simple hair (like a small circle or a wavy line? but the problem says "simple"). We'll do a circle for the head, then a small circle for hair? or a simple shape? Let's do:
+        - Head: circle (with a fill color for the face)
+        - Hair: a small circle (or a simple shape) but the problem says "hair shape", so we'll do a small circle for the hair? or a triangle? Actually, the problem says "simple". We'll do a circle for the head and a small circle for the hair? But that might be too much. Alternatively, we can do a circle for the head and then a small triangle for the hair? But to keep it simple and round, we'll do a circle for the head and then a small circle for the hair? Actually, the problem says "round head, hair shape". So we'll do:
+
+        Example for one friend:
+          - A circle (for the head) with a color (e.g., light blue for Priya, but we have to assign colors for each).
+          - Then a small circle (or a small oval) for the hair? But the problem says "hair shape", so we'll do a small circle for the hair? Actually, the problem says "simple", so we'll do a circle for the head and then a small circle for the hair? That might be too much. Alternatively, we can do a circle for the head and then a small triangle for the hair? But the problem says "round", so we'll do a circle for the head and then a small circle for the hair? 
+
+        However, the problem says: "each with a name under it". So we have to write the name.
+
+        We'll do:
+          - For Priya: head color: light blue? (but we have to choose colors that are soft and not too heavy)
+          - Meena: light green
+          - Arjun: light brown
+          - Sana: light purple
+          - Vikram: light yellow
+
+        But the problem says "shirt colour", so we'll have a shirt color? Actually, the problem says "round head, hair shape, shirt colour". So we'll do a circle for the head (with a color for the face) and then a small rectangle for the shirt? But the problem says "simple". We'll do:
+
+          - Head: circle (with a fill color for the face, e.g., light blue for Priya)
+          - Hair: a small circle (or a small oval) in a different color? But the problem says "hair shape", so we'll do a small circle for the hair? Actually, the problem says "simple", so we'll do a circle for the head and then a small circle for the hair? 
+
+        Alternatively, we can do a single circle for the head and then a small circle for the hair? But that might be too complex.
+
+        Let me re-read: "simple faces: round head, hair shape, shirt colour". So we'll do:
+
+          - Head: circle (with a fill color for the face, e.g., light blue for Priya)
+          - Hair: a small circle (or a small oval) in a dark color? But the problem says "soft", so we'll do a light color? Actually, we want to show the hair as a separate shape? 
+
+        Given the complexity and time, we'll do:
+
+          For each friend:
+            - A circle (for the head) with a fill color (we'll choose 5 colors: light blue, light green, light brown, light purple, light yellow)
+            - Then a small circle (for the hair) in a slightly darker color? But the problem says "soft", so we'll do a very light color for the hair? Actually, we'll skip the hair and just do the head? But the problem says "hair shape". 
+
+        Alternatively, we can do a circle for the head and then a small triangle for the hair? But the problem says "round", so we'll do a circle for the head and then a small circle for the hair? 
+
+        However, the problem says "simple", so we'll do:
+
+          - Head: circle (with a fill color for the face)
+          - Hair: a small circle (with a different color) but very small? 
+
+        But note: the problem says "each friend has a small green dot at the bottom right of their picture, meaning online". So the picture is the face, and then the dot is outside the face? Actually, the dot is at the bottom right of the picture (so the face picture). So we have to draw the face and then the dot.
+
+        We'll do:
+
+          For each friend:
+            - A circle (the head) with a fill color (for the face)
+            - Then a small circle (the hair) in a very light color? Actually, we'll skip the hair and just do the head? But the problem says "hair shape". 
+
+        Given the time, I'll do:
+
+          Each face: a circle (with a fill color for the face) and then a small circle (for the hair) but very small and in a light color? 
+
+        However, the problem says "shirt colour", so we'll have a shirt? We can do a small rectangle for the shirt? But the problem says "simple". 
+
+        Let's simplify: we'll do a circle for the head and then a small circle for the hair? and then the shirt color? Actually, the problem says "shirt colour", so we'll have a color for the shirt? But we don't have to draw the shirt? We can just have the head with a color that represents the shirt? 
+
+        Alternatively, we can do:
+
+          The face is a circle with a fill color (the shirt color) and then the hair is drawn as a small circle? 
+
+        But the problem says "round head, hair shape, shirt colour". So we'll interpret:
+
+          - The shirt color is the color of the face? 
+
+        Actually, the problem says: "each with a name under it: Priya (first, slightly bigger, marked "You"), Meena, Arjun, Sana, Vikram". So we have to write the names.
+
+        We'll do:
+
+          For each friend, we draw a circle (the head) with a fill color (the shirt color) and then a small circle for the hair? But that might be too much. 
+
+        Given the complexity and the fact that this is a motion graphics explainer, we'll do minimal:
+
+          - Head: circle (with a fill color for the face, which we'll choose as the shirt color? Actually, the problem says "shirt colour", so we'll have a color for the shirt? We'll do a circle for the head and then the shirt color is the fill of the circle? and then the hair is a small circle? 
+
+        But the problem says "hair shape", so we'll do a small circle for the hair? 
+
+        We'll choose:
+
+          Priya: head color = light blue (for the face) and hair color = light gray (very light) -> but the problem says "soft", so we'll do a very light gray for the hair? 
+
+        However, to keep it simple and within the constraints, we'll do:
+
+          Each face: a circle (with a fill color) and then a small circle (for the hair) in a very light color? 
+
+        But the problem says "simple", so we'll do one circle per face? and the hair is implied? 
+
+        Alternatively, we can do a single circle for the face and then the hair is drawn as a small circle? 
+
+        I think we'll do:
+
+          For each friend:
+            - A circle (radius 20) for the head, with a fill color (we'll choose 5 colors: light blue, light green, light brown, light purple, light yellow)
+            - Then a small circle (radius 5) for the hair, in a color that is a bit darker? but soft? 
+
+        But the problem says "no outlines", so we'll use fill only.
+
+ 6. The button: a big rounded "Play together" button in a strong colour. We'll do a rectangle with rounded corners? and a strong color (like a vibrant green? but the problem says "strong colour"). We'll choose a color that is not too bright? but strong. Let's do a bright green? or a bright blue? 
+
+ 7. The sky: two or three small floating islands with grass on top. We'll draw:
+      - Islands: circles (or simple shapes) with grass (a small rectangle or a circle for the grass? but the problem says "grass on top", so we'll do a small rectangle for the grass? or a wavy line? but simple: a small circle for the grass? Actually, grass is green and we'll do a small rectangle for the grass? 
+
+      However, the problem says "floating islands", so we'll draw small circles for the islands? and then a small rectangle for the grass? 
+
+      Example:
+        Island 1: a circle (with a fill color: light green) and then a small rectangle (for grass) at the top? 
+
+      But the problem says "two or three small floating islands". We'll do two islands.
+
+ 8. We have to make sure that the text is at least 14 pixels tall.
+
+ Implementation plan:
+
+   We'll create the SVG with viewBox="0 0 960 540"
+
+   Step 1: Office background (pale wall, hint of desk at the bottom)
+        - We'll draw a rectangle (or a rectangle with a very soft gradient) for the wall? But the problem says "soft warm office background". We'll do a solid color: light beige (e.g., #f5f5dc) for the wall and then a very light gray (e.g., #e0e0e0) for the desk at the bottom? But the desk is at the bottom, so we'll draw a rectangle for the desk at the bottom? 
+
+        However, the phone is in front, so the background is behind the phone. So we'll draw the background first.
+
+        We'll draw:
+          - A rectangle from (0,0) to (960, 540) with a very light beige color? But the problem says "pale wall", so we'll do a light beige for the wall and then a very light gray for the desk? 
+
+        But the problem says "a hint of a desk at the bottom", so we'll draw a very light gray rectangle at the bottom (e.g., from (0, 450) to (960, 540))? 
+
+        However, the phone is in the middle, so the background we see is the wall and the desk? 
+
+        We'll do:
+
+          <rect width="960" height="540" fill="#f5f5dc" />   (pale beige)
+
+          Then a very light gray rectangle at the bottom for the desk? But the problem says "a hint", so we'll do a small rectangle at the bottom? 
+
+          Actually, we can skip the desk? The problem says "a hint of a desk at the bottom", so we'll draw a very thin horizontal line at the bottom? 
+
+        Alternatively, we can do a very light gray rectangle at the bottom (e.g., from (0, 480) to (960, 540))? 
+
+        But the problem says "soft", so we'll do a very light gray for the desk? 
+
+        However, the problem says "no gradients heavier than a soft shade", so we'll avoid gradients? We'll do solid colors.
+
+        Let's do the background as a solid light beige (for the wall) and then a very light gray (almost white) for the desk? But the desk is at the bottom, so we'll do:
+
+          <rect x="0" y="480" width="960" height="60" fill="#e0e0e0" />
+
+        But the problem says "a hint", so we'll make it very thin? 
+
+        Alternatively, we can do a very light gray rectangle at the bottom (height=10) for the desk? 
+
+        I'll do a rectangle at the bottom (y=530, height=10) for the desk? 
+
+        However, the problem says "a hint", so we'll do a very thin line? 
+
+        But to be safe, we'll do a light gray rectangle at the bottom (from y=520 to y=540) with width=960? 
+
+        Actually, the problem says "a hint of a desk", so we'll do a very light gray rectangle at the bottom (height=10) and then a very light gray rectangle for the desk? 
+
+        We'll do:
+
+          <rect x="0" y="520" width="960" height="20" fill="#e0e0e0" />
+
+        But the problem says "soft", so we'll use a color that is very light.
+
+   Step 2: The phone (centered)
+        - The phone body: a rounded rectangle (with rounded corners) of width=860, height=470, centered at ( (960-860)/2 = 50, (540-470)/2 = 35 )? 
+          So the phone body is from (50, 35) to (50+860, 35+

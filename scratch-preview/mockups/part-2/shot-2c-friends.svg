@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="540" viewBox="0 0 960 540" font-family="Inter, Segoe UI, sans-serif">
+  <!-- Shot 2, on "friends": the phone has risen to fill the picture; the office stays behind it, soft. -->
+  <defs>
+    <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
+    <clipPath id="screen"><rect x="338" y="22" width="284" height="500" rx="26"/></clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8f5"/><stop offset="1" stop-color="#d9f1fb"/></linearGradient>
+  </defs>
+  <image href="shot-2b-phone-up.png" x="-40" y="-30" width="1040" height="600" preserveAspectRatio="xMidYMid slice" filter="url(#soft)"/>
+  <rect width="960" height="540" fill="#0f172a" opacity=".35"/>
+
+  <!-- Priya's hand under the phone -->
+  <path d="M520 540 Q560 470 560 430" stroke="#5b8def" stroke-width="70" stroke-linecap="round" fill="none"/>
+  <ellipse cx="610" cy="470" rx="34" ry="44" fill="#e9b48f"/>
+
+  <!-- the phone -->
+  <rect x="326" y="10" width="308" height="524" rx="36" fill="#1f2430"/>
+  <g clip-path="url(#screen)">
+    <rect x="338" y="22" width="284" height="500" fill="url(#sky)"/>
+    <!-- two small floating islands far behind -->
+    <g opacity=".75"><ellipse cx="392" cy="150" rx="34" ry="11" fill="#a9774f"/><ellipse cx="392" cy="145" rx="35" ry="6" fill="#7cc36a"/></g>
+    <g opacity=".75"><ellipse cx="584" cy="128" rx="26" ry="9" fill="#a9774f"/><ellipse cx="584" cy="124" rx="27" ry="5" fill="#7cc36a"/></g>
+    <!-- title bar -->
+    <path d="M368 58 l12 14 l-12 14 l-12 -14z" fill="#ff7a59"/><path d="M368 86 q6 14 -2 26" stroke="#ff7a59" stroke-width="2" fill="none"/>
+    <text x="388" y="80" font-size="22" font-weight="800" fill="#16324f">Kite Islands</text>
+    <circle cx="566" cy="73" r="10" fill="#ffc93c"/><text x="582" y="80" font-size="16" font-weight="700" fill="#16324f">250</text>
+    <!-- the card -->
+    <rect x="356" y="174" width="248" height="270" rx="18" fill="#fff"/>
+    <text x="376" y="204" font-size="17" font-weight="800" fill="#16324f">Play with friends</text>
+    <text x="376" y="224" font-size="12.5" fill="#64748b">Your group · 4 players</text>
+    <!-- one row per player: face, name, online dot -->
+    <g id="you" transform="translate(394 262)">
+      <circle r="20" fill="#dbe8ff" stroke="#ff7a59" stroke-width="3"/>
+      <circle cy="2" r="12" fill="#e9b48f"/><path d="M-13 0 a13 13 0 0 1 26 0 q-6 -7 -13 -6 q-7 -1 -13 6z" fill="#1d1d24"/><path d="M-2 -11 q14 -2 14 10 q-2 -4 -8 -6z" fill="#1d1d24"/><circle cx="-4" cy="3" r="1.4" fill="#111"/><circle cx="4" cy="3" r="1.4" fill="#111"/><path d="M-3 8 q3 2.5 6 0" stroke="#111" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <text x="34" y="5" font-size="15" font-weight="700" fill="#16324f">Priya <tspan fill="#ff7a59" font-size="12">(you)</tspan></text>
+    </g>
+    <g id="friend-0" transform="translate(394 309)">
+      <circle r="20" fill="#ffe4e6"/>
+      <circle cy="2" r="12" fill="#c98b62"/><path d="M-14 4 q-2 -18 14 -18 q16 0 14 18 q-3 -10 -14 -11 q-11 1 -14 11z" fill="#3b2418"/><circle cx="-4" cy="3" r="1.4" fill="#111"/><circle cx="4" cy="3" r="1.4" fill="#111"/><path d="M-3 8 q3 2.5 6 0" stroke="#111" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <text x="34" y="5" font-size="15" font-weight="700" fill="#16324f">Meena</text>
+      <circle id="online-0" cx="176" r="7" fill="#22c55e" stroke="#fff" stroke-width="2.5"/><text x="166" y="5" font-size="11" fill="#16a34a" text-anchor="end">online</text>
+    </g>
+    <g id="friend-1" transform="translate(394 356)">
+      <circle r="20" fill="#e0f2fe"/>
+      <circle cy="2" r="12" fill="#b97a52"/><path d="M-12 -2 q0 -12 12 -12 q12 0 12 12 q-4 -6 -12 -6 q-8 0 -12 6z" fill="#111827"/><circle cx="-4" cy="3" r="1.4" fill="#111"/><circle cx="4" cy="3" r="1.4" fill="#111"/><path d="M-3 8 q3 2.5 6 0" stroke="#111" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <text x="34" y="5" font-size="15" font-weight="700" fill="#16324f">Arjun</text>
+      <circle id="online-1" cx="176" r="7" fill="#22c55e" stroke="#fff" stroke-width="2.5"/><text x="166" y="5" font-size="11" fill="#16a34a" text-anchor="end">online</text>
+    </g>
+    <g id="friend-2" transform="translate(394 403)">
+      <circle r="20" fill="#fef3c7"/>
+      <circle cy="2" r="12" fill="#d9a07a"/><path d="M-13 6 q-3 -20 13 -20 q16 0 13 20 l-3 -10 q-10 -5 -20 0z" fill="#5b3a29"/><circle cx="-4" cy="3" r="1.4" fill="#111"/><circle cx="4" cy="3" r="1.4" fill="#111"/><path d="M-3 8 q3 2.5 6 0" stroke="#111" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <text x="34" y="5" font-size="15" font-weight="700" fill="#16324f">Sana</text>
+      <circle id="online-2" cx="176" r="7" fill="#22c55e" stroke="#fff" stroke-width="2.5"/><text x="166" y="5" font-size="11" fill="#16a34a" text-anchor="end">online</text>
+    </g>
+    <!-- the button -->
+    <rect x="384" y="458" width="192" height="46" rx="23" fill="#ff7a59"/>
+    <text x="480" y="487" font-size="17" font-weight="800" fill="#fff" text-anchor="middle">Play together</text>
+  </g>
+  <rect x="452" y="26" width="56" height="8" rx="4" fill="#1f2430"/>
+</svg>

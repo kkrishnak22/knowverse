@@ -10,14 +10,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Web fonts load without blocking the first paint. Until they arrive, text uses the
-       metric-matched fallbacks defined at the top of css/styles.css, so nothing moves. -->
+       metric-matched fallbacks defined at the top of app/shared/site-look.css, so nothing moves. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/multiverse.css">
-  <link rel="stylesheet" href="css/learn.css">
-  <link rel="stylesheet" href="css/journey.css">
-  <link rel="stylesheet" href="css/rover.css">
+  <link rel="stylesheet" href="app/shared/site-look.css">
+  <link rel="stylesheet" href="app/home-multiverse/multiverse.css">
+  <link rel="stylesheet" href="app/documentation/questions-panel.css">
+  <link rel="stylesheet" href="app/learn/learn.css">
+  <link rel="stylesheet" href="app/learn/questions-today/questions-today.css">
+  <link rel="stylesheet" href="app/learn/course-map/course-map.css">
+  <link rel="stylesheet" href="app/lesson-blocks/rover-game/rover-game.css">
+  <link rel="stylesheet" href="app/lesson-blocks/played-film/played-film.css">
 </head>
 <body>
   <div id="app">
@@ -58,6 +61,6 @@
   <div id="toasts" aria-live="polite"></div>
 
   <noscript>This site needs JavaScript.</noscript>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="app/start-the-app.js"></script>
 </body>
 </html>

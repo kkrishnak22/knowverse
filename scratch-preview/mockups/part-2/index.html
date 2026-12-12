@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Part 2 mockups</title>
+<body style="margin:0;background:#111827;color:#e5e7eb;font:15px/1.5 system-ui;padding:16px">
+<h1 style="font-size:20px">"What is an instance", part 2: mockups drawn by the local models</h1>
+<div id="list"></div>
+<script>
+const list = document.getElementById('list');
+for (const file of new URLSearchParams(location.search).getAll('show')) {
+  if (!/^[\w.-]+\.(png|jpe?g|svg|webp)$/i.test(file)) continue;   // plain file names in this folder only
+  const figure = document.createElement('figure');
+  figure.style.margin = '0 0 20px';
+  const caption = document.createElement('figcaption');
+  caption.textContent = file;
+  const picture = document.createElement('img');
+  Object.assign(picture, { src: file, width: 960, height: 540 });
+  picture.style.cssText = 'background:#fff;display:block';
+  figure.append(caption, picture);
+  list.append(figure);
+}
+</script>

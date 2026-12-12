@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { translator, pick, getLang } from '../js/core/i18n.js';
-import { STRINGS } from '../js/kit/rover/strings.js';
-import { MISSIONS, DEFINITION_TE, definition, localizeMission, parseProgram, report, simulate, shortestRoute } from '../js/kit/rover/missions.js';
-import { GLOSSARY, wordText } from '../js/data/glossary.js';
+import { translator, wordsInChosenLanguage, chosenLanguage } from '../app/shared/language.js';
+import { STRINGS } from '../app/lesson-blocks/rover-game/game-words.js';
+import { parseProgram, report, simulate, shortestRoute } from '../app/lesson-blocks/rover-game/game-rules.js';
+import { MISSIONS, DEFINITION_TE, definition, localizeMission } from '../app/lesson-blocks/rover-game/missions.js';
+import { GLOSSARY, wordText } from '../app/notes/word-meanings.js';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LEARN_STRINGS } from '../js/views/learnStrings.js';
+import { LEARN_STRINGS } from '../app/learn/learn-page-words.js';
 
 /** Every key (and nested key) of `a` exists in `b` with the same kind of value. */
 function sameShape(a, b, path = '') {
@@ -20,7 +21,7 @@ function sameShape(a, b, path = '') {
 }
 
 test('the default language is English', () => {
-  assert.equal(getLang(), 'en');
+  assert.equal(chosenLanguage(), 'en');
 });
 
 test('translator falls back to English and fills in numbers', () => {
@@ -28,10 +29,10 @@ test('translator falls back to English and fills in numbers', () => {
   assert.equal(t('hi'), 'Hello');
   assert.equal(t('n', 3), '3 steps');
   assert.equal(t('only'), 'English only');
-  assert.equal(pick({ en: 'a', te: 'b' }), 'a');
+  assert.equal(wordsInChosenLanguage({ en: 'a', te: 'b' }), 'a');
 });
 
-test('every Mission Control string has a Telugish line', () => {
+test('every rover game string has a Telugish line', () => {
   sameShape(STRINGS.en, STRINGS.te);
 });
 
@@ -83,7 +84,7 @@ const sections = (md) => [...md.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim())
 const blocks = (md) => [...md.matchAll(/^```(kv-[\w-]+)\n([\s\S]*?)^```/gm)].map((m) => ({ kind: m[1], code: m[2].split('\n').filter((l) => /^(print|Print|[a-z_]+\s*=|for |while |if |\.|>|#)/.test(l) && !/^#!/.test(l) && !/^> /.test(l)) }));
 
 test('Telugish notes keep the English structure', () => {
-  const found = [...files('content')];
+  const found = [...files('notes')];
   assert.ok(found.length, 'there is at least one Telugish note');
   for (const te of found) {
     const en = readFileSync(te.replace(/\.te\.md$/, '.md'), 'utf8');

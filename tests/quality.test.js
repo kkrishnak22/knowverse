@@ -1,12 +1,13 @@
-// The basics, enforced. Each test is one rule from docs/QUALITY.md that can be checked from the
+// The basics, enforced. Each test is one rule from docs/quality-checklist.md that can be checked from the
 // source alone, so a regression fails `npm run check` (and blocks the deploy) instead of waiting
-// for someone to notice. The live-page rules run in the browser with ?audit (js/engine/audit.js).
+// for someone to notice. The live-page rules run in the browser with ?audit (app/developer-tools/quality-audit.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
+import { join, dirname, resolve, basename } from 'node:path';
 
-const css = Object.fromEntries(readdirSync('css').filter((f) => f.endsWith('.css')).map((f) => [f, readFileSync(join('css', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]));
+const cssFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? cssFiles(join(dir, e.name)) : e.name.endsWith('.css') ? [join(dir, e.name)] : []));
+const css = Object.fromEntries(cssFiles('app').map((f) => [basename(f),readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]));
 
 /** Top-level rules (outside @media / @supports / @keyframes), as [selector, body]. */
 function topRules(text) {
@@ -39,7 +40,7 @@ test('motion.snap: open/close states animate instead of switching display:none',
       if (/\.[\w-]*(collapsed|closed|expanded)\b/.test(sel) && /display:\s*none/.test(body)) snaps.push(`${file}: ${sel}`);
     }
   }
-  assert.deepEqual(snaps, [], 'these snap shut; fade and resize them instead (docs/ENGINEERING.md §2b)');
+  assert.deepEqual(snaps, [], 'these snap shut; fade and resize them instead (docs/code-rules.md §2b)');
 });
 
 test('motion.costly-loop: endless animations move only transform and opacity', () => {
@@ -62,7 +63,7 @@ test('motion.bare-transition: no `transition: <time>` that animates every proper
 });
 
 test('motion.reduce: people who ask for less motion get it', () => {
-  assert.match(css['styles.css'], /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(css['site-look.css'], /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
 
 // ---------- loading: heavy code never rides along with the first page ----------
@@ -71,15 +72,15 @@ const staticImports = (file) => [...readFileSync(file, 'utf8').matchAll(/^\s*imp
 
 test('load.heavy-before-ask: the 3D engine and Python are never loaded with the first page', () => {
   const seen = new Set();
-  const queue = [resolve('js/app.js')];
+  const queue = [resolve('app/start-the-app.js')];
   while (queue.length) {
     const f = queue.shift();
     if (seen.has(f)) continue;
     seen.add(f);
     queue.push(...staticImports(f));
   }
-  // The 3D engine, Python, and each lesson block's code (loaded per block by js/kit/blocks.js).
-  const heavy = [...seen].filter((f) => /vendor[\\/]three\.js$|[\\/]scene\.js$|memoryScene\.js$|kit[\\/](rover|lab|machine|robot|tea|predict)\.js$/.test(f));
+  // The 3D engine, Python, and each lesson block's code (loaded per block by app/lesson-blocks/lesson-blocks-list.js).
+  const heavy = [...seen].filter((f) => /outside-libraries[\\/]three\.js$|mars-scene-3d\.js$|[\\/]memory-picture[\\/]|lesson-blocks[\\/](rover-game|live-lab|computer-reads-a-program|instruction-cards-game|tea-steps-game|guess-then-run)[\\/]/.test(f));
   assert.deepEqual(heavy, [], 'these must be loaded with import() when the visitor asks for them');
   const sources = [...seen].map((f) => readFileSync(f, 'utf8')).join('\n');
   assert.doesNotMatch(sources, /^\s*import\s[^\n]*pyodide/m, 'Pyodide is loaded with import() on demand');

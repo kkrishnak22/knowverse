@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Design mockup: where the "Before you script" film sits on the real note pages (category, topic,
+     subtopic) and how it opens. It loads the real site in a frame and adds the film pieces on top,
+     so nothing in the site's code changes. Open it from the site's own server:
+     http://localhost:3000/docs/mockups/film-on-note-pages.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup · the film on the note pages</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; height:100vh; display:grid; grid-template-rows:44px 1fr; background:#07090f; color:#e7eaf3; font:14px/1.4 Inter, system-ui, sans-serif; }
+  .strip { display:flex; align-items:center; gap:10px; padding:0 14px; border-bottom:1px solid rgba(255,255,255,.13); background:#0b0e17; }
+  .strip b { color:#fbbf24; font-size:12px; letter-spacing:.08em; text-transform:uppercase; margin-right:8px; }
+  .strip button { height:30px; padding:0 14px; border-radius:8px; border:1px solid rgba(255,255,255,.13); background:#111522; color:#a4acc4; font:600 13px Inter, system-ui; cursor:pointer; }
+  .strip button.on { background:#5eead4; color:#07090f; border-color:#5eead4; }
+  .strip span { margin-left:auto; color:#7e87a4; font-size:12px; }
+  iframe#site { width:100%; height:100%; border:0; display:block; }
+</style>
+</head>
+<body>
+<div class="strip">
+  <b>Mockup</b>
+  <button data-go="servicenow/scripting/scripting">Category</button>
+  <button data-go="servicenow/scripting/before-you-script">Topic</button>
+  <button data-go="servicenow/scripting/avoid-scripting-with-the-condition-builder">Subtopic</button>
+  <button data-go="servicenow/scripting/scripting" data-open="1">Scripting, film open</button>
+  <span>The film pieces are added on top of the real site. Switch EN / Telugish in the site's top bar.</span>
+</div>
+<iframe id="site" src="/#/note/servicenow/scripting/scripting" allow="autoplay"></iframe>
+<script src="film-on-note-pages.js"></script>
+</body>
+</html>

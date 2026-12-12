@@ -1,0 +1,24 @@
+Output only SVG code, starting with <svg and ending with </svg>. No explanation, no planning text.
+
+Draw exactly this layout (all numbers are pixels; flat colours, rounded corners, no outlines):
+<svg width="960" height="540" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+1. Background: rect 0,0 960x540 fill #f3e9dc. Desk: rect 0,470 960x70 fill #d9c3a5.
+2. Phone body: rect x=50 y=35 width=860 height=470 rx=46 fill #1f2430.
+3. Screen: rect x=80 y=60 width=800 height=420 rx=24 fill #bfe3f7 (sky).
+4. Two floating islands on the sky, behind everything else: each a brown half-ellipse (ellipse rx=70 ry=26
+   fill #b7865a) with a green top (ellipse rx=72 ry=12 fill #7cc36a) at (190,160) and (760,150).
+5. Title: a small kite at (118,104): a diamond path M118 88 L132 104 L118 120 L104 104 Z fill #ff7a59,
+   then text "Kite Islands" at x=144 y=114 font-size=30 font-weight=800 fill #1d3557 font-family=sans-serif.
+6. Coins, top right: circle cx=780 cy=104 r=14 fill #ffc93c, text "250" at x=802 y=114 font-size=24 fill #1d3557.
+7. Five players in a row, centres x = 250, 365, 480, 595, 710, y = 250. Each player is a group with an id
+   (player-0 for Priya, then friend-0, friend-1, friend-2, friend-3) containing:
+   - a white circle r=50 (r=56 for Priya, with a 6px stroke #ff7a59 ring),
+   - inside it a face: skin circle r=26 fill #c68a62 at (x, y+2), hair: a dark half-circle on top of the head
+     (each player a different hair colour or style), a shirt: a rounded rect 60x26 at the bottom of the circle,
+     each player a different shirt colour,
+   - name text under the circle at y=330, centred (text-anchor=middle), font-size=20 fill #1d3557:
+     Priya, Meena, Arjun, Sana, Vikram. Under "Priya" a small text "You" at y=352 font-size=15 fill #ff7a59.
+   - friends only: a green dot circle r=10 fill #2fbf71 with a 3px white stroke at (x+36, y+36), id online-0..online-3.
+8. Button: rect x=360 y=390 width=240 height=62 rx=31 fill #ff7a59, text "Play together" centred at x=480 y=430
+   font-size=24 font-weight=800 fill white.
+</svg>
