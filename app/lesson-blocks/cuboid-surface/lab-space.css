@@ -14,6 +14,13 @@
   --glass-line: color-mix(in srgb, var(--text) 10%, transparent);
   --glass-shadow: 0 10px 30px color-mix(in srgb, black 28%, transparent), 0 1px 0 color-mix(in srgb, white 4%, transparent) inset;
   --sidebar-width: 380px;
+  /* The lab's own colours: a calm periwinkle for buttons and "done" (no green anywhere), and one
+     colour for each kind of part once it is counted, so a student sees at a glance what is done. */
+  --accent: #8ea6ff;
+  --ok: #8ea6ff;
+  --kvc-counted-faces: #f472b6;
+  --kvc-counted-corners: #facc15;
+  --kvc-counted-edges: #fb923c;
 }
 .kvc-drawer, .kvc-dock, .kvc-space-bottom .kvc-readout, .kvc-sidebar-tab {
   background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow);
@@ -61,7 +68,7 @@
   position: relative; flex: 1; min-width: 0; overflow: hidden;
   background: radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%), var(--bg-1);
 }
-.kvc-stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 70px 28px 128px; container-type: size; }
+.kvc-stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 70px 28px 128px; container-type: size; transition: padding 0.3s var(--ease); }
 .kvc-canvas { position: relative; width: min(100cqw, calc(100cqh * 560 / 440)); aspect-ratio: 560 / 440; }
 .kvc-canvas .kvc-picture { width: 100%; height: 100%; aspect-ratio: auto; overflow: visible; }
 
@@ -125,13 +132,21 @@
   .kvc-main { flex-direction: column; height: auto; }
   .kvc-rail { flex-direction: row; width: auto; padding: 6px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
   .kvc-rail-button { grid-auto-flow: column; align-items: center; padding: 8px 12px; font-size: 12px; }
-  .kvc-space { flex: none; height: max(380px, 64vh); }
-  .kvc-stage { padding: 56px 6px 112px; }
+  /* On a phone there is no room to lay words over the box, so they stack: what to do and the
+     answers just above the box, the count and the hint just below it, nothing on top of it. */
+  .kvc-space { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; }
+  .kvc-space-top, .kvc-space-bottom { position: relative; inset: auto; transform: none; width: auto; margin: 0 12px; }
+  .kvc-space-top { order: -1; }
+  .kvc-stage { position: relative; inset: auto; height: max(280px, 42vh); padding: 4px 6px; }
+  .kvc-stage-message-words:not(.is-shown), .kvc-stage-turn:not(.is-shown) { position: absolute; }
+  .kvc-space-top .kvc-task-done:not(.is-open) { position: absolute; }
+  .kvc-compare-over-the-box .kvc-choice { min-height: 36px; padding: 4px 12px; }
+  .kvc-compare-over-the-box .kvc-explain { flex-basis: 100%; text-align: center; margin: 0; }
   .kvc-sidebar, .kvc-sidebar:not(.is-open) { width: auto; opacity: 1; visibility: visible; border-left: 0; border-top: 1px solid var(--line); }
   .kvc-sidebar-body, .kvc-sidebar-foot { width: auto; }
   .kvc-sidebar-fold, .kvc-sidebar-tab, .kvc-sidebar-tab.is-shown { visibility: hidden; opacity: 0; }
   /* a phone's drawer is as wide as the box space, so the line over the box waits behind it */
-  .kvc-space:has(.kvc-drawer.is-open) .kvc-space-top { left: 50%; width: min(560px, calc(100% - 24px)); opacity: 0; visibility: hidden; }
+  .kvc-space:has(.kvc-drawer.is-open) .kvc-space-top { left: auto; width: auto; }
 }
 
 /* ---------- Big view and Full screen: the lab fills the window ---------- */

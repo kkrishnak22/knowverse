@@ -2,14 +2,14 @@
 // student is doing now, from a gentle nudge to nearly the answer, and plays the pointing hand
 // again. The hint slides open under the picture and closes with "Got it".
 
-import { make, makeIcon } from '../../shared/page-pieces.js';
+import { make, makeIcon, showInside } from '../../shared/page-pieces.js';
 import { setText, switchLook, letItBeUsed } from '../../shared/browser-words.js';
 
 /**
  * Make the hint button and box. `hintsNow()` gives the three hints for this moment, and
  * `whenAsked()` runs on every press (to play the hand again).
  */
-export function makeTheHintBox({ t, hintsNow, whenAsked }) {
+export function makeTheHintBox({ t, hintsNow, whenAsked, dotted = (words) => words }) {
   let hintsGiven = 0;
   const words = make('p', { class: 'kvc-hint-words', 'aria-live': 'polite' });
   const counter = make('span', { class: 'kvc-hint-count' });
@@ -26,7 +26,7 @@ export function makeTheHintBox({ t, hintsNow, whenAsked }) {
     if (!hintsGiven || !hints.length) return;
     const place = Math.min(hintsGiven, hints.length) - 1;
     setText(counter, t('hintCount', place + 1, hints.length));
-    setText(words, hints[place]);
+    showInside(words, dotted(hints[place]));
     setText(buttonWords, place + 1 < hints.length ? t('hintMore') : t('hintAsk'));
     letItBeUsed(button, place + 1 < hints.length);
   }

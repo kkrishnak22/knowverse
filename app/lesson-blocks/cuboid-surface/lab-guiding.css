@@ -6,6 +6,8 @@
 /* ---------- guiding the student round the box ---------- */
 /* the line over the box saying what it waits for */
 .kvc-stage-message { display: flex; justify-content: center; pointer-events: none; }
+/* the dotted words in the line over the box can be pressed, though the line itself lets drags through */
+.kvc-stage-message-words.is-shown .kvc-term { pointer-events: auto; }
 .kvc-stage-message-words {
   max-width: 100%; padding: 7px 14px; border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 16%, var(--bg-2)); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
@@ -118,7 +120,59 @@
 .kvc-stage-choices .kvc-choices { margin: 0; padding: 6px; gap: 8px; justify-content: center; border-radius: 999px; background: var(--bg-2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 70%, transparent), 0 8px 24px color-mix(in srgb, var(--warn) 22%, transparent); animation: kvc-call 1.1s var(--ease) 3; }
 .kvc-stage-choices .kvc-choice { min-width: 48px; min-height: 44px; border-radius: 999px; font-weight: 700; font-size: 1.05em; }
 .kvc-guess-pointer { margin: 6px 0 0; color: var(--muted); font-size: 0.9em; }
+/* a new line over the box pops so the eye catches it */
+.kvc-stage-message-words.is-shown.is-new { animation: kvc-pop 0.35s var(--ease); }
+/* the live count under the box: number, words and a thin bar; the number pops as it goes up */
+.kvc-tally-line { display: none; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--glass-line, var(--line)); font-size: 0.88em; color: var(--muted); box-shadow: var(--glass-shadow, none); }
+.kvc-tally-line.is-shown { display: inline-flex; }
+.kvc-tally-number { color: var(--text); font-size: 1.15em; font-variant-numeric: tabular-nums; display: inline-block; }
+.kvc-tally-number.is-new { animation: kvc-pop 0.4s var(--ease); color: var(--accent); }
+.kvc-tally-bar { width: 72px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 12%, transparent); position: relative; overflow: hidden; }
+.kvc-tally-bar::after { content: ''; position: absolute; inset: 0; width: calc(var(--share, 0) * 100%); background: var(--accent); border-radius: inherit; transition: width 0.35s var(--ease); }
+.kvc-tally-line.is-done { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+.kvc-tally-line.is-done .kvc-tally-bar::after { background: var(--ok); }
+.kvc-stage-choices .kvc-go-on { margin: 0; min-height: 44px; border-radius: 999px; padding: 8px 18px; }
+@keyframes kvc-pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.12); } 100% { transform: none; } }
 @keyframes kvc-choices-in { from { opacity: 0; transform: translateY(-6px); } }
 
 /* the ? dots stay out of the way unless switched on in Options or while the Guide tour runs */
 .kvc:not(.shows-help-dots):not(.is-touring) .kvc-guide-dot { display: none; }
+
+/* Everything said or picked by the box is frosted glass: the box and its grid show through, softly
+   blurred, so the words feel part of the play space and not a panel stuck on top of it. */
+.kvc {
+  --frost: color-mix(in srgb, var(--bg-2) 46%, transparent);
+  --frost-line: color-mix(in srgb, white 14%, transparent);
+  --frost-shadow: 0 10px 30px color-mix(in srgb, black 30%, transparent), inset 0 1px 0 color-mix(in srgb, white 10%, transparent);
+}
+.kvc-stage-message-words, .kvc-stage-choices .kvc-choices, .kvc-compare-over-the-box, .kvc-tally-line,
+.kvc-space-bottom .kvc-readout, .kvc-space-bottom .kvc-hint-button, .kvc-space-bottom .kvc-hint.is-open .kvc-hint-inner, .kvc-space-top .kvc-task-done {
+  background: var(--frost); border: 1px solid var(--frost-line); box-shadow: var(--frost-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+}
+.kvc-stage-message-words { border-color: color-mix(in srgb, var(--accent) 38%, var(--frost-line)); }
+.kvc-stage-choices .kvc-choices { box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 70%, transparent), var(--frost-shadow); }
+.kvc-stage-choices .kvc-choice:not(.is-chosen) { background: color-mix(in srgb, white 6%, transparent); }
+
+/* under the box: the count and "Need a hint?" side by side, the hint opening just above them */
+.kvc-bottom-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; pointer-events: none; }
+.kvc-bottom-row > * { pointer-events: auto; }
+.kvc-space-bottom .kvc-hint-button { border-radius: 999px; min-height: 34px; padding: 6px 14px; }
+.kvc-space-bottom .kvc-hint { width: min(560px, 100%); }
+.kvc-space-bottom .kvc-hint.is-open .kvc-hint-inner { margin: 0; border-left: 3px solid var(--warn); }
+.kvc-sidebar-foot:empty { display: none; }
+
+/* Compare: which box to see, and the answer, right over the box */
+.kvc-stage-choices .kvc-compare-over-the-box { display: grid; gap: 6px; padding: 8px 12px; border-radius: 18px; }
+.kvc-compare-over-the-box .kvc-choices { margin: 0; justify-content: center; align-items: center; gap: 6px; background: none; border: 0; box-shadow: none; padding: 0; animation: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.kvc-compare-over-the-box .kvc-explain { font-size: 0.82em; margin-right: 4px; }
+.kvc-stage-choices .kvc-swatches { padding: 8px 12px; gap: 10px; }
+
+/* faces, corners and edges each keep their own colour once counted: on the box, on their button and in the count */
+.kvc-choice.is-kind-faces .kvc-tally, .kvc-tally-line.is-faces .kvc-tally-number { color: var(--kvc-counted-faces); }
+.kvc-choice.is-kind-corners .kvc-tally, .kvc-tally-line.is-corners .kvc-tally-number { color: var(--kvc-counted-corners); }
+.kvc-choice.is-kind-edges .kvc-tally, .kvc-tally-line.is-edges .kvc-tally-number { color: var(--kvc-counted-edges); }
+.kvc-tally-line.is-faces { --ok: var(--kvc-counted-faces); }
+.kvc-tally-line.is-corners { --ok: var(--kvc-counted-corners); }
+.kvc-tally-line.is-edges { --ok: var(--kvc-counted-edges); }
+.kvc-tally-line:is(.is-faces, .is-corners, .is-edges) .kvc-tally-bar::after { background: var(--ok); }

@@ -9,9 +9,8 @@
 // shortest turn) and offers to turn itself; after each kind, a button leads on to the next.
 
 import { make, showInside } from '../../shared/page-pieces.js';
-import { withClickableWords } from './clickable-words.js';
 import { shortestTurnToSee } from './which-way-to-turn.js';
-import { EVERY_ONE, PIECE_NAME, nextPartToShow, whatToPullOut, makeTheLightUpChoice } from './parts-to-show.js';
+import { EVERY_ONE, PIECE_NAME, makeTheLightUpChoice } from './parts-to-show.js';
 import { FACES, EDGES, CORNER_LETTERS } from './box-shape.js';
 
 const KINDS = ['faces', 'corners', 'edges'];
@@ -21,15 +20,42 @@ const PIECE_KIND = { face: 'faces', corner: 'corners', edge: 'edges' };
 const ALL_PARTS = FACES.length + CORNER_LETTERS.length + EDGES.length;
 const A_SMALL_LIFT = 0.3; // how far a tapped part lifts out, as a share of a full pull
 
+/** The guess buttons for one kind; the chosen one stays marked and all lock once a guess is made. */
+function guessButtonsFor(kind, guess, pick) {
+  return make('div', { class: 'kvc-choices' }, GUESSES[kind].map((number) => make('button', {
+    type: 'button', class: `kvc-choice ${guess === number ? 'is-chosen' : ''}`, disabled: Boolean(guess), onclick: () => pick(number),
+  }, String(number))));
+}
+
+/** A big "go on" button, like "Now count the corners →". */
+const goOnButton = (words, goOn) => make('button', { type: 'button', class: 'kvc-next kvc-go-on', onclick: goOn }, words);
+
+/** What counting shows right over and under the box: the guess, then the next kind to count, and how many are counted so far. */
+function whatCountingShowsOverTheBox({ t, kindNow, guessed, found, isDone, guessButtons, countNext }) {
+  const madeOnce = {}; // made once each, so a redraw never restarts their glow
+  const nextKindButton = (which) => goOnButton(t('countNextKind', t(which).toLowerCase()), () => countNext(which));
+  const kindToCountNext = () => isDone(kindNow()) && KINDS.find((which) => !isDone(which));
+  function choicesOverTheBox() {
+    const kind = kindNow();
+    if (!guessed[kind]) return (madeOnce[`guess:${kind}`] ||= guessButtons());
+    const nextKind = kindToCountNext();
+    return nextKind ? (madeOnce[`next:${nextKind}`] ||= nextKindButton(nextKind)) : null;
+  }
+  /** How many are counted so far; the total shows only once all are found, so it is not given away. */
+  function tallyOverTheBox() {
+    const kind = kindNow();
+    return guessed[kind] ? { count: found[kind].length, of: isDone(kind) ? HOW_MANY[kind] : undefined, what: kind } : null;
+  }
+  return { nextKindButton, kindToCountNext, choicesOverTheBox, tallyOverTheBox };
+}
+
 /** Step 1: count the faces, corners and edges. Gives back what the block needs to show it. */
-export function startCounting({ box, t, redraw, goToStep, pullOut }) {
+export function startCounting({ box, t, redraw, goToStep, pullOut, partWords }) {
   let kind = 'faces';
   const guessed = {};
   const found = { faces: [], corners: [], edges: [] };
   const panel = make('div', { class: 'kvc-step-words' });
   let sayLine = null;
-  let lightsUp = 'one'; // a dotted word pulls out 'one' part at a time (less to take in) or 'all' of them
-  const shownLately = { faces: new Set(), corners: new Set(), edges: new Set() };
 
   const isDone = (which) => found[which].length === HOW_MANY[which];
   const canTap = (which, name, isBehind) => which === kind && guessed[which] && !isBehind && !found[which].includes(name);
@@ -42,15 +68,10 @@ export function startCounting({ box, t, redraw, goToStep, pullOut }) {
       return { look: lookOf('faces', face.id), label: place >= 0 ? String(place + 1) : '', tappable: canTap('faces', face.id, face.isBehind) };
     },
     edge: (edge) => ({ look: lookOf('edges', edge.name), tappable: canTap('edges', edge.name, edge.isBehind) }),
-    corner: (letter, isBehind) => ({ dot: kind === 'corners' || isShownOff('corners', letter), look: lookOf('corners', letter), tappable: canTap('corners', letter, isBehind) }),
+    corner: (letter, isBehind) => ({ dot: kind === 'corners' || found.corners.includes(letter) || isShownOff('corners', letter), look: lookOf('corners', letter), tappable: canTap('corners', letter, isBehind) }),
   };
 
-  /** Pull the next part of this kind (or all of them) out of the box, with what it is (its word was pressed). */
-  function showMe(which) {
-    const { pieces, words } = whatToPullOut(t, which, lightsUp === 'one' ? nextPartToShow(box, which, shownLately[which]) : null);
-    pullOut(pieces, words);
-  }
-  const clickable = (sentence) => withClickableWords(sentence, { showMe, meaningOf: (which) => t('whatIs')[which] });
+  const clickable = partWords.dotted; // face, corner and edge are dotted: pressing one pulls that part out of the box
 
   /** The parts of this kind that face the student (in this drawing) and are not counted yet. */
   function visibleButNotCounted(drawn = box.drawn) {
@@ -90,7 +111,7 @@ export function startCounting({ box, t, redraw, goToStep, pullOut }) {
   /** The short line over the box saying what the box is waiting for, or nothing. */
   function waitingFor() {
     if (!guessed[kind]) return t('stageGuessFirst', t(kind).toLowerCase());
-    if (isDone(kind)) return null;
+    if (isDone(kind)) return t('allFound', HOW_MANY[kind], t(kind).toLowerCase(), guessed[kind]);
     if (onlyHiddenOnesAreLeft()) return t('stageTurnIt', t('dragWays')[turnToTheHiddenOnes()?.way || 'right']);
     return t('stageTapThe', t(kind).toLowerCase());
   }
@@ -103,35 +124,28 @@ export function startCounting({ box, t, redraw, goToStep, pullOut }) {
     return t('countedSoFar', found[kind].length, t(kind).toLowerCase(), t('one')[kind]);
   }
 
+  const countNext = (which) => { kind = which; showTheWords(); redraw(); };
   const kindButton = (which) => make('button', {
     type: 'button',
-    class: `kvc-choice ${which === kind ? 'is-chosen' : ''} ${isDone(which) ? 'is-done' : ''}`,
-    onclick: () => { kind = which; showTheWords(); redraw(); },
+    class: `kvc-choice is-kind-${which} ${which === kind ? 'is-chosen' : ''} ${isDone(which) ? 'is-done' : ''}`,
+    onclick: () => countNext(which),
   }, t(which), make('span', { class: 'kvc-tally' }, String(found[which].length)));
 
-  /** The guess buttons, shown right over the box (where the student looks) until they guess. */
-  const guessesMade = {}; // made once per kind, so a redraw never restarts their glow
-  const choicesOverTheBox = () => (guessed[kind] ? null : (guessesMade[kind] ||= guessButtons()));
-
-  const guessButtons = () => make('div', { class: 'kvc-choices' }, GUESSES[kind].map((number) => make('button', {
-    type: 'button',
-    class: `kvc-choice ${guessed[kind] === number ? 'is-chosen' : ''}`,
-    disabled: Boolean(guessed[kind]),
-    onclick: () => { guessed[kind] = number; showTheWords(); redraw(); },
-  }, String(number))));
+  const guessButtons = () => guessButtonsFor(kind, guessed[kind], (number) => { guessed[kind] = number; showTheWords(); redraw(); });
+  const overTheBox = whatCountingShowsOverTheBox({ t, kindNow: () => kind, guessed, found, isDone, guessButtons, countNext });
 
   function showTheWords() {
     const everythingCounted = KINDS.every(isDone);
-    const nextKind = isDone(kind) && KINDS.find((which) => !isDone(which));
+    const nextKind = overTheBox.kindToCountNext();
     showInside(panel,
       make('p', {}, clickable(t('countIntro'))),
       make('div', { class: 'kvc-choices' }, KINDS.map(kindButton)),
       make('p', { class: 'kvc-explain' }, clickable(t('whatIs')[kind])),
-      makeTheLightUpChoice(t, lightsUp, (choice) => { lightsUp = choice; showTheWords(); showMe(kind); }),
+      makeTheLightUpChoice(t, partWords.howTheyLightUp(), (choice) => { partWords.chooseHowTheyLightUp(choice); showTheWords(); partWords.showMe(kind); }),
       make('div', { class: `kvc-guess-area ${guessed[kind] ? '' : 'needs-you'}` },
         sayLine = make('p', { class: `kvc-say ${isDone(kind) ? 'is-good' : ''}`, 'aria-live': 'polite' }, clickable(whatToSayNow())),
         guessed[kind] ? guessButtons() : make('p', { class: 'kvc-guess-pointer' }, t('guessOverTheBox'))),
-      nextKind && make('button', { type: 'button', class: 'kvc-next kvc-go-on', onclick: () => { kind = nextKind; showTheWords(); redraw(); } }, t('countNextKind', t(nextKind).toLowerCase())),
+      nextKind && overTheBox.nextKindButton(nextKind),
       everythingCounted && make('div', { class: 'kvc-done' },
         make('p', {}, make('strong', {}, t('countSummary'))),
         make('p', {}, t('bookQuestion')),
@@ -156,7 +170,8 @@ export function startCounting({ box, t, redraw, goToStep, pullOut }) {
     whenShown: () => { box.opened = 0; showTheWords(); },
     whenTurned: () => showInside(sayLine, clickable(whatToSayNow())),
     waitingFor,
-    choicesOverTheBox,
+    choicesOverTheBox: overTheBox.choicesOverTheBox,
+    tallyOverTheBox: overTheBox.tallyOverTheBox,
     nextMove,
     hints,
     progress: () => KINDS.reduce((sum, which) => sum + found[which].length, 0) / ALL_PARTS,

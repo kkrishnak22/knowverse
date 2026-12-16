@@ -12,7 +12,7 @@
 // Nothing moves until the student does something, and each task keeps its progress when the
 // student switches between them.
 
-import { switchLook, removeFromPage, whenKeyPressed, setLookSetting, playTheLookAgain, setSetting, setText, afterWaiting } from '../../shared/browser-words.js';
+import { switchLook, removeFromPage, whenKeyPressed, setLookSetting, playTheLookAgain, setSetting } from '../../shared/browser-words.js';
 import { showInside } from '../../shared/page-pieces.js';
 import { theUserWantsLessMotion } from '../../shared/screen-words.js';
 import { playATone } from '../../shared/whole-screen-and-sound-words.js';
@@ -33,11 +33,11 @@ import { startPainting } from './paint-the-box.js';
 import { startFormulaBuilder } from './derive-the-formula.js';
 import { startComparing } from './compare-the-boxes.js';
 import { listenForTurningKeys, followThePointer } from './turning-by-hand.js';
+import { sayOverTheBox, wordsOverTheBox, makeAShortNote, showTheChoicesOverTheBox, showTheTurnButton, showTheTally } from './over-the-box.js';
 
 const TURN_PER_PIXEL = 0.01;
 const TURNING_TIME = 650;
 const STRAIGHT_UP = Math.PI / 2;
-const SAYING_TIME = 1600; // how long a short note (like the colour set's name) stays over the box
 const TAP_SOUND = 620;
 
 const STEPS = [
@@ -52,47 +52,6 @@ const FIRST_STEP_WITH_PAIR_COLOURS = 2; // from "Cut open" on, twin faces share 
 
 /** The box as the lab starts: the book's size, seen the book's way, closed. */
 const aFreshBox = () => ({ size: { l: 5, b: 3, h: 2 }, view: { ...READY_VIEWS.book }, opened: 0, unrollWalls: false, drawn: null, justTapped: null, twinsKnown: false, zoom: 1, shift: { x: 0, y: 0 } });
-
-/** A short line over the box saying what it waits for ("Guess first…", "Tap the faces"), or none. */
-function sayOverTheBox(lab, words) {
-  if (words) setText(lab.stageMessage, words);
-  switchLook(lab.stageMessage, 'is-shown', Boolean(words)); // the words' pill fades in and out
-}
-
-/** What the box waits for, said over it: the task's own words, or words made from its next move. */
-function wordsOverTheBox(t, step, task) {
-  if (task?.waitingFor) return task.waitingFor();
-  const move = task?.nextMove?.();
-  if (!move) return null;
-  if (move.kind === 'drag') return t('stageTurnIt', t('dragWays')[move.way || 'right']);
-  return t('stageTapNow')[step.name] || null;
-}
-
-/** A note said over the box for a moment, then back to what the box waits for. Gives back `sayForAMoment(words)` and `stop()`. */
-function makeAShortNote(say, whatTheBoxWaitsFor) {
-  let stopWaiting = () => {};
-  return {
-    sayForAMoment(words) {
-      stopWaiting();
-      say(words);
-      stopWaiting = afterWaiting(SAYING_TIME, () => say(whatTheBoxWaitsFor()));
-    },
-    stop: () => stopWaiting(),
-  };
-}
-
-/** A task's answers to pick (like a guess), under the line over the box, or none. */
-function showTheChoicesOverTheBox(lab, task) {
-  const choices = task?.choicesOverTheBox?.();
-  if (lab.stageChoices.firstChild !== (choices || null)) showInside(lab.stageChoices, choices || []);
-  switchLook(lab.stageChoices, 'is-shown', Boolean(choices));
-}
-
-/** "Turn it for me" by the line over the box, while the next move is a turn. */
-function showTheTurnButton(lab, move, turnTheBoxTo) {
-  lab.turnToTheNextPart = move?.view ? () => turnTheBoxTo(move.view) : null;
-  switchLook(lab.stageTurnButton, 'is-shown', Boolean(move?.view));
-}
 
 /** Esc closes what is open; F flips the whole screen (not while typing). */
 function whenALabKeyIsPressed(key, lab, whenEscIsPressed) {
@@ -145,6 +104,7 @@ export function openTheCuboidSurface(where) {
     lab.hint.keepUpToDate();
     sayOverTheBox(lab, wordsOverTheBox(t, STEPS[currentPlace], current));
     showTheChoicesOverTheBox(lab, current);
+    showTheTally(lab, t, current);
     const move = current?.nextMove?.();
     showTheTurnButton(lab, isTurning ? null : move, turnTheBoxTo);
     if (isTurning || !settings.value('hand')) return lab.hand.showTheNextMove(null);
@@ -166,7 +126,7 @@ export function openTheCuboidSurface(where) {
     const step = STEPS.find((one) => one.name === name);
     currentPlace = STEPS.indexOf(step);
     lab.pullOut.stop();
-    started[name] ||= step.start({ box, t, redraw, goToStep, turnTheBoxTo, pullOut: lab.pullOut.pullOut });
+    started[name] ||= step.start({ box, t, redraw, goToStep, turnTheBoxTo, pullOut: lab.pullOut.pullOut, partWords: lab.dottedWords, dotted: lab.dottedWords.dotted });
     current = started[name];
     Object.assign(box, { unrollWalls: false, justTapped: null });
     lab.stepButtons.forEach((button, place) => {

@@ -18,6 +18,7 @@ export const SETTINGS = [
     { name: 'squares', kind: 'switch', startsAs: false },
     { name: 'letters', kind: 'switch', startsAs: true },
     { name: 'areas', kind: 'switch', startsAs: false },
+    { name: 'numbers', kind: 'switch', startsAs: true },
     { name: 'lengths', kind: 'switch', startsAs: false },
     { name: 'labelSize', kind: 'pick', choices: ['normal', 'large'], startsAs: 'normal' },
     { name: 'floor', kind: 'switch', startsAs: true },
@@ -81,7 +82,7 @@ export function putTheSettingsOn(block, box, settings) {
   };
   Object.entries(looks).forEach(([look, yes]) => switchLook(block, look, yes));
   Object.assign(box, {
-    showSquares: value('squares'), showFloor: value('floor'), showAreas: value('areas'), showLengths: value('lengths'),
+    showSquares: value('squares'), showFloor: value('floor'), showAreas: value('areas'), showNumbers: value('numbers'), showLengths: value('lengths'),
     turnSpeed: TURN_SPEEDS[value('turnSpeed')] * (value('invertDrag') ? -1 : 1), isCalm: value('motion') === 'calm',
   });
 }

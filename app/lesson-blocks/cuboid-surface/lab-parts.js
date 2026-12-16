@@ -18,6 +18,7 @@ import { makeTheBoxSizePanel } from './box-size-panel.js';
 import { makeThePullOut } from './pull-out-a-part.js';
 import { layTheLabOut } from './lab-layout.js';
 import { makeTheTakeApart } from './take-apart.js';
+import { makeTheDottedWords } from './clickable-words.js';
 
 /** Make the pieces. `act` holds the lab's actions: goToStep, turnTheBoxTo, redraw, sizeChanged, startAgain, hintsNow, tasksNow. */
 export function makeThePartsOfTheLab({ t, box, settings, steps, act }) {
@@ -26,6 +27,8 @@ export function makeThePartsOfTheLab({ t, box, settings, steps, act }) {
   const options = makeTheOptionsPanel({ t, settings, startAgain: act.startAgain, flipTheWholeScreen: () => parts.topBar.flipTheWholeScreen() });
   const hand = makeTheHandPointer({ t });
   const stage = makeTheStageControls({ t, picture, box, redraw: act.redraw });
+  const pullOut = makeThePullOut({ box, redraw: act.redraw });
+  const dottedWords = makeTheDottedWords({ t, box, pullOut: pullOut.pullOut });
   const parts = {
     block,
     settings,
@@ -33,17 +36,18 @@ export function makeThePartsOfTheLab({ t, box, settings, steps, act }) {
     options,
     hand,
     stage,
+    dottedWords,
     toolbar: makeTheBoxToolbar({ t, settings, turnTheBoxTo: act.turnTheBoxTo, alsoInTheBar: stage.controls }),
     wordsSide: make('div', { class: 'kvc-words' }),
     stepButtons: steps.map((step) => make('button', { type: 'button', class: 'kvc-step', onclick: () => act.goToStep(step.name) },
       make('span', {}, t(step.title)), make('span', { class: 'kvc-step-bar', 'aria-hidden': 'true' }))),
 
-    readout: makeTheFaceReadout({ t, picture, box }),
+    readout: makeTheFaceReadout({ t, picture, box, dotted: dottedWords.dottedOverTheBox }),
     sizeCard: makeTheBoxSizePanel({ t, box, sizeChanged: act.sizeChanged }),
-    pullOut: makeThePullOut({ box, redraw: act.redraw }),
+    pullOut,
     takeApart: makeTheTakeApart({ t, box, redraw: act.redraw }),
-    hint: makeTheHintBox({ t, hintsNow: act.hintsNow, whenAsked: () => hand.playAgain() }),
-    notes: makeTheTaskNotes({ t, settings }),
+    hint: makeTheHintBox({ t, dotted: dottedWords.dotted, hintsNow: act.hintsNow, whenAsked: () => hand.playAgain() }),
+    notes: makeTheTaskNotes({ t, settings, dotted: dottedWords.dotted }),
     topBar: makeTheLabTopBar({ t, block, openOptions: () => options.openIt(!options.isOpen()), openGuide: () => parts.guides.startTheTour() }),
     startCard: makeTheStartCard({ t, tasks: act.tasksNow, goToTask: act.goToStep }),
     endCard: makeTheEndCard({ t, startAgain: act.startAgain }),

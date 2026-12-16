@@ -7,7 +7,7 @@
 import { make, makeIcon } from '../../shared/page-pieces.js';
 import { setText, switchLook, setSetting, whenKeyPressed } from '../../shared/browser-words.js';
 
-const NAMES_ON_THE_BOX = ['letters', 'lengths', 'areas'];
+const NAMES_ON_THE_BOX = ['letters', 'numbers', 'lengths', 'areas'];
 
 /** Make the two buttons. Gives back `{ namesButton, cleanButton, keepUpToDate(), stop() }`. */
 export function makeTheCleanView({ t, block, settings, allPanels }) {
@@ -27,7 +27,7 @@ export function makeTheCleanView({ t, block, settings, allPanels }) {
       namesBefore = showing;
       showing.forEach((name) => settings.set(name, false));
     } else {
-      (namesBefore || ['letters', 'lengths']).forEach((name) => settings.set(name, true));
+      (namesBefore || ['letters', 'numbers', 'lengths']).forEach((name) => settings.set(name, true));
       namesBefore = null;
     }
   }

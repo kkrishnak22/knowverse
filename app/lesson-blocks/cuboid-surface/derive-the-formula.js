@@ -27,7 +27,7 @@ export function boxToPredict(sampleIndex, drawnSize) {
   return isTheDrawnOne(sample) ? SAMPLE_BOXES[(sampleIndex + 1) % SAMPLE_BOXES.length] : sample;
 }
 
-export function startFormulaBuilder({ box, t, redraw }) {
+export function startFormulaBuilder({ box, t, redraw, dotted = (words) => words }) {
   const state = { mode: 'tsa', stageIndex: 0, selectedTermId: null, hoveredTermId: null, unrollWalls: false, predictedValue: null, sampleIndex: 0, furthestStage: 0, rightAnswers: 0 };
   let sayOverride = '';
 
@@ -82,11 +82,11 @@ export function startFormulaBuilder({ box, t, redraw }) {
 
   const looks = { face: faceLook, edge: edgeLook };
 
+  let saidNow = ''; // the same line is said over the box, where the student is looking
   function updateSayLine(derivation) {
-    if (sayOverride) return setText(sayLine, sayOverride);
     const active = derivation.terms.find((term) => term.id === activeTermId());
-    if (active) return setText(sayLine, t('termSelectedSay', active.label, active.total));
-    setText(sayLine, t('tapTermHint'));
+    saidNow = sayOverride || (active ? t('termSelectedSay', active.label, active.total) : t('tapTermHint'));
+    showInside(sayLine, dotted(saidNow));
   }
 
   function updateFormulaAndPredict() {
@@ -177,7 +177,7 @@ export function startFormulaBuilder({ box, t, redraw }) {
   }
 
   showInside(panel,
-    make('p', {}, t('formulaIntro')),
+    make('p', {}, dotted(t('formulaIntro'))),
     dynamicArea,
     sayLine,
     makeAFoldingSection({ heading: t('tryDimensions'), inside: sliders.map((slider) => slider.row), rememberAs: 'formulaSizes', startsOpen: false }).section,
@@ -192,6 +192,7 @@ export function startFormulaBuilder({ box, t, redraw }) {
     whenShown,
     whenSizeChanged: () => { state.predictedValue = null; sayOverride = ''; syncSliders(); updateFormulaAndPredict(); },
     hints: () => t('formulaHints')[state.mode],
+    waitingFor: () => saidNow,
     progress: () => Math.min(1, ((state.furthestStage + 1) / 4) * 0.6 + (state.rightAnswers > 0 ? 0.4 : 0)),
   };
 }

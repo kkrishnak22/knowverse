@@ -4,7 +4,7 @@
 // it, and a slider lets the student fold it back and open it again at their own pace.
 
 import { make, showInside } from '../../shared/page-pieces.js';
-import { setText, setTheValue, valueOf } from '../../shared/browser-words.js';
+import { setTheValue, valueOf } from '../../shared/browser-words.js';
 import { theUserWantsLessMotion } from '../../shared/screen-words.js';
 import { playOverTime, slowInSlowOut } from '../../shared/motion/change-over-time.js';
 import { CUT_GROUPS, EDGES, FACES } from './box-shape.js';
@@ -21,7 +21,7 @@ function faceThatSwingsAround(edge) {
 }
 
 /** Step 3: cut the box open and lay it flat. Gives back what the block needs to show it. */
-export function startCuttingOpen({ box, t, redraw }) {
+export function startCuttingOpen({ box, t, redraw, dotted = (words) => words }) {
   const cut = new Set();
   let foldMessage = '';
   let stopMoving = () => {};
@@ -31,6 +31,7 @@ export function startCuttingOpen({ box, t, redraw }) {
 
   const allCut = () => cut.size === ALL_CUTS.length;
   let hasBeenOpened = false; // the net has lain flat at least once
+  let openButton = null; // "Open the box" over the box once every cut is made
 
   const looks = {
     face: (face) => ({ look: box.opened > 0 ? 'is-coloured' : '', label: box.opened > 0.6 ? `(${face.number})` : '' }),
@@ -73,7 +74,7 @@ export function startCuttingOpen({ box, t, redraw }) {
     make('span', {}, place === 0 ? t('cutAlong', group.name) : t('cutAround', group.name)), ' ', group.edges.map(cutChip));
 
   function showTheWords() {
-    setText(sayLine, whatToSayNow());
+    showInside(sayLine, dotted(whatToSayNow()));
     showInside(panel,
       sayLine,
       make('ul', { class: 'kvc-cuts' }, CUT_GROUPS.map(groupRow)),
@@ -116,10 +117,13 @@ export function startCuttingOpen({ box, t, redraw }) {
     looks,
     whenTapped,
     whenShown: () => { box.opened = Number(valueOf(openSlider)); showTheWords(); },
-    whenTurned: () => setText(sayLine, whatToSayNow()),
+    whenTurned: () => showInside(sayLine, dotted(whatToSayNow())),
     nextMove,
     hints,
     progress: () => (cut.size + (hasBeenOpened ? 3 : 0)) / (ALL_CUTS.length + 3),
+    tallyOverTheBox: () => ({ count: cut.size, of: ALL_CUTS.length, what: 'cut' }),
+    saysWhenStill: () => (allCut() && box.opened < 1 ? t('stageAllCut', ALL_CUTS.length) : null),
+    choicesOverTheBox: () => (allCut() && box.opened < 1 ? (openButton ||= make('button', { type: 'button', class: 'kvc-next kvc-go-on', onclick: () => openOrFold(1) }, t('openIt'))) : null),
     stop: () => stopMoving(),
   };
 }

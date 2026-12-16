@@ -5,12 +5,12 @@
 
 .kvc {
   --kvc-top-bottom: #a78bfa;
-  --kvc-front-back: #2dd4bf;
+  --kvc-front-back: #60a5fa;
   --kvc-left-right: #fbbf24;
   --kvc-paper: #cbd5e1;
   --kvc-cut: #f87171;
   /* each face's own colour, used before the twins are found */
-  --kvc-own-top: #c4b5fd; --kvc-own-bottom: #f0abfc; --kvc-own-front: #5eead4;
+  --kvc-own-top: #c4b5fd; --kvc-own-bottom: #f0abfc; --kvc-own-front: #93c5fd;
   --kvc-own-back: #7dd3fc; --kvc-own-left: #fcd34d; --kvc-own-right: #fdba74;
   /* paints for step 4 */
   --paint-coral: #ff7f6b; --paint-sun: #facc15; --paint-leaf: #4ade80;
@@ -85,7 +85,7 @@
 .kvc-face.is-behind { fill: color-mix(in srgb, var(--face-colour, var(--kvc-paper)) 9%, transparent); stroke-dasharray: 6 5; stroke-opacity: 0.55; }
 .kvc-face.can-tap { cursor: pointer; }
 .kvc-face.can-tap:hover { fill: color-mix(in srgb, var(--face-colour, var(--accent)) 45%, transparent); }
-.kvc-face.is-counted { fill: color-mix(in srgb, var(--face-colour, var(--accent)) 58%, transparent); stroke: var(--accent); stroke-width: 3; }
+.kvc-face.is-counted { fill: color-mix(in srgb, var(--kvc-counted-faces) 34%, transparent); stroke: var(--kvc-counted-faces); stroke-width: 3; }
 .kvc-face.is-twin.kvc-top-bottom, .kvc-face.is-coloured.kvc-top-bottom { fill: color-mix(in srgb, var(--kvc-top-bottom) 42%, transparent); stroke: var(--kvc-top-bottom); }
 .kvc-face.is-twin.kvc-front-back, .kvc-face.is-coloured.kvc-front-back { fill: color-mix(in srgb, var(--kvc-front-back) 38%, transparent); stroke: var(--kvc-front-back); }
 .kvc-face.is-twin.kvc-left-right, .kvc-face.is-coloured.kvc-left-right { fill: color-mix(in srgb, var(--kvc-left-right) 38%, transparent); stroke: var(--kvc-left-right); }
@@ -96,7 +96,7 @@
 .kvc-edge { stroke: var(--kvc-paper); stroke-width: 2; stroke-linecap: round; transition: opacity 0.2s, stroke 0.2s; }
 .kvc-edge.is-dimmed { opacity: 0.22; }
 .kvc-edge.is-behind { stroke-dasharray: 6 5; stroke-opacity: 0.5; }
-.kvc-edge.is-counted { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; stroke-opacity: 1; }
+.kvc-edge.is-counted { stroke: var(--kvc-counted-edges); stroke-width: 4; stroke-dasharray: none; stroke-opacity: 1; }
 .kvc-edge.is-to-cut { stroke: var(--kvc-cut); stroke-width: 3; stroke-dasharray: 2 6; }
 .kvc-edge.is-to-cut.is-behind { stroke-opacity: 0.45; }
 .kvc-edge.is-cut { stroke: var(--kvc-cut); stroke-width: 3.5; stroke-dasharray: 14 4; }
@@ -106,7 +106,7 @@
 
 .kvc-corner { fill: var(--bg); stroke: var(--kvc-paper); stroke-width: 2; }
 .kvc-corner.is-behind { stroke-dasharray: 2 2; stroke-opacity: 0.55; }
-.kvc-corner.is-counted { fill: var(--accent); stroke: var(--accent); stroke-dasharray: none; }
+.kvc-corner.is-counted { fill: var(--kvc-counted-corners); stroke: var(--kvc-counted-corners); stroke-dasharray: none; }
 .kvc-corner-touch { fill: transparent; cursor: pointer; }
 .kvc-corner-touch:hover { fill: color-mix(in srgb, var(--accent) 20%, transparent); }
 

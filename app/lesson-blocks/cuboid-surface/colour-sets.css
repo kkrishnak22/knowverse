@@ -4,8 +4,8 @@
    "Easy to tell apart" uses Okabe and Ito's colours, made to stay apart for colour-blind eyes. */
 
 .colours-bright {
-  --kvc-own-top: #c4b5fd; --kvc-own-bottom: #f0abfc; --kvc-own-front: #5eead4; --kvc-own-back: #7dd3fc; --kvc-own-left: #fcd34d; --kvc-own-right: #fdba74;
-  --kvc-top-bottom: #a78bfa; --kvc-front-back: #2dd4bf; --kvc-left-right: #fbbf24;
+  --kvc-own-top: #c4b5fd; --kvc-own-bottom: #f0abfc; --kvc-own-front: #93c5fd; --kvc-own-back: #7dd3fc; --kvc-own-left: #fcd34d; --kvc-own-right: #fdba74;
+  --kvc-top-bottom: #a78bfa; --kvc-front-back: #60a5fa; --kvc-left-right: #fbbf24;
 }
 .colours-soft {
   --kvc-own-top: #ddd6fe; --kvc-own-bottom: #fbcfe8; --kvc-own-front: #a7f3d0; --kvc-own-back: #bae6fd; --kvc-own-left: #fde68a; --kvc-own-right: #fed7aa;

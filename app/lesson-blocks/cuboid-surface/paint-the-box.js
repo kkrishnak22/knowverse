@@ -19,7 +19,7 @@ export function paintUsed(painted, size) {
 }
 
 /** Step 4: paint every face. Gives back what the block needs to show it. */
-export function startPainting({ box, t, redraw, goToStep }) {
+export function startPainting({ box, t, redraw, goToStep, dotted = (words) => words }) {
   const painted = {};
   let brush = PAINTS[0];
   const panel = make('div', { class: 'kvc-step-words' });
@@ -46,7 +46,7 @@ export function startPainting({ box, t, redraw, goToStep }) {
   const swatch = (paint) => make('button', {
     type: 'button', class: `kvc-swatch paint-${paint} ${paint === brush ? 'is-chosen' : ''}`,
     'aria-label': t('paintNames')[paint], 'aria-pressed': String(paint === brush), title: t('paintNames')[paint],
-    onclick: () => { brush = paint; showTheWords(); },
+    onclick: () => { brush = paint; showTheWords(); redraw(); },
   });
 
   // The meter, the sentence and the lists stay on the page and change in place, so the meter's
@@ -59,10 +59,11 @@ export function startPainting({ box, t, redraw, goToStep }) {
     make('div', { class: 'kvc-meter-track' }, meterFill),
     meterSum);
   const sayLine = make('p', { class: 'kvc-say', 'aria-live': 'polite' });
+  const swatchesOverTheBox = {}; // the colours over the box, made once for each chosen colour
   const swatches = make('div', { class: 'kvc-swatches', role: 'group', 'aria-label': t('paintPick') });
   const chips = make('div', { class: 'kvc-face-chips' });
   const buttons = make('div', { class: 'kvc-choices' });
-  showInside(panel, make('p', {}, t('paintIntro')), swatches, sayLine, meter, chips, buttons);
+  showInside(panel, make('p', {}, dotted(t('paintIntro'))), swatches, sayLine, meter, chips, buttons);
 
   function showTheMeter() {
     const { used, needed } = paintUsed(painted, box.size);
@@ -78,7 +79,7 @@ export function startPainting({ box, t, redraw, goToStep }) {
 
   function showTheWords() {
     showInside(swatches, PAINTS.map(swatch));
-    setText(sayLine, whatToSayNow());
+    showInside(sayLine, dotted(whatToSayNow()));
     switchLook(sayLine, 'is-good', allPainted());
     showTheMeter();
     showInside(chips, FACES.map(faceChip));
@@ -119,5 +120,7 @@ export function startPainting({ box, t, redraw, goToStep }) {
     nextMove,
     hints: () => (allPainted() ? t('paintHints').done : t('paintHints').painting),
     progress: () => paintedCount() / FACES.length,
+    choicesOverTheBox: () => (allPainted() ? null : (swatchesOverTheBox[brush] ||= make('div', { class: 'kvc-choices kvc-swatches', role: 'group', 'aria-label': t('paintPick') }, PAINTS.map(swatch)))),
+    tallyOverTheBox: () => ({ count: paintedCount(), of: FACES.length, what: 'paint' }),
   };
 }

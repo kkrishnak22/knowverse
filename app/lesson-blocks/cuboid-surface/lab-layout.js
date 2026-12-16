@@ -43,12 +43,13 @@ export function layTheLabOut(t, parts) {
 
   const insides = insidesOf(parts);
   parts.rail = makeTheToolRail({ t, tools: TOOLS.map((tool) => ({ ...tool, title: t('panelTitles')[tool.name], inside: insides[tool.name] })) });
-  parts.sidebar = makeTheLessonSidebar({ t, inside: [parts.notes.banner, parts.wordsSide], foot: [parts.hint.button, parts.hint.box] });
+  parts.sidebar = makeTheLessonSidebar({ t, inside: [parts.notes.banner, parts.wordsSide], foot: [] });
   parts.cleanView = makeTheCleanView({ t, block: parts.block, settings: parts.settings, allPanels: () => [drawerAsAPanel(parts.rail), parts.sidebar] });
   addAtTheStart(parts.topBar.buttons, parts.cleanView.namesButton, parts.cleanView.cleanButton);
 
   parts.stageMessage = make('span', { class: 'kvc-stage-message-words' });
   parts.stageChoices = make('div', { class: 'kvc-stage-choices' }); // a question's answers, right where the student looks
+  parts.tally = make('div', { class: 'kvc-tally-line', 'aria-live': 'polite' }); // the live count under the box
   // "Turn it for me", beside the line over the box while the next part is at the back (any task)
   parts.stageTurnButton = make('button', { type: 'button', class: 'kvc-stage-turn', onclick: () => parts.turnToTheNextPart?.() }, makeIcon('orbit'), make('span', {}, t('turnItForMe')));
   parts.stageArea = make('div', { class: 'kvc-stage', 'aria-label': t('dragHint') },
@@ -58,7 +59,7 @@ export function layTheLabOut(t, parts) {
   const dock = make('div', { class: 'kvc-dock' }, parts.toolbar.toolbar);
   const space = make('div', { class: 'kvc-space' },
     parts.stageArea, parts.rail.drawer, spaceTop,
-    make('div', { class: 'kvc-space-bottom' }, parts.readout.line, dock),
+    make('div', { class: 'kvc-space-bottom' }, parts.hint.box, make('div', { class: 'kvc-bottom-row' }, parts.tally, parts.hint.button), parts.readout.line, dock),
     parts.sidebar.tab);
 
   parts.guides = makeTheSectionGuides({ t, block: parts.block, sections: [

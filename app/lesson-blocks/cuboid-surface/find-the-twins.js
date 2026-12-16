@@ -24,7 +24,7 @@ function drawTheTwinsSideBySide(pair, size) {
 }
 
 /** Step 2: find the three pairs of twin faces. Gives back what the block needs to show it. */
-export function startFindingTwins({ box, t, redraw, goToStep }) {
+export function startFindingTwins({ box, t, redraw, goToStep, dotted = (words) => words }) {
   const found = [];
   let lastFound = null;
   const panel = make('div', { class: 'kvc-step-words' });
@@ -73,7 +73,7 @@ export function startFindingTwins({ box, t, redraw, goToStep }) {
 
   function showThePairs() {
     showInside(pairsList, PAIRS.map(pairRow));
-    setText(sayLine, whatToSayNow());
+    showInside(sayLine, dotted(whatToSayNow()));
   }
 
   function whatToSayNow() {
@@ -88,12 +88,12 @@ export function startFindingTwins({ box, t, redraw, goToStep }) {
     showThePairs();
     const allFound = found.length === PAIRS.length;
     showInside(panel,
-      lastFound && make('p', {}, t('twinsIntro')),
+      lastFound && make('p', {}, dotted(t('twinsIntro'))),
       sayLine,
       pairsList,
       allFound && make('div', { class: 'kvc-done' },
         make('p', {}, make('strong', {}, t('twinsAll'))),
-        make('p', {}, t('twinsPlay')),
+        make('p', {}, dotted(t('twinsPlay'))),
         sliders.map((slider) => slider.row),
         make('button', { type: 'button', class: 'kvc-next', onclick: () => goToStep('cut') }, t('nextCut'))),
     );
@@ -129,5 +129,6 @@ export function startFindingTwins({ box, t, redraw, goToStep }) {
     nextMove,
     hints: () => (found.length === PAIRS.length ? t('twinsHints').done : t('twinsHints').find),
     progress: () => found.length / PAIRS.length,
+    tallyOverTheBox: () => ({ count: found.length, of: PAIRS.length, what: 'twins' }),
   };
 }

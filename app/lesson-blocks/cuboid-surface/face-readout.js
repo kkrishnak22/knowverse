@@ -3,12 +3,12 @@
 // step, without leaving what they are doing. With no face under the pointer it says how to use
 // the picture.
 
-import { make } from '../../shared/page-pieces.js';
-import { setText, findAround, detailOf, whenThisHappens, switchLook } from '../../shared/browser-words.js';
+import { make, showInside } from '../../shared/page-pieces.js';
+import { findAround, detailOf, whenThisHappens, switchLook } from '../../shared/browser-words.js';
 import { FACES, sidesOf } from './box-shape.js';
 
 /** Make the readout for this picture. Gives back the line, `sayIt()` to refresh it, and `stop()`. */
-export function makeTheFaceReadout({ t, picture, box }) {
+export function makeTheFaceReadout({ t, picture, box, dotted = (words) => words }) {
   const line = make('p', { class: 'kvc-readout', 'aria-live': 'polite' });
   let pointedFace = '';
 
@@ -20,7 +20,7 @@ export function makeTheFaceReadout({ t, picture, box }) {
   }
 
   function sayIt() {
-    setText(line, pointedFace ? wordsForTheFace(pointedFace) : t('readoutIdle'));
+    showInside(line, dotted(pointedFace ? wordsForTheFace(pointedFace) : t('readoutIdle')));
     switchLook(line, 'is-pointing', Boolean(pointedFace));
   }
 

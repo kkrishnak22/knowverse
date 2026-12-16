@@ -31,7 +31,7 @@ export const spaceInsideOf = ({ l, b, h }) => l * b * h;
 const sizeWords = ({ l, b, h }) => `${l} × ${b} × ${h} cm`;
 
 /** Step 6: compare boxes. Gives back what the block needs to show it. */
-export function startComparing({ box, t, redraw }) {
+export function startComparing({ box, t, redraw, dotted = (words) => words }) {
   const answers = {};
   let shownBox = 'A';
   let shownQuestion = QUESTIONS[0];
@@ -78,7 +78,7 @@ export function startComparing({ box, t, redraw }) {
     const answered = answers[place];
     const choices = [...question.boxes, 'same'];
     return make('div', { class: `kvc-question ${answered ? 'is-answered' : ''}` },
-      make('p', {}, make('strong', {}, t('compareRound', place + 1)), ' ', t(question.ask)),
+      make('p', {}, make('strong', {}, t('compareRound', place + 1)), ' ', dotted(t(question.ask))),
       make('p', { class: 'kvc-explain kvc-small-heading' }, t('compareShow')),
       make('div', { class: 'kvc-choices' }, question.boxes.map((letter) => make('button', {
         type: 'button', class: `kvc-choice kvc-box-pick ${shownBox === letter ? 'is-chosen' : ''}`, onclick: () => showABox(letter, question),
@@ -86,10 +86,10 @@ export function startComparing({ box, t, redraw }) {
       make('p', { class: 'kvc-explain kvc-small-heading' }, t('compareYourAnswer')),
       make('div', { class: 'kvc-choices' }, choices.map((choice) => make('button', {
         type: 'button', class: `kvc-choice ${answered === choice ? 'is-chosen' : ''} ${answered && choice === question.answer ? 'is-done' : ''}`,
-        onclick: () => { answers[place] = choice; showTheWords(); redraw(); },
+        onclick: () => answer(place, choice),
       }, t('compareChoices')[choice] || t('boxName', choice)))),
       answered && make('div', { class: 'kvc-reveal' },
-        make('p', { class: `kvc-say ${answered === question.answer ? 'is-good' : ''}` }, t(answered === question.answer ? 'compareRight' : 'compareNotQuite'), ' ', t(question.lesson)),
+        make('p', { class: `kvc-say ${answered === question.answer ? 'is-good' : ''}` }, t(answered === question.answer ? 'compareRight' : 'compareNotQuite'), ' ', dotted(t(question.lesson))),
         make('p', { class: 'kvc-explain' }, t('comparePaper')), bars(question, surfaceAreaOf, 'cm²'),
         make('p', { class: 'kvc-explain' }, t('compareSpace')), bars(question, spaceInsideOf, 'cm³')));
   }
@@ -102,6 +102,36 @@ export function startComparing({ box, t, redraw }) {
       make('span', { class: 'kvc-explain' }, t('realSum', sizeWords(size), l * b, b * h, h * l, surfaceAreaOf(size))));
   }
 
+  /** The question being worked on: the first one not answered yet, or the last. */
+  let justAnswered = null; // the answer stays over the box, with its "why", until the student goes on
+  function questionNow() {
+    if (justAnswered !== null) return justAnswered;
+    const next = QUESTIONS.findIndex((_, place) => !answers[place]);
+    return next === -1 ? QUESTIONS.length - 1 : next;
+  }
+  const answer = (place, choice) => { answers[place] = choice; justAnswered = place; showTheWords(); redraw(); };
+  const goOn = () => { justAnswered = null; const next = QUESTIONS[questionNow()]; showABox(next.boxes[0], next); redraw(); };
+  const madeOverTheBox = {};
+  function choicesOverTheBox() {
+    const place = questionNow();
+    const question = QUESTIONS[place];
+    const key = `${place}:${shownBox}:${answers[place] || ''}`;
+    const hasMore = answers[place] && QUESTIONS.some((_, other) => !answers[other]);
+    return (madeOverTheBox[key] ||= make('div', { class: 'kvc-compare-over-the-box' },
+      make('div', { class: 'kvc-choices' }, make('span', { class: 'kvc-explain' }, t('compareShow')), question.boxes.map((letter) => make('button', {
+        type: 'button', class: `kvc-choice ${shownBox === letter ? 'is-chosen' : ''}`, onclick: () => showABox(letter, question) }, t('boxName', letter)))),
+      make('div', { class: 'kvc-choices' }, make('span', { class: 'kvc-explain' }, t('compareYourAnswer')), [...question.boxes, 'same'].map((choice) => make('button', {
+        type: 'button', class: `kvc-choice ${answers[place] === choice ? 'is-chosen' : ''}`, onclick: () => answer(place, choice),
+      }, t('compareChoices')[choice] || t('boxName', choice)))),
+      hasMore && make('button', { type: 'button', class: 'kvc-next kvc-go-on', onclick: goOn }, t('compareNextQuestion'))));
+  }
+  function waitingFor() {
+    const place = questionNow();
+    const question = QUESTIONS[place];
+    if (!answers[place]) return t(question.ask);
+    return `${t(answers[place] === question.answer ? 'compareRight' : 'compareNotQuite')} ${t(question.lesson)}`;
+  }
+
   function showTheWords() {
     const reached = QUESTIONS.filter((_, place) => place === 0 || answers[place - 1]);
     showInside(questionsArea, reached.map((question, place) => questionCard(question, place)));
@@ -109,7 +139,7 @@ export function startComparing({ box, t, redraw }) {
 
   showInside(realArea, Object.keys(REAL_BOXES).map(realBoxLine));
   showInside(panel,
-    make('p', {}, t('compareIntro')),
+    make('p', {}, dotted(t('compareIntro'))),
     questionsArea,
     makeAFoldingSection({ heading: t('realHeading'), inside: [make('p', { class: 'kvc-explain' }, t('realIntro')), realArea], rememberAs: 'realBoxes', startsOpen: false }).section);
   showTheWords();
@@ -130,5 +160,8 @@ export function startComparing({ box, t, redraw }) {
     },
     hints: () => t('compareHints'),
     progress: () => Object.keys(answers).length / QUESTIONS.length,
+    choicesOverTheBox,
+    waitingFor,
+    tallyOverTheBox: () => ({ count: Object.keys(answers).length, of: QUESTIONS.length, what: 'compare' }),
   };
 }

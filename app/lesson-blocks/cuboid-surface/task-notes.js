@@ -13,7 +13,7 @@ const BURST_TIME = 1100;
 const CHIME = [523, 659, 784]; // C, E, G: a soft rising chord
 
 /** Make the banner and the note. `settings` are the game's settings. */
-export function makeTheTaskNotes({ t, settings }) {
+export function makeTheTaskNotes({ t, settings, dotted = (words) => words }) {
   const banner = make('div', { class: 'kvc-task-banner', 'aria-live': 'polite' });
   const note = make('div', { class: 'kvc-task-done', role: 'status' });
   let stopTheBurst = () => {};
@@ -22,7 +22,7 @@ export function makeTheTaskNotes({ t, settings }) {
     showInside(banner,
       make('span', { class: 'kvc-task-of' }, t('taskOf', place + 1, of)),
       make('strong', {}, t('tasks')[name].name),
-      make('span', { class: 'kvc-explain' }, t('tasks')[name].goal));
+      make('span', { class: 'kvc-explain' }, dotted(t('tasks')[name].goal)));
   }
 
   /** Small squares flying out from the middle of the note, each its own way, once. */
@@ -42,7 +42,7 @@ export function makeTheTaskNotes({ t, settings }) {
     showInside(note,
       settings.value('celebrations') && burst(),
       make('div', { class: 'kvc-task-done-head' }, makeIcon('check'), make('strong', {}, t('taskDone'))),
-      make('p', {}, t('tasks')[name].found),
+      make('p', {}, dotted(t('tasks')[name].found)),
       make('div', { class: 'kvc-choices' },
         make('button', { type: 'button', class: 'kvc-next', onclick: () => { hideTheNote(); goOn(); } }, isLast ? t('taskFinish') : t('taskNextIs', nextTitle)),
         make('button', { type: 'button', class: 'kvc-quiet', onclick: hideTheNote }, t('taskStay'))));

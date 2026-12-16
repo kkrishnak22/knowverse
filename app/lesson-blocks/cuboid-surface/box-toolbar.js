@@ -16,7 +16,7 @@ export const READY_VIEWS = {
   side: { turn: -Math.PI / 2, tilt: 0 },
   below: { turn: -0.4, tilt: -0.75 }, // from underneath: bottom, front and right side showing
 };
-const QUICK_SWITCHES = ['colours', 'seeThrough', 'squares', 'letters', 'areas', 'lengths', 'floor'];
+const QUICK_SWITCHES = ['colours', 'seeThrough', 'squares', 'letters', 'numbers', 'areas', 'lengths', 'floor'];
 // Picks shown up front as small pictures: the colour set as three dots of its colours, the label size as a small and a big A.
 const QUICK_PICKS = { colourSet: COLOUR_SETS, labelSize: ['normal', 'large'] };
 const PICK_HINTS = { colourSet: 'colourSetHints', labelSize: 'labelSizeHints' };

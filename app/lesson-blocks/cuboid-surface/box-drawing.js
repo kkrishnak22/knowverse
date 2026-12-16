@@ -54,7 +54,11 @@ function drawAFace(face, box, looks) {
   const hasRoomForWords = roomInside(face.places) > ROOM_FOR_AREA_WORDS; // a face seen nearly edge-on has none
   const areaWords = box.showAreas && !face.isBehind && face.sides && hasRoomForWords ? `${Math.round(areaOfFace(face, box.size))} cm²` : '';
   const grow = face.isPulledOut ? 1 + (box.pulledOut?.amount || 0) * 1.6 : 1; // a counted face's number grows as it lifts
-  const words = (label || areaWords) && makeDrawingPiece('text', { x: centre.x, y: centre.y, class: `kvc-face-label ${label ? '' : 'is-area'}`, style: `--grow: ${grow.toFixed(2)}` }, label || areaWords);
+  const number = box.showNumbers === false ? '' : label; // the "Numbers" switch hides what a task wrote on the face
+  const words = [
+    number && makeDrawingPiece('text', { x: centre.x, y: centre.y - (areaWords ? 10 : 0), class: 'kvc-face-label', style: `--grow: ${grow.toFixed(2)}` }, number),
+    areaWords && makeDrawingPiece('text', { x: centre.x, y: centre.y + (number ? 12 : 0), class: 'kvc-face-label is-area' }, areaWords),
+  ];
   // a face that can be tapped wears a dashed line just inside its edges (the edges are drawn over its own outline)
   const tapLine = tappable && !look.includes('is-counted') && makeDrawingPiece('polygon', {
     points: asPointsList(face.places.map((place) => ({ x: centre.x + (place.x - centre.x) * 0.84, y: centre.y + (place.y - centre.y) * 0.84 }))),
@@ -184,7 +188,7 @@ function drawUnrolledWalls(area, box, looks) {
     });
     const fold = index > 0 && makeDrawingPiece('line', { x1: wx, y1: originY, x2: wx, y2: originY + stripH, class: 'kvc-wall-fold' });
     const side = makeDrawingPiece('text', { x: wx + ww / 2, y: originY - 14, class: 'kvc-side-letter' }, `${wall.sideLetter} = ${wall.width}`);
-    const badge = label && makeDrawingPiece('text', { x: wx + ww / 2, y: originY + stripH / 2, class: 'kvc-face-label' }, label);
+    const badge = label && box.showNumbers !== false && makeDrawingPiece('text', { x: wx + ww / 2, y: originY + stripH / 2, class: 'kvc-face-label' }, label);
     return [rect, fold, side, badge];
   });
 
