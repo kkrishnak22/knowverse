@@ -2,6 +2,8 @@
 // playable: zoom in and out (also Ctrl + mouse wheel, or pinching a touchpad), "Move" (dragging
 // then slides the box round the space instead of turning it), and "Centre" (back to the middle
 // at the usual size). A plain mouse wheel still scrolls the page, so reading is never hijacked.
+// On a phone the bar is far below the box, so a small "bigger / smaller" pair also sits in the
+// box's own corner (`cornerZoom`), shown only there.
 
 import { make, makeIcon } from '../../shared/page-pieces.js';
 import { switchLook, setSetting, setHoverText } from '../../shared/browser-words.js';
@@ -36,6 +38,9 @@ export function makeTheStageControls({ t, picture, box, redraw }) {
     return piece;
   };
   const moveButton = button('grip', t('stageMove'), () => moveMode(!isMoving));
+  const cornerZoom = make('div', { class: 'kvc-corner-zoom', role: 'group', 'aria-label': t('stageLabel') },
+    button('plus', t('stageZoomIn'), () => zoomBy(ZOOM_STEP)),
+    button('minus', t('stageZoomOut'), () => zoomBy(1 / ZOOM_STEP)));
   setSetting(moveButton, 'aria-pressed', 'false');
   const controls = make('div', { class: 'kvc-tool-group kvc-stage-controls', role: 'group', 'aria-label': t('stageLabel') },
     button('plus', t('stageZoomIn'), () => zoomBy(ZOOM_STEP)),
@@ -62,5 +67,5 @@ export function makeTheStageControls({ t, picture, box, redraw }) {
     },
   });
 
-  return { controls, isMoving: () => isMoving, slideBy, stop: stopWatchingTheWheel };
+  return { controls, cornerZoom, isMoving: () => isMoving, slideBy, stop: stopWatchingTheWheel };
 }

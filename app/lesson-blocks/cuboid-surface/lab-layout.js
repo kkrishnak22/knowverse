@@ -53,7 +53,7 @@ export function layTheLabOut(t, parts) {
   // "Turn it for me", beside the line over the box while the next part is at the back (any task)
   parts.stageTurnButton = make('button', { type: 'button', class: 'kvc-stage-turn', onclick: () => parts.turnToTheNextPart?.() }, makeIcon('orbit'), make('span', {}, t('turnItForMe')));
   parts.stageArea = make('div', { class: 'kvc-stage', 'aria-label': t('dragHint') },
-    make('div', { class: 'kvc-canvas' }, parts.picture, parts.pullOut.note, parts.hand.hand));
+    make('div', { class: 'kvc-canvas' }, parts.picture, parts.pullOut.note, parts.hand.hand), parts.stage.cornerZoom);
   const spaceTop = make('div', { class: 'kvc-space-top' },
     make('div', { class: 'kvc-stage-message', 'aria-live': 'polite' }, parts.stageMessage, parts.stageChoices, parts.stageTurnButton), parts.notes.note);
   const dock = make('div', { class: 'kvc-dock' }, parts.toolbar.toolbar);

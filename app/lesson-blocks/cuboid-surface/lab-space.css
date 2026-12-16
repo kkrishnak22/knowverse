@@ -124,6 +124,10 @@
 .kvc-sidebar-tab.is-shown { opacity: 1; visibility: visible; transition: opacity 0.2s var(--ease), visibility 0s; }
 .kvc-sidebar-tab .ico { width: 16px; height: 16px; color: var(--accent); }
 
+/* the "bigger / smaller" pair in the box's corner: only on a phone (see below) */
+.kvc-corner-zoom { position: absolute; top: 8px; right: 8px; z-index: 2; display: none; flex-direction: column; gap: 6px; }
+.kvc-corner-zoom .kvc-stage-button { width: 40px; height: 40px; border-radius: 50%; }
+
 /* ---------- a narrow lab (a phone): rail as a row, the box, then the lesson ---------- */
 @container box-lab (max-width: 899px) {
   .kvc-top-bar { grid-template-columns: 1fr auto; }
@@ -145,8 +149,17 @@
   .kvc-sidebar, .kvc-sidebar:not(.is-open) { width: auto; opacity: 1; visibility: visible; border-left: 0; border-top: 1px solid var(--line); }
   .kvc-sidebar-body, .kvc-sidebar-foot { width: auto; }
   .kvc-sidebar-fold, .kvc-sidebar-tab, .kvc-sidebar-tab.is-shown { visibility: hidden; opacity: 0; }
-  /* a phone's drawer is as wide as the box space, so the line over the box waits behind it */
-  .kvc-space:has(.kvc-drawer.is-open) .kvc-space-top { left: auto; width: auto; }
+  /* A phone's open drawer takes its own place under the rail and pushes the box down, so it never
+     lies over the box: what you change (box size, paper, look) shows on the box right under it.
+     The line over the box steps aside until the drawer closes, so the box still fits on screen. */
+  .kvc-drawer { position: relative; top: auto; left: auto; order: -2; width: auto; max-height: 0; margin: 0 12px -8px; padding-bottom: 0; overflow: hidden; transform: none;
+    transition: max-height 0.3s var(--ease), margin 0.3s var(--ease), padding 0.3s var(--ease), opacity 0.2s var(--ease), visibility 0s 0.3s; }
+  .kvc-drawer.is-open { max-height: 36vh; margin-bottom: 0; padding-bottom: 14px; overflow-y: auto;
+    transition: max-height 0.3s var(--ease), margin 0.3s var(--ease), padding 0.3s var(--ease), opacity 0.2s var(--ease), visibility 0s; }
+  .kvc-space:has(.kvc-drawer.is-open) .kvc-space-top { position: absolute; visibility: hidden; }
+  .kvc-space:has(.kvc-drawer.is-open) .kvc-stage { height: max(240px, 34vh); }
+  /* bigger / smaller right on the box's corner, since the view bar is below the screen */
+  .kvc-corner-zoom { display: flex; }
 }
 
 /* ---------- Big view and Full screen: the lab fills the window ---------- */
