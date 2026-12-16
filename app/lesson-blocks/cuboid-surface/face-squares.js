@@ -3,6 +3,7 @@
 // as they sit in the picture, so the squares turn and open with the box.
 
 import { makeDrawingPiece } from '../../shared/page-pieces.js';
+import { squaresOfAFace } from './explain-the-area.js';
 
 const TOO_MANY_TO_DRAW = 24; // past this many squares along a side the lines blur into a grey patch
 
@@ -35,3 +36,28 @@ export function drawTheSquaresOn(face, size) {
 
 /** How many 1 cm squares cover this face. */
 export const squaresOn = (face, size) => face.sides.reduce((product, letter) => product * size[letter], 1);
+
+/** A point at this share along the face's first side (u) and second side (v). */
+function pointOn([p0, p1, p2, p3], u, v) {
+  const mix = (key) => (1 - u) * (1 - v) * p0[key] + u * (1 - v) * p1[key] + u * v * p2[key] + (1 - u) * v * p3[key];
+  return { x: mix('x'), y: mix('y') };
+}
+
+/** The squares on a face, each a tile with its count in it, grown as far as `grown[count]` (0 to 1) says. */
+export function drawTheTiles(face, size, grown) {
+  const { along, rows, rowRunsAlongTheFirstSide } = squaresOfAFace(face, size);
+  if (!Number.isInteger(along) || !Number.isInteger(rows)) return [];
+  // u runs along the face's first side, v along its second: a row runs along whichever the book names first
+  const spotAt = (row, place) => (rowRunsAlongTheFirstSide ? pointOn(face.places, place / along, row / rows) : pointOn(face.places, row / rows, place / along));
+  const tiles = [];
+  for (let count = 0; count < Math.min(grown.length, along * rows); count += 1) {
+    if (grown[count] <= 0) continue;
+    const [row, place] = [Math.floor(count / along), count % along];
+    const middle = spotAt(row + 0.5, place + 0.5);
+    const growFromTheMiddle = (spot) => ({ x: middle.x + (spot.x - middle.x) * (0.5 + grown[count] / 2), y: middle.y + (spot.y - middle.y) * (0.5 + grown[count] / 2) });
+    const corners = [[row, place], [row + 1, place], [row + 1, place + 1], [row, place + 1]].map(([down, across]) => growFromTheMiddle(spotAt(down, across)));
+    tiles.push(makeDrawingPiece('polygon', { points: corners.map((spot) => `${spot.x},${spot.y}`).join(' '), class: 'kvc-area-tile', style: `opacity: ${grown[count]}` }),
+      makeDrawingPiece('text', { x: middle.x, y: middle.y, class: 'kvc-area-tile-count', style: `opacity: ${grown[count]}` }, String(count + 1)));
+  }
+  return tiles;
+}

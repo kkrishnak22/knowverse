@@ -20,7 +20,8 @@ export function sayOverTheBox(lab, words) {
 
 /** What the box waits for, said over it: the task's own words, or words made from its next move. */
 export function wordsOverTheBox(t, step, task) {
-  if (task?.waitingFor) return task.waitingFor();
+  const ownWords = task?.waitingFor?.();
+  if (ownWords) return ownWords; // the task's own words, else words made from its next move
   const move = task?.nextMove?.();
   if (!move) return task?.saysWhenStill?.() || null; // nothing to tap or turn: what was just finished, if anything
   if (move.kind === 'drag') return t('stageTurnIt', t('dragWays')[move.way || 'right']);

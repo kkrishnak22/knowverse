@@ -11,7 +11,7 @@
 import { makeDrawingPiece, showInside } from '../../shared/page-pieces.js';
 import { EDGES, CORNER_LETTERS, cornersOfTheBox, unrolledFourWalls, areaOfFace } from './box-shape.js';
 import { placeTheFaces, placeTheEdge, middleAndReach } from './box-camera.js';
-import { drawTheSquaresOn } from './face-squares.js';
+import { drawTheSquaresOn, drawTheTiles } from './face-squares.js';
 import { drawTheFloor } from './floor-grid.js';
 
 export { PICTURE_WIDTH, PICTURE_HEIGHT } from './box-camera.js';
@@ -42,7 +42,7 @@ function roomInside(places) {
 }
 
 function drawAFace(face, box, looks) {
-  const { look = '', label = '', tappable = false } = looks.face?.(face) || {};
+  const { look = '', label = '', tappable = false, tiles = null } = looks.face?.(face) || {};
   const shape = makeDrawingPiece('polygon', {
     points: asPointsList(face.places),
     class: `kvc-face kvc-${face.twins} kvc-face-${face.id} ${face.isBehind ? 'is-behind' : ''} ${face.isPulledOut ? 'is-pulled-out' : ''} ${look} ${tappable ? 'can-tap' : ''} ${justTappedLook(box, `face:${face.id}`)}`,
@@ -54,7 +54,7 @@ function drawAFace(face, box, looks) {
   const hasRoomForWords = roomInside(face.places) > ROOM_FOR_AREA_WORDS; // a face seen nearly edge-on has none
   const areaWords = box.showAreas && !face.isBehind && face.sides && hasRoomForWords ? `${Math.round(areaOfFace(face, box.size))} cm²` : '';
   const grow = face.isPulledOut ? 1 + (box.pulledOut?.amount || 0) * 1.6 : 1; // a counted face's number grows as it lifts
-  const number = box.showNumbers === false ? '' : label; // the "Numbers" switch hides what a task wrote on the face
+  const number = box.showNumbers === false || tiles ? '' : label; // the "Numbers" switch hides what a task wrote on the face; squares being counted say their own numbers
   const words = [
     number && makeDrawingPiece('text', { x: centre.x, y: centre.y - (areaWords ? 10 : 0), class: 'kvc-face-label', style: `--grow: ${grow.toFixed(2)}` }, number),
     areaWords && makeDrawingPiece('text', { x: centre.x, y: centre.y + (number ? 12 : 0), class: 'kvc-face-label is-area' }, areaWords),
@@ -64,7 +64,7 @@ function drawAFace(face, box, looks) {
     points: asPointsList(face.places.map((place) => ({ x: centre.x + (place.x - centre.x) * 0.84, y: centre.y + (place.y - centre.y) * 0.84 }))),
     class: 'kvc-tap-outline', 'aria-hidden': 'true',
   });
-  return [shape, tapLine, squares, words];
+  return [shape, tapLine, squares, tiles ? drawTheTiles(face, box.size, tiles) : [], words];
 }
 
 /** The letters l, b and h on two sides of a face of the opened net, the way the book labels them. */

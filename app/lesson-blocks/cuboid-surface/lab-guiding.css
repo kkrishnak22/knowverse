@@ -176,3 +176,7 @@
 .kvc-tally-line.is-corners { --ok: var(--kvc-counted-corners); }
 .kvc-tally-line.is-edges { --ok: var(--kvc-counted-edges); }
 .kvc-tally-line:is(.is-faces, .is-corners, .is-edges) .kvc-tally-bar::after { background: var(--ok); }
+
+/* the 1 cm squares that fill a face of the net, one by one, to show why its area is l × b */
+.kvc-area-tile { fill: color-mix(in srgb, var(--face-colour, var(--accent)) 30%, color-mix(in srgb, white 10%, transparent)); stroke: color-mix(in srgb, white 70%, transparent); stroke-width: 1.2; pointer-events: none; }
+.kvc-area-tile-count { fill: var(--text); font: 700 11px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: var(--bg); stroke-width: 2.5px; }

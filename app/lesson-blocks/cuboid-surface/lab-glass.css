@@ -1,0 +1,50 @@
+/* Box Lab as frosted glass, top to bottom. The lab sits on a deep backdrop with soft glows of its
+   own colours (periwinkle, violet, pink), and every bar, column, drawer and card over it is
+   see-through and blurred, so the whole lab feels like one calm space around the box rather than
+   panels stuck side by side. Loaded after the lab's other styles so it can set their surfaces. */
+
+.kvc {
+  --pane: color-mix(in srgb, var(--bg-2) 42%, transparent);
+  --pane-strong: color-mix(in srgb, var(--bg-2) 62%, transparent);
+  --pane-line: color-mix(in srgb, white 11%, transparent);
+  --pane-blur: blur(20px) saturate(160%);
+  background:
+    radial-gradient(55% 45% at 12% 8%, color-mix(in srgb, #8ea6ff 22%, transparent), transparent 65%),
+    radial-gradient(45% 45% at 88% 18%, color-mix(in srgb, #f472b6 14%, transparent), transparent 65%),
+    radial-gradient(60% 55% at 55% 100%, color-mix(in srgb, #a78bfa 18%, transparent), transparent 65%),
+    #0a0e19;
+  border-color: var(--pane-line);
+}
+.kvc.fills-the-window, .kvc.is-whole-screen { background:
+    radial-gradient(55% 45% at 12% 8%, color-mix(in srgb, #8ea6ff 22%, transparent), transparent 65%),
+    radial-gradient(45% 45% at 88% 18%, color-mix(in srgb, #f472b6 14%, transparent), transparent 65%),
+    radial-gradient(60% 55% at 55% 100%, color-mix(in srgb, #a78bfa 18%, transparent), transparent 65%),
+    #0a0e19; }
+.kvc.fills-the-window::backdrop { background: #0a0e19; }
+
+/* the box's space lets the backdrop's glow through */
+.kvc .kvc-space { background: radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%); }
+
+/* every surface over the backdrop is frosted glass */
+.kvc .kvc-top-bar, .kvc .kvc-rail, .kvc .kvc-sidebar, .kvc .kvc-drawer, .kvc .kvc-dock, .kvc .kvc-sidebar-tab,
+.kvc .kvc-options, .kvc .kvc-guide-bubble, .kvc .kvc-overlay .kvc-card {
+  background: var(--pane); border-color: var(--pane-line);
+  -webkit-backdrop-filter: var(--pane-blur); backdrop-filter: var(--pane-blur);
+}
+.kvc .kvc-drawer, .kvc .kvc-options, .kvc .kvc-guide-bubble { background: var(--pane-strong); }
+.kvc .kvc-drawer-head, .kvc .kvc-options-list { background: transparent; }
+.kvc .kvc-top-bar { border-bottom-color: var(--pane-line); }
+.kvc .kvc-rail { border-right-color: var(--pane-line); }
+.kvc .kvc-sidebar { border-left-color: var(--pane-line); }
+.kvc .kvc-overlay { background: color-mix(in srgb, #0a0e19 55%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.kvc .kvc-overlay .kvc-card { padding: 22px; border: 1px solid var(--pane-line); border-radius: 20px; box-shadow: 0 20px 60px color-mix(in srgb, black 40%, transparent); }
+
+/* cards inside the columns are a lighter pane of the same glass */
+.kvc :is(.kvc-task-banner, .kvc-say, .kvc-question, .kvc-meter, .kvc-hint-inner) {
+  background: color-mix(in srgb, white 4%, transparent); border-color: var(--pane-line);
+}
+.kvc .kvc-task-banner { border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--pane-line)); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.kvc .kvc-choice, .kvc .kvc-tool { background: color-mix(in srgb, white 5%, transparent); border-color: var(--pane-line); }
+.kvc .kvc-choice.is-chosen, .kvc .kvc-tool.is-on { background: color-mix(in srgb, var(--accent) 20%, transparent); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.kvc .kvc-top-bar .kvc-step.is-chosen { background: color-mix(in srgb, white 10%, transparent); }
+.kvc .kvc-say.is-good { background: color-mix(in srgb, var(--ok) 12%, transparent); }

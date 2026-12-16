@@ -1,7 +1,9 @@
 // Step 3 of the cuboid block: the book's scissors. The student cuts along CD, around ADHE and
 // around BCGF by tapping those edges. Tapping one of the five folds explains why it stays. When
 // all seven cuts are made, the box opens flat into the book's net while the view turns to face
-// it, and a slider lets the student fold it back and open it again at their own pace.
+// it, and a slider lets the student fold it back and open it again at their own pace. On the flat
+// net each face can be tapped to fill with 1 cm squares, showing why its area is l × b
+// (explain-the-area.js); the task is done once all six are explained.
 
 import { make, showInside } from '../../shared/page-pieces.js';
 import { setTheValue, valueOf } from '../../shared/browser-words.js';
@@ -9,6 +11,7 @@ import { theUserWantsLessMotion } from '../../shared/screen-words.js';
 import { playOverTime, slowInSlowOut } from '../../shared/motion/change-over-time.js';
 import { CUT_GROUPS, EDGES, FACES } from './box-shape.js';
 import { shortestTurnToSee } from './which-way-to-turn.js';
+import { makeTheAreaExplainer } from './explain-the-area.js';
 
 const OPENING_TIME = 1800; // milliseconds for the whole box to open
 const FACING_THE_NET = { turn: 0, tilt: 0 };
@@ -30,11 +33,13 @@ export function startCuttingOpen({ box, t, redraw, dotted = (words) => words }) 
   const openSlider = make('input', { type: 'range', min: 0, max: 1, step: 0.01, value: 0, 'aria-label': t('howOpen'), oninput: (change) => { stopMoving(); box.opened = Number(valueOf(change.target)); hasBeenOpened ||= box.opened >= 1; redraw(); showTheWords(); } });
 
   const allCut = () => cut.size === ALL_CUTS.length;
+  const isFlat = () => box.opened >= 1;
+  const area = makeTheAreaExplainer({ t, box, redraw: () => { redraw(); sayInTheColumn(); } });
   let hasBeenOpened = false; // the net has lain flat at least once
   let openButton = null; // "Open the box" over the box once every cut is made
 
   const looks = {
-    face: (face) => ({ look: box.opened > 0 ? 'is-coloured' : '', label: box.opened > 0.6 ? `(${face.number})` : '' }),
+    face: (face) => ({ look: box.opened > 0 ? 'is-coloured' : '', label: box.opened > 0.6 ? `(${face.number})` : '', tiles: area.tilesOn(face), tappable: isFlat() }),
     edge: (edge) => {
       if (!edge.isACut) return { look: 'is-fold', tappable: !edge.isBehind };
       if (cut.has(edge.name)) return { look: 'is-cut' };
@@ -45,7 +50,7 @@ export function startCuttingOpen({ box, t, redraw, dotted = (words) => words }) 
   const onlyHiddenCutsAreLeft = () => !allCut() && box.drawn?.edges.filter((edge) => edge.isACut && !cut.has(edge.name)).every((edge) => edge.isBehind);
 
   function whatToSayNow() {
-    if (box.opened >= 1) return t('netMeaning');
+    if (isFlat()) return `${t('netMeaning')} ${area.words()}`;
     if (box.opened > 0) return t('opened');
     if (allCut()) return t('allCut');
     if (foldMessage) return foldMessage;
@@ -73,8 +78,15 @@ export function startCuttingOpen({ box, t, redraw, dotted = (words) => words }) 
   const groupRow = (group, place) => make('li', { class: group.edges.every((name) => cut.has(name)) ? 'is-done' : '' },
     make('span', {}, place === 0 ? t('cutAlong', group.name) : t('cutAround', group.name)), ' ', group.edges.map(cutChip));
 
+  let saidInTheColumn = '';
+  function sayInTheColumn() {
+    const words = whatToSayNow();
+    if (words !== saidInTheColumn) showInside(sayLine, dotted((saidInTheColumn = words)));
+  }
+
   function showTheWords() {
-    showInside(sayLine, dotted(whatToSayNow()));
+    saidInTheColumn = '';
+    sayInTheColumn();
     showInside(panel,
       sayLine,
       make('ul', { class: 'kvc-cuts' }, CUT_GROUPS.map(groupRow)),
@@ -89,6 +101,7 @@ export function startCuttingOpen({ box, t, redraw, dotted = (words) => words }) 
 
   /** The next edge to cut that faces the student, a drag when the rest are at the back, or nothing once all are cut. */
   function nextMove() {
+    if (isFlat()) return area.isBusy() || !area.nextFace() ? null : { kind: 'tap', piece: `face:${area.nextFace().id}` };
     if (allCut() || !box.drawn?.edges) return null;
     const edge = box.drawn.edges.find((one) => one.isACut && !cut.has(one.name) && !one.isBehind);
     if (edge) return { kind: 'tap', piece: `edge:${edge.name}` };
@@ -103,6 +116,7 @@ export function startCuttingOpen({ box, t, redraw, dotted = (words) => words }) 
   }
 
   function whenTapped(pieceKind, name) {
+    if (pieceKind === 'face' && isFlat()) return area.whenAFaceIsTapped(name);
     if (pieceKind !== 'edge') return;
     const edge = EDGES.find((one) => one.name === name);
     foldMessage = edge.isACut ? '' : t('keepFold', name, faceThatSwingsAround(edge).name);
@@ -117,13 +131,14 @@ export function startCuttingOpen({ box, t, redraw, dotted = (words) => words }) 
     looks,
     whenTapped,
     whenShown: () => { box.opened = Number(valueOf(openSlider)); showTheWords(); },
-    whenTurned: () => showInside(sayLine, dotted(whatToSayNow())),
+    whenTurned: sayInTheColumn,
+    waitingFor: () => (isFlat() ? area.words() : null),
     nextMove,
     hints,
-    progress: () => (cut.size + (hasBeenOpened ? 3 : 0)) / (ALL_CUTS.length + 3),
-    tallyOverTheBox: () => ({ count: cut.size, of: ALL_CUTS.length, what: 'cut' }),
+    progress: () => (cut.size + (hasBeenOpened ? 3 : 0) + area.explainedCount()) / (ALL_CUTS.length + 3 + FACES.length),
+    tallyOverTheBox: () => (isFlat() ? { count: area.explainedCount(), of: FACES.length, what: 'area' } : { count: cut.size, of: ALL_CUTS.length, what: 'cut' }),
     saysWhenStill: () => (allCut() && box.opened < 1 ? t('stageAllCut', ALL_CUTS.length) : null),
     choicesOverTheBox: () => (allCut() && box.opened < 1 ? (openButton ||= make('button', { type: 'button', class: 'kvc-next kvc-go-on', onclick: () => openOrFold(1) }, t('openIt'))) : null),
-    stop: () => stopMoving(),
+    stop: () => { stopMoving(); area.stop(); },
   };
 }

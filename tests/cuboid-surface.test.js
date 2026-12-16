@@ -324,3 +324,23 @@ test('the prediction asks about a different box than the one drawn, so its answe
     assert.notDeepEqual({ l: asked.l, b: asked.b, h: asked.h }, drawn);
   }
 });
+
+test('filling a face of the net with squares: one square, then its row, then row by row, ending at l × b', async () => {
+  const { squaresOfAFace, whenEachSquareAppears } = await import('../app/lesson-blocks/cuboid-surface/explain-the-area.js');
+  for (const face of FACES) {
+    const squares = squaresOfAFace(face, BOOK_BOX);
+    assert.equal(squares.along * squares.rows, areaOfFace(face, BOOK_BOX), `${face.id}: the squares cover its area`);
+    const times = whenEachSquareAppears(squares);
+    assert.equal(times.length, squares.along * squares.rows);
+    assert.ok(times.every((time, place) => place === 0 || time >= times[place - 1]), `${face.id}: squares never appear out of order`);
+    assert.ok(times[1] === undefined || times[1] > 0, `${face.id}: the first square appears alone`);
+    if (squares.rows > 1) assert.equal(times[squares.along], times[2 * squares.along - 1], `${face.id}: the second row appears all at once`);
+  }
+  const top = squaresOfAFace(FACES.find((face) => face.id === 'top'), BOOK_BOX);
+  assert.deepEqual([top.along, top.alongLetter, top.rows, top.rowsLetter], [5, 'l', 3, 'b'], 'the top is 5 along l, in 3 rows along b');
+  const book = { top: 'l × b', bottom: 'l × b', front: 'l × h', back: 'l × h', left: 'b × h', right: 'b × h' };
+  for (const face of FACES) {
+    const { alongLetter, rowsLetter } = squaresOfAFace(face, BOOK_BOX);
+    assert.equal(`${alongLetter} × ${rowsLetter}`, book[face.id], `${face.id}: rows follow the book's order`);
+  }
+});
