@@ -1,0 +1,106 @@
+/* Real-World Cuboid & Net Variety Studio (```kv-cuboid-apps) */
+
+.kva {
+  --kva-top-bottom: #a78bfa;
+  --kva-front-back: #2dd4bf;
+  --kva-left-right: #fbbf24;
+  --kva-paper: #cbd5e1;
+  --kva-cut: #f87171;
+  --kva-water: #38bdf8;
+  margin: 1.2em 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  overflow: hidden;
+}
+
+.kva-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line); }
+.kva-tab {
+  min-height: 40px; padding: 8px 14px; border-radius: var(--radius); border: 1px solid var(--line);
+  background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; transition: var(--t-ui);
+}
+.kva-tab:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.kva-tab.is-chosen { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); }
+
+.kva-body { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
+@media (max-width: 760px) { .kva-body { grid-template-columns: 1fr; } }
+
+.kva-picture-side { display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+@media (max-width: 760px) { .kva-picture-side { border-right: 0; border-bottom: 1px solid var(--line); } }
+.kva-picture { display: block; width: 100%; height: auto; aspect-ratio: 560 / 440; cursor: grab; user-select: none; }
+.kva-picture:active { cursor: grabbing; }
+.kva-picture-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px 10px; }
+.kva-explain { color: color-mix(in srgb, var(--text) 68%, transparent); font-size: 0.9em; }
+
+.kva-words { padding: 14px 18px 18px; display: grid; gap: 10px; align-content: start; }
+.kva-intro { margin: 0; line-height: 1.55; }
+.kva-subhead { font-size: 0.9em; color: var(--text-2); font-weight: 600; }
+
+.kva-sliders { display: grid; gap: 6px; }
+.kva-slider { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 4.4em; align-items: center; gap: 8px; }
+.kva-slider-name { font-size: 0.9em; color: var(--text-2); }
+.kva-slider input { width: 100%; min-height: 32px; accent-color: var(--accent); cursor: pointer; }
+.kva-readout { font-family: var(--mono); font-size: 0.88em; text-align: right; }
+
+.kva-check { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; font-size: 0.94em; }
+.kva-check input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+.kva-output { display: grid; gap: 10px; }
+.kva-deriv { display: grid; gap: 8px; }
+.kva-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.kva-pill {
+  min-height: 36px; padding: 6px 11px; border-radius: var(--radius); border: 1px solid var(--line);
+  background: transparent; color: var(--text-2); font: inherit; font-size: 0.86em; font-weight: 600;
+  cursor: pointer; transition: var(--t-ui);
+}
+.kva-pill:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--text); }
+.kva-pill.is-chosen { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); color: var(--text); }
+
+.kva-formula-card {
+  margin: 0; padding: 11px 13px; border-radius: var(--radius); border: 1px solid var(--line-2);
+  background: color-mix(in srgb, var(--bg-2) 70%, transparent); display: grid; gap: 5px;
+}
+.kva-formula-template { font-family: var(--mono); font-weight: 600; color: var(--accent); font-size: 0.94em; }
+.kva-formula-sub { font-family: var(--mono); font-size: 0.9em; color: var(--text); line-height: 1.5; }
+
+.kva-step-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.kva-quiet, .kva-next {
+  min-height: 40px; min-width: 44px; padding: 8px 14px; border-radius: var(--radius);
+  font: inherit; cursor: pointer; transition: var(--t-ui); border: 1px solid var(--line);
+}
+.kva-quiet { background: transparent; color: var(--text); font-size: 0.9em; }
+.kva-quiet:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.kva-quiet:disabled { opacity: 0.4; cursor: default; }
+.kva-next { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+
+.kva-say { margin: 0; padding: 10px 12px; border-radius: var(--radius); border-left: 3px solid var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); line-height: 1.5; }
+
+/* ---------- SVG scene ---------- */
+
+.kva-face { stroke: var(--kva-paper); stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.2s, fill-opacity 0.2s; }
+.kva-face.kva-top-bottom { fill: color-mix(in srgb, var(--kva-top-bottom) 34%, transparent); stroke: var(--kva-top-bottom); }
+.kva-face.kva-front-back { fill: color-mix(in srgb, var(--kva-front-back) 30%, transparent); stroke: var(--kva-front-back); }
+.kva-face.kva-left-right { fill: color-mix(in srgb, var(--kva-left-right) 30%, transparent); stroke: var(--kva-left-right); }
+.kva-face.is-behind { fill-opacity: 0.25; stroke-dasharray: 5 5; stroke-opacity: 0.5; }
+.kva-face.is-skipped { fill: color-mix(in srgb, var(--kva-paper) 5%, transparent); stroke: var(--kva-paper); stroke-opacity: 0.3; }
+.kva-face.is-glass { fill-opacity: 0.28; }
+.kva-face.is-net { fill-opacity: 0.72; }
+
+.kva-cutout { fill: color-mix(in srgb, var(--bg) 78%, transparent); stroke: var(--kva-cut); stroke-width: 2; stroke-dasharray: 5 3; }
+.kva-water { fill: color-mix(in srgb, var(--kva-water) 36%, transparent); stroke: var(--kva-water); stroke-width: 1.2; }
+.kva-water.is-surface { fill: color-mix(in srgb, var(--kva-water) 55%, transparent); }
+
+.kva-brick { stroke: var(--bg); stroke-width: 1; stroke-linejoin: round; }
+.kva-brick.kva-top-bottom { fill: color-mix(in srgb, var(--kva-top-bottom) 70%, var(--bg)); }
+.kva-brick.kva-front-back { fill: color-mix(in srgb, var(--kva-front-back) 65%, var(--bg)); }
+.kva-brick.kva-left-right { fill: color-mix(in srgb, var(--kva-left-right) 65%, var(--bg)); }
+
+.kva-edge { stroke: var(--kva-paper); stroke-width: 1.6; stroke-opacity: 0.65; stroke-linecap: round; }
+.kva-crate-edge { stroke: var(--kva-paper); stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: 0.55; }
+.kva-net-edge { stroke: var(--kva-paper); stroke-width: 2.2; stroke-linecap: round; }
+.kva-net-edge.is-cut { stroke: var(--kva-cut); stroke-dasharray: 5 4; stroke-width: 2.6; }
+.kva-net-edge.is-behind { stroke-opacity: 0.45; }
+
+.kva-dim, .kva-face-label { pointer-events: none; text-anchor: middle; dominant-baseline: central; font-family: var(--sans); }
+.kva-dim { fill: var(--text); font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+.kva-face-label { fill: var(--text); font-size: 12px; font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }

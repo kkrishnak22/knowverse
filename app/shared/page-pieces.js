@@ -64,6 +64,11 @@ export function showInside(piece, ...things) {
 /** Take everything out of a piece. */
 export const emptyOut = (piece) => showInside(piece);
 
+/** Add things at the end of a piece, after what it already shows. */
+export const addAtTheEnd = (piece, ...things) => piece.append(...asPieces(things));
+/** Put things inside a piece, before what is already there. */
+export const addAtTheStart = (piece, ...things) => piece.prepend(...asPieces(things));
+
 // ---------- icons ----------
 
 const stroke = (shape) => `<path d="${shape}"/>`;
@@ -74,6 +79,7 @@ const drawing = (inner) =>
 export const ICON_DRAWINGS = {
   graph: drawing('<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/>' + stroke('M8.3 7l7.3.7M7.2 8.2l3.7 7.6M16.8 10.2l-3.6 5.6')),
   book: drawing(stroke('M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z') + stroke('M4 20.5A2.5 2.5 0 0 0 6.5 21H20') + stroke('M9 8h7M9 12h5')),
+  palette: drawing(stroke('M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z') + '<circle cx="7.5" cy="10.5" r="1.3"/><circle cx="10.5" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/>'),
   sparkles: drawing(stroke('M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z') + stroke('M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z')),
   search: drawing('<circle cx="11" cy="11" r="6.5"/>' + stroke('M20 20l-4.2-4.2')),
   settings: drawing('<circle cx="12" cy="12" r="3"/>' + stroke('M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')),

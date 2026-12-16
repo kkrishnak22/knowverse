@@ -24,6 +24,7 @@ const CONTENT = new Set([
   'app/lesson-blocks/rover-game/game-words.js',
   'app/learn/learn-page-words.js',
   'app/learn/story-films/film-scripts.js',
+  'app/lesson-blocks/cuboid-surface/cuboid-words.js',
 ]);
 
 // Too big already on 2026-12-06. Shrink these when you work in them; never add to this list.

@@ -1,0 +1,46 @@
+/* The colour sets of Box Lab (Options → Colour set, and the swatches under the box). Each set gives
+   every face its own colour (before the twins are found) and one colour per twin pair (after).
+   A set's class works on the lab and on its own swatch button, so each swatch shows its colours.
+   "Easy to tell apart" uses Okabe and Ito's colours, made to stay apart for colour-blind eyes. */
+
+.colours-bright {
+  --kvc-own-top: #c4b5fd; --kvc-own-bottom: #f0abfc; --kvc-own-front: #5eead4; --kvc-own-back: #7dd3fc; --kvc-own-left: #fcd34d; --kvc-own-right: #fdba74;
+  --kvc-top-bottom: #a78bfa; --kvc-front-back: #2dd4bf; --kvc-left-right: #fbbf24;
+}
+.colours-soft {
+  --kvc-own-top: #ddd6fe; --kvc-own-bottom: #fbcfe8; --kvc-own-front: #a7f3d0; --kvc-own-back: #bae6fd; --kvc-own-left: #fde68a; --kvc-own-right: #fed7aa;
+  --kvc-top-bottom: #c4b5fd; --kvc-front-back: #99f6e4; --kvc-left-right: #fde68a;
+}
+.colours-safe {
+  --kvc-own-top: #e69f00; --kvc-own-bottom: #f0e442; --kvc-own-front: #56b4e9; --kvc-own-back: #0072b2; --kvc-own-left: #009e73; --kvc-own-right: #cc79a7;
+  --kvc-top-bottom: #e69f00; --kvc-front-back: #56b4e9; --kvc-left-right: #cc79a7;
+}
+.colours-ocean {
+  --kvc-own-top: #7dd3fc; --kvc-own-bottom: #38bdf8; --kvc-own-front: #5eead4; --kvc-own-back: #2dd4bf; --kvc-own-left: #a5b4fc; --kvc-own-right: #818cf8;
+  --kvc-top-bottom: #38bdf8; --kvc-front-back: #2dd4bf; --kvc-left-right: #818cf8;
+}
+.colours-sunset {
+  --kvc-own-top: #fca5a5; --kvc-own-bottom: #f87171; --kvc-own-front: #fdba74; --kvc-own-back: #fb923c; --kvc-own-left: #fde047; --kvc-own-right: #f9a8d4;
+  --kvc-top-bottom: #f87171; --kvc-front-back: #fb923c; --kvc-left-right: #facc15;
+}
+.colours-forest {
+  --kvc-own-top: #86efac; --kvc-own-bottom: #4ade80; --kvc-own-front: #bef264; --kvc-own-back: #a3e635; --kvc-own-left: #e7d3a8; --kvc-own-right: #d6b98c;
+  --kvc-top-bottom: #4ade80; --kvc-front-back: #a3e635; --kvc-left-right: #d4b483;
+}
+.colours-candy {
+  --kvc-own-top: #f9a8d4; --kvc-own-bottom: #f472b6; --kvc-own-front: #c4b5fd; --kvc-own-back: #a78bfa; --kvc-own-left: #99f6e4; --kvc-own-right: #5eead4;
+  --kvc-top-bottom: #f472b6; --kvc-front-back: #a78bfa; --kvc-left-right: #2dd4bf;
+}
+.colours-chalk {
+  --kvc-own-top: #f8fafc; --kvc-own-bottom: #e2e8f0; --kvc-own-front: #fef9c3; --kvc-own-back: #fde68a; --kvc-own-left: #bae6fd; --kvc-own-right: #fbcfe8;
+  --kvc-top-bottom: #f1f5f9; --kvc-front-back: #fde68a; --kvc-left-right: #bae6fd;
+}
+.colours-mono {
+  --kvc-own-top: #f4f4f5; --kvc-own-bottom: #d4d4d8; --kvc-own-front: #a1a1aa; --kvc-own-back: #71717a; --kvc-own-left: #e4e4e7; --kvc-own-right: #52525b;
+  --kvc-top-bottom: #e4e4e7; --kvc-front-back: #a1a1aa; --kvc-left-right: #71717a;
+}
+
+/* the swatch: three dots of the set's pair colours */
+.kvc-pick-dot:nth-child(1) { background: var(--kvc-top-bottom); }
+.kvc-pick-dot:nth-child(2) { background: var(--kvc-front-back); }
+.kvc-pick-dot:nth-child(3) { background: var(--kvc-left-right); }

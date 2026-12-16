@@ -176,9 +176,7 @@ function run() {
   });
   if (blockers.length) add('fail', 'ui.invisible-blocker', `${blockers.length} invisible layer${blockers.length > 1 ? 's cover' : ' covers'} the page and catch${blockers.length > 1 ? '' : 'es'} clicks`, blockers);
 
-  // Words: a count and its word agree ("1 category", not "1 categories").
-  const plural = [...document.body.innerText.matchAll(/(?<![\d.,])1 (notes|links|categories|universes|lessons|commands|drafts|runs|lines|steps|words|missions|squares|items|results)\b/g)].map((m) => m[0]);
-  if (plural.length) out.push({ level: 'warn', rule: 'copy.plural', what: `A count does not match its word: ${[...new Set(plural)].join(', ')}`, where: [] });
+  checkTheWords(add, out);
 
   // Accessibility basics (WCAG 2.2 AA).
   const interactive = [...document.querySelectorAll('button, a[href], [role="button"], input:not([type="hidden"]), select, textarea')]
@@ -228,6 +226,20 @@ function run() {
 const listeners = new Set();
 
 /** Be told about every audit that is not quiet (the dev panel lists the findings). Returns an unsubscribe. */
+/** Words on screen: a count and its word agree, and no word is missing. */
+function checkTheWords(add, out) {
+  // a count and its word agree ("1 category", not "1 categories")
+  const plural = [...document.body.innerText.matchAll(/(?<![\d.,])1 (notes|links|categories|universes|lessons|commands|drafts|runs|lines|steps|words|missions|squares|items|results)\b/g)].map((m) => m[0]);
+  if (plural.length) out.push({ level: 'warn', rule: 'copy.plural', what: `A count does not match its word: ${[...new Set(plural)].join(', ')}`, where: [] });
+  checkForMissingWords(add);
+}
+
+/** A missing word never reaches the screen ("Drag undefined", "NaN cm²", "[object Object]"). */
+function checkForMissingWords(add) {
+  const broken = [...document.querySelectorAll('body *:not(script):not(style):not(code):not(pre)')].filter((el) => !el.closest('[data-devtools]') && [...el.childNodes].some((n) => n.nodeType === 3 && /\b(undefined|NaN|null)\b|\[object /.test(n.textContent)));
+  if (broken.length) add('fail', 'copy.missing-word', `${broken.length} place${broken.length > 1 ? 's show' : ' shows'} a missing word (undefined, NaN, null)`, broken);
+}
+
 export function onAudit(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);

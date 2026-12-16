@@ -8,6 +8,7 @@ need something new, it belongs here. Files here use only each other.
 | `page-pieces.js` | Building page pieces: `make('button', …)`, icons, messages, windows on top |
 | `browser-words.js` | The browser's words in plain English: clicks, keys, the address, waiting, downloading |
 | `screen-words.js` | The screen's words: frames, sizes, moving things, drawing areas, pointing |
+| `whole-screen-and-sound-words.js` | Filling the whole screen (full screen) and short game sounds |
 | `motion/` | Everything that moves: the one frame loop (`motion/frame-loop.js`), changes over time, timelines, film clocks, map cameras |
 | `graph-drawer/` | The glowing graph of dots and links (home and knowledge graph); start with `graph-drawer/graph.js` |
 | `language.js` | English or Telugish |

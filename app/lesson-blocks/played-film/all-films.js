@@ -10,4 +10,8 @@ export const FILMS = {
     title: { en: 'What is an instance', te: 'Instance ante enti' },
     load: () => import('./films/what-is-an-instance/film.js').then((code) => code.FILM),
   },
+  'surface-area-of-a-cuboid': {
+    title: { en: 'Surface area of a cuboid', te: 'Cuboid surface area' },
+    load: () => import('./films/surface-area-of-a-cuboid/film.js').then((code) => code.FILM),
+  },
 };

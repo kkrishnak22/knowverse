@@ -685,3 +685,11 @@ select.input option { background: var(--bg-2); }
 
 /* Hidden on screen, read by screen readers. */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Smooth morphs (changeSmoothly in whole-screen-and-sound-words.js): a piece glides and resizes from
+   where it was to where it ends up, instead of the old and new pictures fading over each other. */
+/* clicks pass straight through a morph to the page, so a quick second click is never lost */
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-old(*), ::view-transition-new(*) { height: 100%; object-fit: fill; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }

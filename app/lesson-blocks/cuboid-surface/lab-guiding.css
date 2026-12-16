@@ -1,0 +1,117 @@
+/* Box Lab's guidance and tool insides: the line over the box and "Turn it for me", the dotted
+   words, the dashes on parts that can be tapped, the waiting guess, the guide's ? dots and
+   bubble, and what sits inside the drawers (size and paper, taking apart). Where they sit is
+   lab-space.css. */
+
+/* ---------- guiding the student round the box ---------- */
+/* the line over the box saying what it waits for */
+.kvc-stage-message { display: flex; justify-content: center; pointer-events: none; }
+.kvc-stage-message-words {
+  max-width: 100%; padding: 7px 14px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-2)); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  color: var(--text); font-size: 0.9em; font-weight: 600; text-align: center;
+  opacity: 0; transform: translateY(-6px); transition: opacity 0.25s var(--ease), transform 0.3s var(--ease);
+}
+.kvc-stage-message-words.is-shown { opacity: 1; transform: none; }
+
+/* words that can be pressed: face, corner, edge */
+.kvc-term {
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  text-decoration: underline dotted color-mix(in srgb, var(--accent) 80%, transparent); text-decoration-thickness: 2px; text-underline-offset: 3px;
+}
+.kvc-term:hover { color: var(--accent); text-decoration-style: solid; }
+.kvc-term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+/* parts of the box that can be tapped wear dashes */
+.kvc-tap-outline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 6; pointer-events: none; }
+.kvc-edge.can-tap:not(.is-counted) { stroke: var(--accent); stroke-dasharray: 6 5; stroke-width: 2.6; }
+.kvc-corner-ring { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 4; pointer-events: none; }
+
+/* parts lit up after their word was pressed */
+.kvc-face.is-shown-off { fill: color-mix(in srgb, var(--accent) 40%, transparent); stroke: var(--accent); stroke-width: 3; animation: kvc-glow 0.6s var(--ease) 3; }
+.kvc-edge.is-shown-off { stroke: var(--accent); stroke-width: 5; stroke-dasharray: none; animation: kvc-glow 0.6s var(--ease) 3; }
+.kvc-corner.is-shown-off { fill: var(--accent); stroke: var(--accent); animation: kvc-glow 0.6s var(--ease) 3; }
+@keyframes kvc-glow { 50% { opacity: 0.45; } }
+
+/* the guess waits, lit up, until it is made */
+.kvc-guess-area { border-radius: var(--radius-lg); transition: background-color 0.3s, box-shadow 0.3s; }
+.kvc-guess-area.needs-you { padding: 10px; margin: 0 -10px 10px; background: color-mix(in srgb, var(--warn) 9%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--warn) 65%, transparent); animation: kvc-call 1.1s var(--ease) 3; }
+.kvc-guess-area.needs-you .kvc-choice:not(:disabled) { border-color: color-mix(in srgb, var(--warn) 70%, transparent); font-weight: 700; }
+@keyframes kvc-call { 50% { opacity: 0.6; } }
+.kvc-go-on { margin: 4px 0 12px; animation: kvc-call 1.1s var(--ease) 2; }
+.kvc.is-calm .kvc-guess-area, .kvc.is-calm .kvc-go-on, .kvc.is-calm .is-shown-off { animation: none; }
+
+/* ---------- a guide for every part ---------- */
+:where(.has-a-guide) { position: relative; } /* weightless, so a part placed absolutely (the box space) keeps its place */
+.kvc-guide-dot {
+  position: absolute; top: 4px; right: 4px; z-index: 3; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text-2); font: 700 12px var(--sans); cursor: pointer; pointer-events: auto;
+  opacity: 0.7; transition: var(--t-ui);
+}
+.kvc-guide-dot:hover, .kvc-guide-dot:focus-visible { opacity: 1; color: var(--text); border-color: var(--accent); }
+.kvc-space-top > .kvc-guide-dot { position: static; align-self: center; pointer-events: auto; } /* the box space's own "?", by the line over the box */
+.kvc-top-bar > .kvc-guide-dot { top: 50%; right: 6px; transform: translateY(-50%); }
+:is(.kvc.shows-help-dots, .kvc.is-touring) .kvc-top-bar.has-a-guide { padding-right: 34px; }
+.is-being-explained { box-shadow: inset 0 0 0 2px var(--accent); border-radius: var(--radius); }
+
+.kvc-guide-bubble {
+  position: absolute; left: var(--x, 12px); top: var(--y, 60px); z-index: 7; width: min(340px, calc(100% - 24px)); padding: 12px 14px;
+  border-radius: var(--radius-lg); background: var(--bg-2); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: var(--shadow);
+  opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.2s var(--ease), transform 0.25s var(--ease), visibility 0s 0.25s;
+}
+.kvc-guide-bubble.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity 0.2s var(--ease), transform 0.25s var(--ease), visibility 0s; }
+.kvc-guide-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.kvc-guide-head .ico { width: 16px; height: 16px; color: var(--accent); }
+.kvc-guide-count { margin-left: auto; font-size: 0.8em; color: var(--text-3); }
+.kvc-guide-bubble p { margin: 0 0 8px; line-height: 1.5; font-size: 0.92em; }
+.kvc-guide-try { color: var(--text-2); }
+.kvc-guide-bubble .kvc-choices { margin: 4px 0 0; justify-content: flex-end; }
+
+/* ---------- the guide's close button ---------- */
+.kvc-guide-close {
+  display: grid; place-items: center; width: 32px; height: 32px; margin: -6px -8px -6px 0; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--text-2); cursor: pointer; transition: var(--t-ui);
+}
+.kvc-guide-head .kvc-guide-count + .kvc-guide-close { margin-left: 4px; }
+.kvc-guide-head strong + .kvc-guide-close { margin-left: auto; }
+.kvc-guide-close:hover, .kvc-guide-close:focus-visible { background: var(--bg-3, color-mix(in srgb, var(--text) 10%, transparent)); color: var(--text); }
+.kvc-guide-close .ico { color: inherit; }
+
+/* ---------- "Dotted words light up: One at a time | All together" ---------- */
+.kvc-light-up { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 12px; font-size: 0.88em; color: var(--text-2); }
+.kvc-pick-one {
+  min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent;
+  color: var(--text-2); font: inherit; cursor: pointer; transition: var(--t-ui);
+}
+.kvc-pick-one.is-chosen { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+/* ---------- the size and paper card ---------- */
+.kvc-size-row { display: grid; grid-template-columns: 1.2em 1fr 3.4em; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.9em; }
+.kvc-size-row input { width: 100%; min-height: 30px; accent-color: var(--accent); }
+.kvc-size-row .kvc-tally { text-align: right; }
+.kvc-paper-title { margin: 8px 0 4px; font-size: 0.8em; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.kvc-paper-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin-bottom: 6px; font-size: 0.86em; }
+.kvc-paper-row strong { font-family: var(--mono); }
+.kvc-paper-bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
+.kvc-paper-fill { display: block; height: 100%; width: 100%; border-radius: inherit; transform-origin: left; transform: scaleX(var(--share, 1)); transition: transform 0.3s var(--ease); background: var(--kvc-top-bottom); }
+.kvc-paper-row.is-lsa .kvc-paper-fill { background: var(--kvc-front-back); }
+.kvc-paper-row.is-open .kvc-paper-fill { background: var(--kvc-left-right); }
+.kvc-paper-sum { margin: 4px 0 0; font-family: var(--mono); font-size: 0.78em; color: var(--text-2); overflow-wrap: anywhere; }
+
+/* ---------- taking the box apart ---------- */
+.kvc-apart-button { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 8px; }
+.kvc-apart-button .ico { width: 16px; height: 16px; }
+.kvc-apart-slider { display: grid; gap: 4px; font-size: 0.82em; color: var(--text-2); }
+.kvc-apart-slider input { width: 100%; min-height: 30px; accent-color: var(--accent); }
+
+.kvc-stage-message { flex-direction: column; gap: 8px; align-items: center; }
+.kvc-stage-turn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 14px; border-radius: 999px; pointer-events: auto;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--bg); font: 700 0.85em var(--sans); cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent);
+  opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity 0.25s var(--ease), transform 0.3s var(--ease), visibility 0.25s;
+}
+.kvc-stage-turn.is-shown { opacity: 1; visibility: visible; transform: none; }
+.kvc-stage-turn .ico { width: 15px; height: 15px; }
+
+/* the ? dots stay out of the way unless switched on in Options or while the Guide tour runs */
+.kvc:not(.shows-help-dots):not(.is-touring) .kvc-guide-dot { display: none; }

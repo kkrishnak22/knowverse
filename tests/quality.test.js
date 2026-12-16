@@ -80,7 +80,7 @@ test('load.heavy-before-ask: the 3D engine and Python are never loaded with the 
     queue.push(...staticImports(f));
   }
   // The 3D engine, Python, and each lesson block's code (loaded per block by app/lesson-blocks/lesson-blocks-list.js).
-  const heavy = [...seen].filter((f) => /outside-libraries[\\/]three\.js$|mars-scene-3d\.js$|[\\/]memory-picture[\\/]|lesson-blocks[\\/](rover-game|live-lab|computer-reads-a-program|instruction-cards-game|tea-steps-game|guess-then-run)[\\/]/.test(f));
+  const heavy = [...seen].filter((f) => /outside-libraries[\\/]three\.js$|mars-scene-3d\.js$|volume-scene-3d\.js$|[\\/]memory-picture[\\/]|lesson-blocks[\\/](rover-game|live-lab|computer-reads-a-program|instruction-cards-game|tea-steps-game|guess-then-run|cuboid-surface|cuboid-volume|cuboid-diagonal|cuboid-apps)[\\/]/.test(f));
   assert.deepEqual(heavy, [], 'these must be loaded with import() when the visitor asks for them');
   const sources = [...seen].map((f) => readFileSync(f, 'utf8')).join('\n');
   assert.doesNotMatch(sources, /^\s*import\s[^\n]*pyodide/m, 'Pyodide is loaded with import() on demand');

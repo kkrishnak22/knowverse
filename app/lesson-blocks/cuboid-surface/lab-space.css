@@ -1,0 +1,149 @@
+/* How Box Lab is laid out (lab-layout.js). The box space is the biggest thing on screen; the tools
+   sit in a slim rail on the left and open one drawer at a time; the lesson has its own column on
+   the right that slides away; views and zoom float in a dock under the box. Panels are frosted
+   glass over the space, with one radius, one shadow and one border, so nothing looks bolted on.
+   - A wide lab (900 px or more) is a screen tall: rail | box space | lesson.
+   - A narrow lab (a phone) stacks them: the rail as a row of icons, the box, then the lesson.
+   Guidance and drawer insides are in lab-guiding.css. */
+
+.kvc { container-name: box-lab; position: relative; display: flex; flex-direction: column; }
+.kvc > * { flex: none; } /* nothing is squeezed: a narrow lab scrolls instead */
+@media (min-width: 901px) { .kvc:not(.is-whole-screen) { margin-inline: -24px; } }
+.kvc {
+  --glass: color-mix(in srgb, var(--bg-2) 84%, transparent);
+  --glass-line: color-mix(in srgb, var(--text) 10%, transparent);
+  --glass-shadow: 0 10px 30px color-mix(in srgb, black 28%, transparent), 0 1px 0 color-mix(in srgb, white 4%, transparent) inset;
+  --sidebar-width: 380px;
+}
+.kvc-drawer, .kvc-dock, .kvc-space-bottom .kvc-readout, .kvc-sidebar-tab {
+  background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+
+/* ---------- the top bar: name and progress · the six tasks · buttons ---------- */
+.kvc-top-bar {
+  position: relative; z-index: 4; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px 16px;
+  min-height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--bg-2);
+}
+.kvc-bar-middle { display: flex; justify-content: center; min-width: 0; }
+.kvc-top-bar .kvc-step, .kvc-rail-button { flex: none; }
+.kvc-lab-name strong { white-space: nowrap; }
+.kvc-top-bar .kvc-steps { display: flex; flex-wrap: nowrap; gap: 4px; padding: 4px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--text) 5%, transparent); overflow-x: auto; scrollbar-width: none; }
+.kvc-top-bar .kvc-step { min-height: 34px; padding: 6px 12px; border: 0; border-radius: 999px; color: var(--text-2); font-size: 0.86em; }
+.kvc-top-bar .kvc-step:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.kvc-top-bar .kvc-step.is-chosen { color: var(--text); background: var(--bg-1); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 2px 8px color-mix(in srgb, black 25%, transparent); }
+.kvc-top-bar .kvc-step-bar { left: 12px; right: 12px; bottom: 3px; height: 2px; }
+.kvc-top-bar .kvc-bar-buttons { flex-wrap: nowrap; justify-content: flex-end; }
+.kvc-top-bar .kvc-bar-button { border-color: transparent; }
+.kvc-top-bar .kvc-bar-button:hover, .kvc-top-bar .kvc-bar-button.is-on { border-color: var(--line-2); background: color-mix(in srgb, var(--text) 5%, transparent); }
+
+/* below 1500 px the buttons show only their icons (their names stay for screen readers and as a tip), so the six tasks fit */
+@container box-lab (max-width: 1500px) {
+  .kvc-top-bar .kvc-bar-button:not(.kvc-big-button) { padding-inline: 9px; }
+  .kvc-top-bar .kvc-bar-button:not(.kvc-big-button) > span:not(.ico) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .kvc-done-count { display: none; }
+}
+
+/* ---------- rail | box space | lesson ---------- */
+.kvc-main { position: relative; display: flex; height: clamp(560px, calc(100vh - 140px), 900px); min-height: 0; }
+
+.kvc-rail { flex: none; display: flex; flex-direction: column; gap: 4px; width: 78px; padding: 10px 7px; border-right: 1px solid var(--line); background: var(--bg-2); overflow-y: auto; transition: width 0.3s var(--ease), padding 0.3s var(--ease), opacity 0.2s; }
+.kvc-rail-button {
+  display: grid; justify-items: center; gap: 5px; padding: 10px 4px; border: 0; border-radius: 12px; background: transparent;
+  color: var(--text-2); font: 600 11px/1.2 var(--sans); text-align: center; cursor: pointer; transition: var(--t-ui);
+}
+.kvc-rail-button .ico { width: 21px; height: 21px; }
+.kvc-rail-button:hover, .kvc-rail-button:focus-visible { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.kvc-rail-button.is-on { color: var(--text); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.kvc-rail-button.is-on .ico { color: var(--accent); }
+
+.kvc-space {
+  position: relative; flex: 1; min-width: 0; overflow: hidden;
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%), var(--bg-1);
+}
+.kvc-stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 70px 28px 128px; container-type: size; }
+.kvc-canvas { position: relative; width: min(100cqw, calc(100cqh * 560 / 440)); aspect-ratio: 560 / 440; }
+.kvc-canvas .kvc-picture { width: 100%; height: 100%; aspect-ratio: auto; overflow: visible; }
+
+/* the drawer of the tool picked in the rail, over the left of the box space */
+.kvc-drawer {
+  position: absolute; z-index: 3; top: 12px; left: 12px; width: min(290px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto;
+  padding: 0 14px 14px; border-radius: 16px;
+  opacity: 0; visibility: hidden; transform: translateX(-10px); transition: opacity 0.2s var(--ease), transform 0.25s var(--ease), visibility 0s 0.25s;
+}
+.kvc-drawer.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity 0.2s var(--ease), transform 0.25s var(--ease), visibility 0s; }
+.kvc-drawer-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 10px 0 8px; background: var(--bg-2); font-size: 0.9em; }
+.kvc-drawer-close { display: grid; place-items: center; width: 32px; height: 32px; margin-right: -8px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-2); cursor: pointer; }
+.kvc-drawer-close:hover, .kvc-drawer-close:focus-visible { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.kvc-drawer .kvc-switches, .kvc-drawer .kvc-picks { padding: 0; border: 0; justify-content: flex-start; }
+
+/* the line over the box (and the "Task done" note under it), top centre */
+.kvc-space-top { position: absolute; z-index: 2; top: 14px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+.kvc-space-top { transition: left 0.25s var(--ease), width 0.25s var(--ease), opacity 0.2s; }
+/* with a drawer open, the line moves into the free room to its right */
+.kvc-space:has(.kvc-drawer.is-open) .kvc-space-top { left: calc(50% + 151px); width: min(560px, calc(100% - 326px)); }
+.kvc-space-top .kvc-task-done { position: relative; inset: auto; width: 100%; pointer-events: auto; }
+
+/* the face readout and the view dock, bottom centre */
+.kvc-space-bottom { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.kvc-space-bottom > * { pointer-events: auto; }
+.kvc-space-bottom .kvc-readout { max-width: min(560px, 100%); margin: 0; padding: 6px 14px; border-radius: 999px; font-size: 0.84em; }
+.kvc-dock { display: flex; padding: 5px; border-radius: 16px; max-width: 100%; overflow-x: auto; }
+.kvc-dock .kvc-toolbar { padding: 0; gap: 6px; border: 0; flex-wrap: nowrap; }
+.kvc-dock .kvc-tool-group { border: 0; padding: 0; flex-wrap: nowrap; }
+
+/* the lesson: its own column, sliding away to a tab */
+.kvc-sidebar {
+  flex: none; display: grid; grid-template-rows: auto 1fr auto; width: var(--sidebar-width); min-height: 0;
+  border-left: 1px solid var(--line); background: var(--bg-2); overflow: hidden;
+  transition: width 0.3s var(--ease), opacity 0.2s var(--ease);
+}
+.kvc-sidebar:not(.is-open) { width: 0; opacity: 0; visibility: hidden; border-left-width: 0; }
+.kvc-sidebar-head { display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 16px; border-bottom: 1px solid var(--line); font-size: 0.9em; color: var(--text-2); white-space: nowrap; }
+.kvc-sidebar-head .ico { width: 17px; height: 17px; color: var(--accent); }
+.kvc-sidebar-head strong { flex: 1; }
+.kvc-sidebar-fold { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-2); cursor: pointer; }
+.kvc-sidebar-fold:hover, .kvc-sidebar-fold:focus-visible { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.kvc-sidebar-body { min-height: 0; overflow-y: auto; width: var(--sidebar-width); }
+.kvc-sidebar-body .kvc-task-banner { margin: 14px 16px 0; }
+.kvc-sidebar-body .kvc-words { max-width: none; padding: 14px 16px 18px; }
+.kvc-sidebar-foot { display: grid; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); width: var(--sidebar-width); }
+.kvc-sidebar-foot .kvc-hint-button { justify-self: start; }
+.kvc-sidebar-tab {
+  position: absolute; z-index: 3; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 14px;
+  border-radius: 999px; color: var(--text); font: 600 0.88em var(--sans); cursor: pointer;
+  opacity: 0; visibility: hidden; transition: opacity 0.2s var(--ease), visibility 0s 0.2s;
+}
+.kvc-sidebar-tab.is-shown { opacity: 1; visibility: visible; transition: opacity 0.2s var(--ease), visibility 0s; }
+.kvc-sidebar-tab .ico { width: 16px; height: 16px; color: var(--accent); }
+
+/* ---------- a narrow lab (a phone): rail as a row, the box, then the lesson ---------- */
+@container box-lab (max-width: 899px) {
+  .kvc-top-bar { grid-template-columns: 1fr auto; }
+  .kvc-bar-middle { grid-column: 1 / -1; order: 3; justify-content: flex-start; }
+  .kvc-top-bar .kvc-bar-button > span:not(.ico) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .kvc-main { flex-direction: column; height: auto; }
+  .kvc-rail { flex-direction: row; width: auto; padding: 6px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .kvc-rail-button { grid-auto-flow: column; align-items: center; padding: 8px 12px; font-size: 12px; }
+  .kvc-space { flex: none; height: max(380px, 64vh); }
+  .kvc-stage { padding: 56px 6px 112px; }
+  .kvc-sidebar, .kvc-sidebar:not(.is-open) { width: auto; opacity: 1; visibility: visible; border-left: 0; border-top: 1px solid var(--line); }
+  .kvc-sidebar-body, .kvc-sidebar-foot { width: auto; }
+  .kvc-sidebar-fold, .kvc-sidebar-tab, .kvc-sidebar-tab.is-shown { visibility: hidden; opacity: 0; }
+  /* a phone's drawer is as wide as the box space, so the line over the box waits behind it */
+  .kvc-space:has(.kvc-drawer.is-open) .kvc-space-top { left: 50%; width: min(560px, calc(100% - 24px)); opacity: 0; visibility: hidden; }
+}
+
+/* ---------- Big view and Full screen: the lab fills the window ---------- */
+.kvc.fills-the-window { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; color: var(--text); background: var(--bg-1); overflow: hidden auto; }
+.kvc.fills-the-window::backdrop { background: var(--bg-1); }
+.kvc.is-whole-screen { height: 100vh; margin: 0; border-radius: 0; background: var(--bg-1); overflow-y: auto; }
+@container box-lab (min-width: 900px) {
+  .kvc.is-whole-screen .kvc-main { flex: 1; height: auto; }
+}
+.kvc-big-button { color: var(--accent); }
+
+/* ---------- Clean view: only the box and its floor are left (clean-view.js) ---------- */
+.kvc.is-clean :is(.kvc-rail, .kvc-space-bottom, .kvc-space-top, .kvc-hand, .kvc-guide-dot, .kvc-sidebar-tab) { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
+.kvc.is-clean .kvc-rail { width: 0; padding-inline: 0; border-right-width: 0; }
+.kvc.is-clean .kvc-stage { padding: 24px; }

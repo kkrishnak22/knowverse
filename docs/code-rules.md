@@ -166,7 +166,7 @@ rest, and adding a thing means adding a file. Every new or changed piece of code
      `LOOP_R`. Short names are fine only for `x`/`y`/`z`.
    - **Browser words stay in one file.** `addEventListener`, `querySelector`, `setTimeout`,
      `classList`, `location`, `preventDefault` and the like are used only inside
-     `app/shared/browser-words.js` (and `app/shared/screen-words.js` for frames, sizes, drawing areas and pointing),
+     `app/shared/browser-words.js` (and `app/shared/screen-words.js` for frames, sizes, drawing areas and pointing, and `app/shared/whole-screen-and-sound-words.js` for full screen and short sounds),
      which explain each once, and `app/shared/page-pieces.js`, which builds the pieces
      of a page (`make`) on top of it. Everything else uses its plain helpers
      (`whenClicked`, `whenKeyPressed`, `findOnPage`, `addLook`, `afterWaiting`, `currentAddress`,

@@ -260,7 +260,7 @@ export function placeInTheListAt(items, y) {
 export function whenPointed(thing, { press, move, lift, leave, wheel }) {
   const pointFrom = (event) => {
     const corner = thing.getBoundingClientRect();
-    return { x: event.clientX - corner.left, y: event.clientY - corner.top, finger: event.pointerId, time: event.timeStamp, isTheMainButton: event.button <= 0, isAMouse: event.pointerType === 'mouse', isALift: event.type === 'pointerup' };
+    return { x: event.clientX - corner.left, y: event.clientY - corner.top, finger: event.pointerId, time: event.timeStamp, isTheMainButton: event.button <= 0, isAMouse: event.pointerType === 'mouse', isALift: event.type === 'pointerup', withShift: event.shiftKey };
   };
   const pressed = (event) => {
     if (event.button > 0) return;
@@ -278,4 +278,20 @@ export function whenPointed(thing, { press, move, lift, leave, wheel }) {
     wheel && whenThisHappens('wheel', turned, { on: thing }),
   ];
   return () => stops.forEach((stop) => stop?.());
+}
+
+/**
+ * Do something each time a piece scrolls into the upper part of the screen (its top edge passes
+ * the line `share` of the way down), not when the page first opens with it already there. Works
+ * for pieces taller than the screen. Gives back a function that stops watching.
+ */
+export function whenScrolledIntoSight(thing, doThis, share = 0.6) {
+  if (!globalThis.IntersectionObserver) return () => {};
+  let isTheFirstLook = true;
+  const watcher = new IntersectionObserver((seen) => {
+    if (!isTheFirstLook && seen.some((one) => one.isIntersecting)) doThis();
+    isTheFirstLook = false;
+  }, { rootMargin: `0px 0px -${Math.round((1 - share) * 100)}% 0px`, threshold: 0 });
+  watcher.observe(thing);
+  return () => watcher.disconnect();
 }

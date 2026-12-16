@@ -1,0 +1,169 @@
+/* The parts round the cuboid picture and the newer steps (```kv-cuboid-surface), split from
+   cuboid-surface.css so each stays short: the step progress bars, the view buttons and switches,
+   the face readout, the pointing hand, hints, folding sections, the Paint step and the Compare
+   step. Motion here moves only transform and opacity, except the folding sections, which open
+   on a click (docs/code-rules.md §2a). */
+
+/* ---------- step buttons with progress ---------- */
+.kvc-step { position: relative; overflow: hidden; white-space: nowrap; }
+.kvc-step:active { transform: scale(0.97); }
+.kvc-step-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent);
+  transform-origin: left; transform: scaleX(var(--done, 0)); transition: transform 0.45s var(--ease);
+}
+.kvc-step.is-done .kvc-step-bar { background: var(--ok); }
+.kvc-step.is-done > span:first-child::after { content: ' ✓'; color: var(--ok); }
+
+.kvc-words.is-arriving { animation: kvc-arrive 0.3s var(--ease); }
+@keyframes kvc-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- view buttons and switches ---------- */
+.kvc-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 10px 10px 0; }
+.kvc-tool-group { display: flex; flex-wrap: wrap; gap: 1px; padding: 2px; border: 1px solid var(--line); border-radius: 12px; }
+.kvc-tool {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 8px; border: 0; border-radius: 10px; white-space: nowrap;
+  background: transparent; color: var(--text-2); font: inherit; font-size: 0.85em; font-weight: 600; cursor: pointer; transition: var(--t-ui);
+}
+.kvc-tool:hover { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); }
+.kvc-tool:active { transform: scale(0.95); }
+.kvc-tool.is-chosen, .kvc-switch.is-on { color: var(--text); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.kvc-switch-light { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); transition: var(--t-ui); }
+.kvc-switch.is-on .kvc-switch-light { background: var(--accent); transform: scale(1.25); }
+.kvc-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* switches that change the drawing */
+.kvc:not(.shows-the-back) .kvc-picture .is-behind { opacity: 0; pointer-events: none; }
+.kvc:not(.shows-letters) .kvc-letter { opacity: 0; }
+.kvc-square-line { stroke: color-mix(in srgb, var(--text) 38%, transparent); stroke-width: 1; pointer-events: none; }
+.kvc-square-line.is-behind { stroke-opacity: 0.3; stroke-dasharray: 3 3; }
+.kvc-picture:focus { outline: none; }
+.kvc-picture:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
+
+/* a piece just tapped pops once */
+.kvc-picture .is-just-tapped { transform-box: fill-box; transform-origin: center; animation: kvc-pop 0.5s var(--ease); }
+@keyframes kvc-pop { 0% { opacity: 0.3; transform: scale(0.92); } 55% { opacity: 1; transform: scale(1.04); } 100% { transform: scale(1); } }
+
+/* ---------- readout and hand ---------- */
+.kvc-stage { position: relative; }
+.kvc-readout {
+  margin: 0 12px; padding: 7px 12px; min-height: 2.6em; border-radius: var(--radius); font-family: var(--mono); font-size: 0.84em;
+  color: var(--text-2); background: color-mix(in srgb, var(--text) 3%, transparent); border: 1px solid transparent; transition: var(--t-ui);
+}
+.kvc-readout.is-pointing { color: var(--text); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+.kvc-hand { position: absolute; left: var(--across, 50%); top: var(--down, 50%); width: 0; height: 0; pointer-events: none; opacity: 0; }
+.kvc-hand.is-playing { animation: kvc-hand-show 2.6s var(--ease) 2; }
+@keyframes kvc-hand-show { 0% { opacity: 0; } 12%, 82% { opacity: 1; } 100% { opacity: 0; } }
+.kvc-hand-tip {
+  position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 3px var(--accent), 0 6px 16px rgba(0, 0, 0, 0.55);
+}
+.kvc-hand-ring { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; }
+.kvc-hand.is-playing .kvc-hand-tip { animation: kvc-hand-tap 1.3s var(--ease) 4; }
+.kvc-hand.is-playing .kvc-hand-ring { animation: kvc-hand-ring 1.3s ease-out 4; }
+.kvc-hand.is-dragging.is-playing .kvc-hand-tip { animation: kvc-hand-slide 1.3s ease-in-out 4; }
+.kvc-hand.is-dragging .kvc-hand-ring { visibility: hidden; }
+@keyframes kvc-hand-tap { 0%, 100% { transform: scale(1); } 35% { transform: scale(0.72); } }
+@keyframes kvc-hand-ring { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
+/* the finger slides the way to drag, then starts again */
+.kvc-hand { --slide-x: 60px; --slide-y: 0px; }
+.kvc-hand.goes-left { --slide-x: -60px; }
+.kvc-hand.goes-up { --slide-x: 0px; --slide-y: -50px; }
+.kvc-hand.goes-down { --slide-x: 0px; --slide-y: 50px; }
+@keyframes kvc-hand-slide {
+  0% { transform: translate(calc(var(--slide-x) * -1), calc(var(--slide-y) * -1)); }
+  75%, 100% { transform: translate(var(--slide-x), var(--slide-y)); }
+}
+.kvc-hand-label {
+  position: absolute; left: 18px; top: 14px; white-space: nowrap; padding: 3px 10px; border-radius: 999px;
+  background: var(--accent); color: var(--bg); font-size: 12px; font-weight: 700; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- hints and folding sections (open on a click: grid rows from 0fr to 1fr) ---------- */
+.kvc-hint-button { display: inline-flex; align-items: center; gap: 6px; }
+.kvc-hint-button .ico { width: 16px; height: 16px; }
+.kvc-hint { display: grid; grid-template-rows: 0fr; overflow: hidden; opacity: 0; transition: grid-template-rows 0.26s var(--ease), opacity 0.2s var(--ease); }
+.kvc-hint.is-open { grid-template-rows: 1fr; opacity: 1; }
+.kvc-hint-inner { min-height: 0; display: flex; align-items: flex-start; gap: 10px; }
+.kvc-hint.is-open .kvc-hint-inner { margin: 0 12px 12px; padding: 10px 12px; border-radius: var(--radius); background: color-mix(in srgb, var(--warn) 9%, transparent); border-left: 3px solid var(--warn); }
+.kvc-hint:not(.is-open) .kvc-hint-inner { visibility: hidden; transition: visibility 0s 0.26s; }
+.kvc-hint-inner > div { flex: 1; }
+.kvc-hint-icon { color: var(--warn); flex-shrink: 0; margin-top: 2px; }
+.kvc-hint-count { font-size: 0.82em; font-weight: 700; color: var(--warn); }
+.kvc-hint-words { margin: 2px 0 0; line-height: 1.5; }
+
+.kvc-fold { margin-top: 12px; border-top: 1px dashed var(--line); }
+.kvc-fold-head {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 8px 2px; border: 0; background: transparent;
+  color: var(--text); font: inherit; font-weight: 700; text-align: left; cursor: pointer; transition: var(--t-ui);
+}
+.kvc-fold-head:hover { color: var(--accent); }
+.kvc-fold-arrow { transition: transform 0.26s var(--ease); }
+.kvc-fold.is-open .kvc-fold-arrow { transform: rotate(90deg); }
+.kvc-fold-body { display: grid; grid-template-rows: 0fr; overflow: hidden; transition: grid-template-rows 0.26s var(--ease); }
+.kvc-fold.is-open .kvc-fold-body { grid-template-rows: 1fr; }
+.kvc-fold-inner { min-height: 0; opacity: 0; visibility: hidden; transition: opacity 0.16s ease-out, visibility 0s 0.26s; }
+.kvc-fold.is-open .kvc-fold-inner { opacity: 1; visibility: visible; transition: opacity 0.22s var(--ease) 0.05s, visibility 0s; padding-bottom: 6px; }
+.kvc-fold-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- step 4: paint ---------- */
+.kvc-face.is-painted { stroke: color-mix(in srgb, var(--paint) 70%, #fff); stroke-width: 2.2; fill: color-mix(in srgb, var(--paint) 82%, transparent); }
+.kvc-face.is-painted.is-behind { fill: color-mix(in srgb, var(--paint) 22%, transparent); }
+.paint-coral { --paint: var(--paint-coral); } .paint-sun { --paint: var(--paint-sun); } .paint-leaf { --paint: var(--paint-leaf); }
+.paint-sky { --paint: var(--paint-sky); } .paint-grape { --paint: var(--paint-grape); } .paint-rose { --paint: var(--paint-rose); }
+
+.kvc-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.kvc-swatch {
+  width: 38px; height: 38px; border-radius: 50%; border: 2px solid transparent; background: var(--paint); cursor: pointer;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18); transition: var(--t-ui);
+}
+.kvc-swatch:hover { transform: scale(1.08); }
+.kvc-swatch.is-chosen { border-color: var(--text); transform: scale(1.12); }
+.kvc-swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.kvc-meter { margin: 12px 0; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--line); }
+.kvc-meter.is-full { border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+.kvc-meter-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.kvc-meter-track { display: block; height: 12px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.kvc-meter-fill {
+  display: block; height: 100%; border-radius: inherit; transform-origin: left; transform: scaleX(var(--share, 0));
+  background: linear-gradient(90deg, var(--paint-coral), var(--paint-sun), var(--paint-leaf), var(--paint-sky)); transition: transform 0.5s var(--ease);
+}
+.kvc-meter-sum { margin: 8px 0 0; font-family: var(--mono); overflow-wrap: anywhere; }
+.kvc-face-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.kvc-face-chip { font-family: var(--sans); border-style: solid; border-color: var(--line); padding: 3px 10px; }
+.kvc-face-chip.is-painted { border-color: var(--paint); background: color-mix(in srgb, var(--paint) 22%, transparent); }
+
+/* ---------- step 6: compare boxes ---------- */
+.kvc-question { margin: 0 0 12px; padding: 12px; border-radius: var(--radius); border: 1px solid var(--line); animation: kvc-arrive 0.3s var(--ease); }
+.kvc-question.is-answered { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.kvc-question > p { margin: 0 0 10px; line-height: 1.5; }
+.kvc-box-pick .kvc-tally { font-size: 0.82em; }
+.kvc-reveal { animation: kvc-arrive 0.3s var(--ease); }
+.kvc-reveal > p { margin: 10px 0 6px; line-height: 1.5; }
+.kvc-bars { display: grid; gap: 6px; }
+.kvc-bar { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 5.2em; align-items: center; gap: 8px; font-size: 0.9em; }
+.kvc-bar-track { display: block; height: 14px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.kvc-bar-fill { display: block; height: 100%; border-radius: inherit; transform-origin: left; transform: scaleX(var(--share, 0)); animation: kvc-grow 0.8s var(--ease); }
+.kvc-bar-fill.is-box-A { background: var(--kvc-top-bottom); }
+.kvc-bar-fill.is-box-B { background: var(--kvc-front-back); }
+.kvc-bar-fill.is-box-C { background: var(--kvc-left-right); }
+@keyframes kvc-grow { from { transform: scaleX(0); } }
+.kvc-real-box { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 8px; }
+.kvc-real-box .kvc-explain { font-family: var(--mono); }
+.kvc-question .kvc-small-heading { margin: 0 0 4px; font-size: 0.82em; font-weight: 700; }
+
+/* ---------- a part pulled out of the box, and the note saying what it is ---------- */
+.kvc-face.is-pulled-out { stroke: var(--accent); stroke-width: 3; fill-opacity: 1; }
+.kvc-edge.is-pulled-out { stroke: var(--accent); stroke-width: 5; }
+.kvc-corner.is-shown-off { transform-box: fill-box; transform-origin: center; transform: scale(2.2); fill: var(--accent); transition: transform 0.3s var(--ease); }
+.kvc-face-label { font-size: calc(16px * var(--grow, 1)); }
+.kvc-part-note {
+  position: absolute; left: var(--across, 50%); top: var(--down, 50%); z-index: 3; width: min(300px, 70%); padding: 10px 12px; display: grid; gap: 4px;
+  border-radius: var(--radius-lg); background: var(--bg-2); border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: var(--shadow);
+  font-size: 0.88em; line-height: 1.45; pointer-events: none;
+  opacity: 0; visibility: hidden; transform: translate(-50%, calc(-100% - 18px)); transition: opacity 0.25s var(--ease), visibility 0s 0.25s;
+}
+.kvc-part-note.is-below { transform: translate(-50%, 18px); }
+.kvc-part-note.is-shown { opacity: 1; visibility: visible; transition: opacity 0.25s var(--ease), visibility 0s; }
+.kvc-part-note strong { color: var(--accent); }

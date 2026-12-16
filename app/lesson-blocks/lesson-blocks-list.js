@@ -30,6 +30,10 @@ export const BLOCK_MAKERS = {
   mensuration: () => import('./mensuration-lab/mensuration-lab.js').then((code) => code.openTheMensurationLab),
   balance: () => import('./balance-scale/balance-scale.js').then((code) => code.openTheBalanceScale),
   tiles: () => import('./algebra-tiles/algebra-tiles.js').then((code) => code.openTheAlgebraTiles),
+  'cuboid-surface': () => import('./cuboid-surface/cuboid-surface.js').then((code) => code.openTheCuboidSurface),
+  'cuboid-volume': () => import('./cuboid-volume/cuboid-volume.js').then((code) => code.openTheCuboidVolume),
+  'cuboid-diagonal': () => import('./cuboid-diagonal/cuboid-diagonal.js').then((code) => code.openTheCuboidDiagonal),
+  'cuboid-apps': () => import('./cuboid-apps/cuboid-apps.js').then((code) => code.openTheCuboidApps),
 };
 
 /** Each open block's close function, so a page can keep or close one block on its own. */
