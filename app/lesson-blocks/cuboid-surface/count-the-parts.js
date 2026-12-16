@@ -4,8 +4,8 @@
 // themselves that some faces always hide behind the others.
 // The words face, corner and edge are dotted and can be pressed: one part of that kind (or all of
 // them) is pulled out of the box with a note saying what it is. A tapped part lifts towards the
-// student and settles back as its number appears. Until the student guesses, the guess is lit up
-// and the box waits; when only parts at the back are left, the box says which way to drag (the
+// student and settles back as its number appears. Until the student guesses, the guess buttons
+// sit right over the box and the box waits; when only parts at the back are left, the box says which way to drag (the
 // shortest turn) and offers to turn itself; after each kind, a button leads on to the next.
 
 import { make, showInside } from '../../shared/page-pieces.js';
@@ -109,6 +109,10 @@ export function startCounting({ box, t, redraw, goToStep, pullOut }) {
     onclick: () => { kind = which; showTheWords(); redraw(); },
   }, t(which), make('span', { class: 'kvc-tally' }, String(found[which].length)));
 
+  /** The guess buttons, shown right over the box (where the student looks) until they guess. */
+  const guessesMade = {}; // made once per kind, so a redraw never restarts their glow
+  const choicesOverTheBox = () => (guessed[kind] ? null : (guessesMade[kind] ||= guessButtons()));
+
   const guessButtons = () => make('div', { class: 'kvc-choices' }, GUESSES[kind].map((number) => make('button', {
     type: 'button',
     class: `kvc-choice ${guessed[kind] === number ? 'is-chosen' : ''}`,
@@ -126,7 +130,7 @@ export function startCounting({ box, t, redraw, goToStep, pullOut }) {
       makeTheLightUpChoice(t, lightsUp, (choice) => { lightsUp = choice; showTheWords(); showMe(kind); }),
       make('div', { class: `kvc-guess-area ${guessed[kind] ? '' : 'needs-you'}` },
         sayLine = make('p', { class: `kvc-say ${isDone(kind) ? 'is-good' : ''}`, 'aria-live': 'polite' }, clickable(whatToSayNow())),
-        guessButtons()),
+        guessed[kind] ? guessButtons() : make('p', { class: 'kvc-guess-pointer' }, t('guessOverTheBox'))),
       nextKind && make('button', { type: 'button', class: 'kvc-next kvc-go-on', onclick: () => { kind = nextKind; showTheWords(); redraw(); } }, t('countNextKind', t(nextKind).toLowerCase())),
       everythingCounted && make('div', { class: 'kvc-done' },
         make('p', {}, make('strong', {}, t('countSummary'))),
@@ -152,6 +156,7 @@ export function startCounting({ box, t, redraw, goToStep, pullOut }) {
     whenShown: () => { box.opened = 0; showTheWords(); },
     whenTurned: () => showInside(sayLine, clickable(whatToSayNow())),
     waitingFor,
+    choicesOverTheBox,
     nextMove,
     hints,
     progress: () => KINDS.reduce((sum, which) => sum + found[which].length, 0) / ALL_PARTS,

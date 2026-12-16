@@ -112,6 +112,13 @@
 }
 .kvc-stage-turn.is-shown { opacity: 1; visibility: visible; transform: none; }
 .kvc-stage-turn .ico { width: 15px; height: 15px; }
+/* a guess (or any question) answered right over the box, glowing until it is picked */
+.kvc-stage-choices { pointer-events: auto; display: none; }
+.kvc-stage-choices.is-shown { display: block; animation: kvc-choices-in 0.3s var(--ease); }
+.kvc-stage-choices .kvc-choices { margin: 0; padding: 6px; gap: 8px; justify-content: center; border-radius: 999px; background: var(--bg-2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 70%, transparent), 0 8px 24px color-mix(in srgb, var(--warn) 22%, transparent); animation: kvc-call 1.1s var(--ease) 3; }
+.kvc-stage-choices .kvc-choice { min-width: 48px; min-height: 44px; border-radius: 999px; font-weight: 700; font-size: 1.05em; }
+.kvc-guess-pointer { margin: 6px 0 0; color: var(--muted); font-size: 0.9em; }
+@keyframes kvc-choices-in { from { opacity: 0; transform: translateY(-6px); } }
 
 /* the ? dots stay out of the way unless switched on in Options or while the Guide tour runs */
 .kvc:not(.shows-help-dots):not(.is-touring) .kvc-guide-dot { display: none; }

@@ -81,6 +81,13 @@ function makeAShortNote(say, whatTheBoxWaitsFor) {
   };
 }
 
+/** A task's answers to pick (like a guess), under the line over the box, or none. */
+function showTheChoicesOverTheBox(lab, task) {
+  const choices = task?.choicesOverTheBox?.();
+  if (lab.stageChoices.firstChild !== (choices || null)) showInside(lab.stageChoices, choices || []);
+  switchLook(lab.stageChoices, 'is-shown', Boolean(choices));
+}
+
 /** "Turn it for me" by the line over the box, while the next move is a turn. */
 function showTheTurnButton(lab, move, turnTheBoxTo) {
   lab.turnToTheNextPart = move?.view ? () => turnTheBoxTo(move.view) : null;
@@ -137,6 +144,7 @@ export function openTheCuboidSurface(where) {
     switchLook(lab.block, 'shows-pairs', box.twinsKnown || currentPlace >= FIRST_STEP_WITH_PAIR_COLOURS);
     lab.hint.keepUpToDate();
     sayOverTheBox(lab, wordsOverTheBox(t, STEPS[currentPlace], current));
+    showTheChoicesOverTheBox(lab, current);
     const move = current?.nextMove?.();
     showTheTurnButton(lab, isTurning ? null : move, turnTheBoxTo);
     if (isTurning || !settings.value('hand')) return lab.hand.showTheNextMove(null);
