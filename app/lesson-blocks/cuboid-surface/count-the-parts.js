@@ -49,6 +49,23 @@ function whatCountingShowsOverTheBox({ t, kindNow, guessed, found, isDone, guess
   return { nextKindButton, kindToCountNext, choicesOverTheBox, tallyOverTheBox };
 }
 
+/** For the lesson (lesson-remote.js): what the student has done so far, and the moves "Show me" makes for them. */
+function whatTheLessonCanDo({ kindNow, guessed, found, onlyHiddenOnesAreLeft, countNext, afterAGuess }) {
+  return {
+    stateNow: () => ({ kind: kindNow(), guessed: { ...guessed }, found: { faces: [...found.faces], corners: [...found.corners], edges: [...found.edges] }, onlyHiddenOnesAreLeft: onlyHiddenOnesAreLeft() }),
+    /** Count this kind next; `withoutAGuess` takes the right number as the guess, so tapping can start at once. */
+    getReady(which, { withoutAGuess = false } = {}) {
+      if (withoutAGuess && !guessed[which]) guessed[which] = HOW_MANY[which];
+      countNext(which);
+    },
+    guess(which, number) {
+      if (guessed[which]) return;
+      guessed[which] = number;
+      afterAGuess();
+    },
+  };
+}
+
 /** Step 1: count the faces, corners and edges. Gives back what the block needs to show it. */
 export function startCounting({ box, t, redraw, goToStep, pullOut, partWords }) {
   let kind = 'faces';
@@ -162,8 +179,10 @@ export function startCounting({ box, t, redraw, goToStep, pullOut, partWords }) 
     showTheWords();
   }
 
+  const forTheLesson = whatTheLessonCanDo({ kindNow: () => kind, guessed, found, onlyHiddenOnesAreLeft, countNext, afterAGuess: () => { showTheWords(); redraw(); } });
   showTheWords();
   return {
+    ...forTheLesson,
     panel,
     looks,
     whenTapped,

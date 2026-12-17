@@ -344,3 +344,61 @@ test('filling a face of the net with squares: one square, then its row, then row
     assert.equal(`${alongLetter} × ${rowsLetter}`, book[face.id], `${face.id}: rows follow the book's order`);
   }
 });
+
+test('the Box Lab lesson: every move lands on a word its line says, and every line a stop uses is written', async () => {
+  const { COUNT_CHAPTER } = await import('../app/lesson-blocks/cuboid-surface/lesson-count-chapter.js');
+  const { ENGLISH_BEATS } = await import('../app/lesson-blocks/played-film/films/box-lab-lesson/beats-english.js');
+  const { timeTheLines, movesOfTheChapter } = await import('../app/lesson-blocks/cuboid-surface/lesson-player.js');
+  const lines = timeTheLines(ENGLISH_BEATS, ENGLISH_BEATS.map(() => null), movesOfTheChapter(COUNT_CHAPTER));
+  assert.deepEqual(lines.missing, [], 'every move word is spoken in its line');
+  const written = new Set(ENGLISH_BEATS.map((beat) => beat.id));
+  assert.equal(written.size, ENGLISH_BEATS.length, 'no two lines share an id');
+  const used = COUNT_CHAPTER.items.flatMap((item) => [item.say, item.ask, item.showMeSays, ...(item.tips || []).map((tip) => tip.say)]).filter(Boolean);
+  const answers = [6, 4, 5, 8].flatMap((guess) => COUNT_CHAPTER.items[3].answer({ guessed: { faces: guess } }));
+  for (const id of [...used, ...answers, ...Object.keys(COUNT_CHAPTER.answerMoves)]) assert.ok(written.has(id), `line "${id}" is written`);
+});
+
+test('the lesson caption docks beside what is lit, never on the box or the words under it', async () => {
+  const { whereTheCaptionGoes } = await import('../app/lesson-blocks/cuboid-surface/where-the-caption-goes.js');
+  const room = { left: 0, top: 0, right: 1000, bottom: 700 };
+  const box = { left: 350, top: 250, right: 650, bottom: 450 };
+  const caption = { width: 260, height: 40 };
+  const under = { left: 300, top: 560, right: 700, bottom: 690 }; // the lesson bar and the view buttons
+  const spot = (x, y) => ({ left: x, top: y, right: x, bottom: y });
+  const covers = (place, rect) => place.left < rect.right && rect.left < place.left + caption.width && place.top < rect.bottom && rect.top < place.top + caption.height;
+
+  const topFace = whereTheCaptionGoes({ lit: { part: spot(500, 270) }, box, room, caption, avoid: [under] });
+  assert.equal(topFace.side, 'above', 'the top face: the words go just above the box');
+  assert.ok(topFace.top + caption.height <= box.top && box.top - (topFace.top + caption.height) < 20, 'and close to it');
+  const rightFace = whereTheCaptionGoes({ lit: { part: spot(630, 350) }, box, room, caption, avoid: [under] });
+  assert.equal(rightFace.side, 'right', 'the right face: the words go to its right');
+  const bottomEdge = whereTheCaptionGoes({ lit: { part: spot(500, 445) }, box, room, caption, avoid: [under] });
+  assert.equal(bottomEdge.side, 'below');
+  assert.ok(!covers(bottomEdge, under) && !covers(bottomEdge, box), 'below the box, but clear of the words under it');
+
+  const belowButton = { left: 560, top: 650, right: 620, bottom: 680 };
+  const atTheButton = whereTheCaptionGoes({ lit: { button: belowButton }, box, room, caption, avoid: [under] });
+  assert.ok(atTheButton && !covers(atTheButton, under) && !covers(atTheButton, box), 'a button under the box: the words sit just over the bar, clear of the box');
+  const railButton = { left: -70, top: 120, right: -10, bottom: 170 };
+  assert.equal(whereTheCaptionGoes({ lit: { button: railButton }, box, room, caption }).side, 'right', 'a tool on the left rail: the words sit to its right');
+
+  const phone = { left: 0, top: 0, right: 360, bottom: 600 };
+  const phoneBox = { left: 40, top: 200, right: 320, bottom: 380 };
+  const sideFace = whereTheCaptionGoes({ lit: { part: spot(310, 290) }, box: phoneBox, room: phone, caption });
+  assert.ok(['above', 'below'].includes(sideFace.side), 'on a phone there is no room at the sides: above or below');
+  assert.equal(whereTheCaptionGoes({ lit: { part: spot(500, 300) }, box: { left: 5, top: 5, right: 995, bottom: 695 }, room, caption }), null, 'no room anywhere: the usual place');
+});
+
+test('the lesson timeline: a moment of the chapter is a part and a time into it, and back', async () => {
+  const { layTheChapterOut, asAClock } = await import('../app/lesson-blocks/cuboid-surface/lesson-timeline.js');
+  const chapter = layTheChapterOut([{ length: 10 }, { length: 4, isAStop: true }, { length: 6 }]);
+  assert.equal(chapter.total, 20);
+  assert.deepEqual(chapter.partAt(0), { place: 0, seconds: 0 });
+  assert.deepEqual(chapter.partAt(12), { place: 1, seconds: 2 });
+  assert.deepEqual(chapter.partAt(14), { place: 2, seconds: 0 });
+  assert.deepEqual(chapter.partAt(99), { place: 2, seconds: 6 }, 'past the end: the end of the last part');
+  assert.equal(chapter.momentOf(2, 3), 17);
+  assert.equal(chapter.momentOf(1, 50), 14, 'never past the end of its own part');
+  assert.equal(asAClock(65), '1:05');
+  assert.equal(asAClock(9.7), '0:09');
+});

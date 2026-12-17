@@ -10,7 +10,8 @@
 //   6. Compare: same paper, different space, and real boxes          (compare-the-boxes.js)
 // The pieces round them are made and laid out in lab-parts.js; the options are game-settings.js.
 // Nothing moves until the student does something, and each task keeps its progress when the
-// student switches between them.
+// student switches between them. "Watch the lesson" plays a voiced lesson on the lab itself
+// (lesson-in-the-lab.js).
 
 import { switchLook, removeFromPage, whenKeyPressed, setLookSetting, playTheLookAgain, setSetting } from '../../shared/browser-words.js';
 import { showInside } from '../../shared/page-pieces.js';
@@ -34,6 +35,7 @@ import { startFormulaBuilder } from './derive-the-formula.js';
 import { startComparing } from './compare-the-boxes.js';
 import { listenForTurningKeys, followThePointer } from './turning-by-hand.js';
 import { sayOverTheBox, wordsOverTheBox, makeAShortNote, showTheChoicesOverTheBox, showTheTurnButton, showTheTally } from './over-the-box.js';
+import { makeTheLessonInTheLab } from './lesson-in-the-lab.js';
 
 const TURN_PER_PIXEL = 0.01;
 const TURNING_TIME = 650;
@@ -71,8 +73,7 @@ export function openTheCuboidSurface(where) {
   let started = {};
   let current = null;
   let currentPlace = 0;
-  let isTurning = false;
-  let stopTurning = () => {};
+  let [isTurning, stopTurning] = [false, () => {}]; // turning by hand now; how to stop a smooth turn
 
   const lab = makeThePartsOfTheLab({ t, box, settings, steps: STEPS, act: {
     goToStep, turnTheBoxTo, redraw, startAgain,
@@ -81,6 +82,7 @@ export function openTheCuboidSurface(where) {
     tasksNow: () => STEPS.map((step) => ({ name: step.name, done: tasksDone.has(step.name) })),
   } });
   showInside(where, lab.block);
+  const lesson = makeTheLessonInTheLab({ lab, box, settings, taskNow: () => current, act: { goToStep, turnTheBoxTo, redraw, tapThe: whenAPieceIsTapped, viewNow: () => ({ ...box.view }) } });
 
   function redraw() {
     box.drawn = drawTheBox(lab.picture, box, current?.looks);
@@ -89,6 +91,7 @@ export function openTheCuboidSurface(where) {
     lab.pullOut.placeTheNote();
     lab.takeApart.keepUpToDate();
     showTheGuidance();
+    lesson?.labChanged();
   }
 
   /** The progress bars, "tasks done", the pointing hand and the open hint, as things are now. */
@@ -105,7 +108,7 @@ export function openTheCuboidSurface(where) {
     sayOverTheBox(lab, wordsOverTheBox(t, STEPS[currentPlace], current));
     showTheChoicesOverTheBox(lab, current);
     showTheTally(lab, t, current);
-    const move = current?.nextMove?.();
+    const move = lesson?.pointingAt() || current?.nextMove?.(); // the lesson's voice points first
     showTheTurnButton(lab, isTurning ? null : move, turnTheBoxTo);
     if (isTurning || !settings.value('hand')) return lab.hand.showTheNextMove(null);
     const spot = move && (move.kind === 'drag' ? middleOfThePicture() : spotOfAPiece(box.drawn, move.piece));
@@ -139,6 +142,8 @@ export function openTheCuboidSurface(where) {
     lab.notes.hideTheNote();
     playTheLookAgain(lab.wordsSide, 'is-arriving');
     lab.hint.startAgain();
+    lab.stepGlide.moveTo(currentPlace);
+    lesson.whenTheTaskChanges(name);
     redraw();
   }
 
@@ -169,6 +174,7 @@ export function openTheCuboidSurface(where) {
 
   function turnByHand(sideways, upDown) {
     stopTurning();
+    lesson.studentActed({ kind: 'turn' });
     box.justTapped = null;
     lab.toolbar.forgetTheView();
     box.view = { turn: box.view.turn + sideways, tilt: keepBetween(box.view.tilt + upDown, -STRAIGHT_UP, STRAIGHT_UP) };
@@ -194,6 +200,7 @@ export function openTheCuboidSurface(where) {
     box.justTapped = new Set([`${pieceKind}:${name}`]);
     if (settings.value('sound')) playATone(TAP_SOUND, 70);
     current.whenTapped(pieceKind, name);
+    lesson.studentActed({ kind: pieceKind, name });
   }
 
   const shortNote = makeAShortNote((words) => sayOverTheBox(lab, words), () => wordsOverTheBox(t, STEPS[currentPlace], current));
@@ -220,6 +227,7 @@ export function openTheCuboidSurface(where) {
   goToStep('count');
   return () => {
     stopTurning();
+    lesson.stop();
     stops.forEach((stop) => stop());
     shortNote.stop();
     lab.stop();

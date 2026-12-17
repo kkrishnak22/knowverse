@@ -35,7 +35,7 @@ export function makeTheBoxToolbar({ t, settings, turnTheBoxTo, alsoInTheBar = nu
   }, t('views')[name]));
 
   const switchButtons = QUICK_SWITCHES.map((name) => make('button', {
-    type: 'button', class: 'kvc-tool kvc-switch', title: t('switchHints')[name], onclick: () => settings.flip(name),
+    type: 'button', class: 'kvc-tool kvc-switch', 'data-switch': name, title: t('switchHints')[name], onclick: () => settings.flip(name),
   }, make('span', { class: 'kvc-switch-light', 'aria-hidden': 'true' }), t('switches')[name]));
 
   const pickButtons = Object.entries(QUICK_PICKS).flatMap(([name, choices]) => choices.map((choice) => make('button', {

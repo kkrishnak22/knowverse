@@ -31,6 +31,14 @@ Rule names (like `load.heavy-before-ask`) are the same in the tests, the audit p
 - **layout.line-length**: running text stays near 80 letters a line (`max-width: 66ch` in this
   font); labs, games, code and tables take the full width.
 - **layout.cut-off**: a panel or list with more inside than it shows can scroll to the rest.
+- **layout.squeezed-words**: words never share a row with buttons so tightly that they wrap into a
+  column a few letters wide (`app/developer-tools/squeezed-words-check.js`). Give them a line of
+  their own across the full width, where the whole message can show (scrolling past 3 lines).
+- **layout.covers-the-play-area**: no drawer, hint, note or card lies over the drawn part of a
+  lab's picture (`app/developer-tools/covering-check.js`). The student is changing that picture,
+  so it must stay in sight: a phone stacks panels above or below it, a wide screen gives the
+  picture only the room left between the words over and under it. Check every task of a lab with
+  each drawer and the hint open, at phone and laptop width.
   (A stylesheet loaded later once set `overflow: hidden` on the side panel, and the end of its
   Q&A could not be reached.)
 

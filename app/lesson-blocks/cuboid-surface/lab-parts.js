@@ -53,6 +53,6 @@ export function makeThePartsOfTheLab({ t, box, settings, steps, act }) {
     endCard: makeTheEndCard({ t, startAgain: act.startAgain }),
   };
   layTheLabOut(t, parts);
-  parts.stop = () => [parts.stage, parts.readout, parts.notes, parts.topBar, parts.pullOut, parts.takeApart, parts.cleanView].forEach((part) => part.stop());
+  parts.stop = () => [parts.stage, parts.readout, parts.notes, parts.topBar, parts.pullOut, parts.takeApart, parts.cleanView, parts.roomForTheBox, parts.stepGlide].forEach((part) => part.stop());
   return parts;
 }

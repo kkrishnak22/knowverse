@@ -121,5 +121,11 @@ an English word gives the voice too little to settle into. Joined to the next on
 ("…oka app, migatha websites laage adi kuda…"), still natural Telugu, it scored 4%. Look at the
 per-sentence best scores after recording, and rewrite a sentence that stays above about 12%.
 
+Learnt 2026-12-17 (Box Lab lesson): a sentence that is mostly English words with Telugu numbers between
+them ("length aidu centimetres, breadth moodu centimetres, height rendu centimetres") scored 25%; saying
+the unit once at the end ("length aidu, breadth moodu, inka height rendu centimetres untundi") scored
+better. A word said three times in a row ("Naalugu, naalugu, naalugu kalipi…") scored 63% on every
+take; the voice stumbles on repeats, so say the total instead ("Mottham kalipi pannendu edges untayi").
+
 A native reader of Telugu script checking the word list and a film's voice lines once is the gold
 standard; ask the owner whether someone can.

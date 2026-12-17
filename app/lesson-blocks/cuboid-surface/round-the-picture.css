@@ -167,3 +167,6 @@
 .kvc-part-note.is-below { transform: translate(-50%, 18px); }
 .kvc-part-note.is-shown { opacity: 1; visibility: visible; transition: opacity 0.25s var(--ease), visibility 0s; }
 .kvc-part-note strong { color: var(--accent); }
+/* under the box, with the hint and the count: it takes room only while it shows */
+.kvc-space-bottom .kvc-part-note { position: relative; left: auto; top: auto; width: min(460px, 100%); transform: none; text-align: center; }
+.kvc-space-bottom .kvc-part-note:not(.is-shown) { position: absolute; }

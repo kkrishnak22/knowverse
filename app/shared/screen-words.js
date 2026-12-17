@@ -32,6 +32,8 @@ export const theUserWantsLessMotion = () => Boolean(globalThis.matchMedia?.('(pr
 export const whereOnScreen = (thing) => thing.getBoundingClientRect();
 
 /** A thing's own width and height in pixels, as the page has drawn it. */
+/** Where a thing would be on screen without its own slide (transform), even halfway through one. */
+export const whereOnScreenWithoutItsSlide = (thing, holder = thing.offsetParent, corner = holder?.getBoundingClientRect() || { left: 0, top: 0 }) => ({ left: corner.left + (holder?.clientLeft || 0) + thing.offsetLeft, top: corner.top + (holder?.clientTop || 0) + thing.offsetTop });
 export const sizeOf = (thing) => ({ width: thing.offsetWidth, height: thing.offsetHeight });
 
 /** A copy of a thing, with everything inside it. */

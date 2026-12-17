@@ -1,0 +1,147 @@
+/* "Watch the lesson" in Box Lab (lesson-in-the-lab.js): the start button, the captions that take the
+   place of the line over the box while the voice speaks (and glide beside whatever it lights up), and the lesson's bar under the box. The
+   captions work like short videos': a few words at a time, the word being spoken bigger and
+   brighter, key words in the accent colour. Nothing of the lesson lies on the box itself. */
+
+.kvc-lesson-start { order: -1; border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
+.kvc-lesson-start:hover { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.kvc.is-in-a-lesson .kvc-lesson-start { opacity: 0.5; pointer-events: none; }
+
+/* while the voice speaks, its captions stand where the line over the box was */
+.kvc-lesson-captions {
+  position: absolute; visibility: hidden; opacity: 0; margin: 0; max-width: min(640px, 100%);
+  padding: 8px 18px; border-radius: 18px; text-align: center; line-height: 1.35;
+  font-size: clamp(1.05em, 2.2cqi, 1.35em); font-weight: 700; color: var(--text);
+  background: color-mix(in srgb, #0b1020 55%, transparent); border: 1px solid color-mix(in srgb, white 10%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  transition: opacity 0.2s var(--ease), transform 0.45s var(--ease);
+}
+/* beside a lit part or a ringed button (caption-follows-the-light.js): narrower, so it fits next to it */
+.kvc-lesson-captions.is-beside { width: min(300px, 100%); max-width: none; font-size: clamp(1em, 1.9cqi, 1.15em); padding: 7px 14px; }
+.kvc-lesson-captions.is-hopping { opacity: 0 !important; transition: opacity 0.15s var(--ease); }
+.kvc-lesson-captions.jumps { transition: none; }
+@media (prefers-reduced-motion: reduce) { .kvc-lesson-captions { transition: opacity 0.2s; } }
+.kvc.is-lesson-talking:not(.hides-lesson-captions) .kvc-lesson-captions { position: relative; visibility: visible; opacity: 1; }
+.kvc-lesson-captions span { display: inline-block; margin: 0 0.16em; opacity: 0.45; transition: opacity 0.12s, transform 0.12s var(--ease), color 0.12s; }
+.kvc-lesson-captions span.said { opacity: 1; }
+.kvc-lesson-captions span.now { transform: scale(1.12); color: white; }
+.kvc-lesson-captions span.key { color: var(--accent); }
+.kvc-lesson-captions.enter { animation: kvc-captions-in 0.22s var(--ease); }
+/* only the words fade in: a transform here would take over the caption's slide beside the lit part and snap it back up */
+@keyframes kvc-captions-in { from { opacity: 0.35; } }
+
+/* while the voice speaks, the lab's own words and buttons over the box wait */
+.kvc.is-lesson-talking :is(.kvc-stage-message-words, .kvc-stage-choices) { position: absolute; visibility: hidden; opacity: 0; }
+.kvc.is-in-a-lesson .kvc-space-bottom .kvc-readout { position: absolute; visibility: hidden; }
+
+.kvc-lesson-spot { display: flex; justify-content: center; width: 100%; min-width: 0; } /* full width, so a long message never widens the bar */
+.kvc-lesson-spot:empty { position: absolute; }
+.kvc-lesson-bar {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; width: min(640px, 100%); padding: 8px 10px 8px; border-radius: 18px; pointer-events: auto;
+  background: linear-gradient(160deg, color-mix(in srgb, white 9%, transparent), transparent 60%), color-mix(in srgb, #141a2e 62%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 18%, transparent), 0 14px 40px color-mix(in srgb, black 35%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+}
+.kvc-lesson-bar.is-waiting { box-shadow: inset 0 1px 0 color-mix(in srgb, white 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 10px 30px color-mix(in srgb, var(--accent) 20%, transparent); }
+.kvc-lesson-moves { display: flex; align-items: center; gap: 2px; flex: none; }
+.kvc-lesson-button.is-previous .ico { transform: scaleX(-1); }
+.kvc-lesson-time { flex: none; font: 600 12px var(--mono, var(--sans)); font-variant-numeric: tabular-nums; color: var(--text-2); }
+
+/* the line of time (lesson-progress-bar.js): the chapter's parts with small gaps, like a video's chapters */
+.kvc-scrub { position: relative; height: 22px; margin: 0 6px; cursor: pointer; touch-action: none; outline: none; }
+.kvc-scrub-parts { position: absolute; left: 0; right: 0; top: 9px; display: flex; gap: 3px; height: 4px; transition: top 0.15s var(--ease), height 0.15s var(--ease); }
+.kvc-scrub:is(:hover, .is-dragging, :focus-visible) .kvc-scrub-parts { top: 8px; height: 6px; }
+.kvc-scrub-part { position: relative; min-width: 3px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, white 18%, transparent); }
+.kvc-scrub-part.is-a-stop { background: color-mix(in srgb, var(--accent) 35%, transparent); } /* the student's turns stand out */
+.kvc-scrub-fill { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--played, 0)); background: var(--accent); }
+.kvc-scrub-handle {
+  position: absolute; top: 11px; left: var(--at, 0%); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); transform: scale(0.75); transition: transform 0.15s var(--ease);
+}
+.kvc-scrub:is(:hover, .is-dragging, :focus-visible) .kvc-scrub-handle { transform: scale(1); }
+.kvc-scrub:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 8px; }
+.kvc-scrub-preview {
+  position: absolute; bottom: calc(100% + 4px); left: var(--at, 0%); transform: translateX(-50%); display: grid; justify-items: center; gap: 1px;
+  max-width: 240px; padding: 5px 10px; border-radius: 10px; pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity 0.12s;
+  background: color-mix(in srgb, #0b1020 82%, transparent); border: 1px solid color-mix(in srgb, white 12%, transparent); font-size: 12px; color: var(--text-2);
+}
+.kvc-scrub-preview strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.kvc-scrub-preview span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.kvc-scrub.is-pointed .kvc-scrub-preview { opacity: 1; }
+
+/* the settings row (lesson-settings.js), inside the bar so it never lies over the box */
+.kvc-lesson-settings { display: none; flex-wrap: wrap; gap: 8px 18px; padding: 6px 6px 2px; border-top: 1px solid color-mix(in srgb, white 8%, transparent); }
+.kvc-lesson-settings.is-open { display: flex; }
+.kvc-lesson-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.kvc-lesson-choices-name { margin-right: 4px; font-size: 0.8em; font-weight: 700; color: var(--text-2); }
+.kvc-lesson-choice {
+  min-height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid color-mix(in srgb, white 10%, transparent);
+  background: color-mix(in srgb, white 4%, transparent); color: var(--text-2); font: inherit; font-size: 0.82em; font-weight: 700; cursor: pointer;
+}
+.kvc-lesson-choice.is-chosen { background: var(--accent); border-color: transparent; color: #0b1020; }
+.kvc-lesson-button.is-settings.is-on { color: var(--accent); }
+/* the controls on one row; the words on a line of their own under them, the bar's full width, so the bar never
+   squeezes the words into a column. The whole message shows: up to 3 lines, then it scrolls */
+.kvc-lesson-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 40px; }
+.kvc-lesson-time { margin-right: auto; }
+.kvc-lesson-words { order: 20; flex: 0 0 100%; min-width: 0; max-height: 4.35em; padding: 0 4px; font-size: 0.86em; line-height: 1.45em; color: var(--text-2); overflow-y: auto; overscroll-behavior: contain; }
+.kvc-lesson-bar.is-waiting .kvc-lesson-words { color: var(--text); }
+.kvc-lesson-words strong { color: var(--accent); }
+.kvc-lesson-button {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, white 10%, transparent); background: color-mix(in srgb, white 5%, transparent); color: var(--text-2); cursor: pointer;
+}
+.kvc-lesson-button:hover { color: var(--text); background: color-mix(in srgb, white 10%, transparent); }
+.kvc-lesson-button.is-main { width: 42px; height: 42px; border: 0; background: var(--accent); color: #0b1020; }
+.kvc-lesson-button.is-captions:not(.is-on) { opacity: 0.55; }
+.kvc-lesson-cc { font: 800 11px var(--sans); letter-spacing: 0.04em; }
+.kvc-lesson-action {
+  display: none; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text); font: inherit; font-size: 0.85em; font-weight: 700; cursor: pointer;
+}
+.kvc-lesson-action.is-shown { display: inline-flex; }
+.kvc-lesson-action.is-go { background: var(--accent); color: #0b1020; border-color: transparent; }
+@container box-lab (max-width: 899px) {
+  /* a phone: the buttons on the first row; the time and Show me (or Back to the lesson) on the second; the
+     whole message under them on the full width, with room kept for two lines so most messages never move the bar */
+  .kvc-lesson-row { column-gap: 4px; row-gap: 4px; }
+  .kvc-lesson-action { order: 10; flex: 1 1 auto; justify-content: center; }
+  .kvc-lesson-time { order: 9; flex: 1 0 100%; }
+  .kvc-lesson-row:has(.kvc-lesson-action.is-shown) .kvc-lesson-time { flex: 0 0 auto; margin-right: 8px; }
+  .kvc-lesson-words { min-height: 2.9em; }
+  .kvc-lesson-moves .kvc-lesson-button:not(.is-main) { width: 32px; height: 32px; }
+}
+
+/* a button the voice is about to press: a soft ring, then a small press, so the student sees where the tool lives */
+.is-shown-by-the-lesson {
+  position: relative; z-index: 2;
+  color: var(--text) !important;
+  background: color-mix(in srgb, var(--accent) 24%, transparent) !important;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent) !important;
+  animation: kvc-lesson-ring 0.9s var(--ease) 2;
+}
+.is-pressed-by-the-lesson { animation: kvc-lesson-press 0.28s var(--ease); }
+@keyframes kvc-lesson-ring { 50% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 12px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 30px color-mix(in srgb, var(--accent) 40%, transparent); } }
+@keyframes kvc-lesson-press { 50% { transform: scale(0.9); } }
+
+/* a phone-wide lab: the top bar's seven buttons (the lesson's play button among them) cannot share a row
+   with the lab's name, so they take a whole row of their own under it instead of running into the name */
+@container box-lab (max-width: 440px) {
+  .kvc-top-bar { grid-template-columns: minmax(0, 1fr); }
+  .kvc-top-bar .kvc-bar-buttons { justify-content: space-between; }
+}
+
+/* the chosen task's highlight (chosen-step-glides.js): one pill that glides between tasks */
+.kvc .kvc-top-bar .kvc-steps.has-a-gliding-pill { position: relative; }
+.kvc-step-pill {
+  position: absolute; top: 4px; bottom: 4px; left: 0; width: var(--width, 0); transform: translateX(var(--left, 0)); border-radius: 999px; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, white 14%, transparent), color-mix(in srgb, white 7%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 20%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 10px color-mix(in srgb, black 30%, transparent);
+  transition: transform 0.38s var(--ease), width 0.38s var(--ease), opacity 0.2s;
+}
+.kvc-step-pill.is-placed { opacity: 1; }
+.kvc-step-pill.jumps { transition: none; }
+.kvc .kvc-top-bar .kvc-steps.has-a-gliding-pill .kvc-step { position: relative; z-index: 1; transition: color 0.25s; }
+.kvc .kvc-top-bar .kvc-steps.has-a-gliding-pill .kvc-step.is-chosen { background: transparent; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .kvc-step-pill { transition: none; } }

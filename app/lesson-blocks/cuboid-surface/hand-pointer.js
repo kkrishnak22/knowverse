@@ -46,7 +46,7 @@ export function makeTheHandPointer({ t }) {
     switchLook(hand, 'is-dragging', move.kind === 'drag');
     for (const way of WAYS) switchLook(hand, `goes-${way}`, move.way === way);
     const dragWords = move.way ? t('handSays').drag(t('dragWays')[move.way]) : t('handSays').turn;
-    setText(label, move.kind === 'drag' ? dragWords : t('handSays').tap);
+    setText(label, { drag: dragWords, point: '' }[move.kind] ?? t('handSays').tap); // the lesson's voice points without a label
   }
 
   /** Show the next move: { kind: 'tap' | 'drag', piece, spot }, or nothing when there is none. */

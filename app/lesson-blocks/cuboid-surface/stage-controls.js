@@ -38,13 +38,16 @@ export function makeTheStageControls({ t, picture, box, redraw }) {
     return piece;
   };
   const moveButton = button('grip', t('stageMove'), () => moveMode(!isMoving));
-  const cornerZoom = make('div', { class: 'kvc-corner-zoom', role: 'group', 'aria-label': t('stageLabel') },
-    button('plus', t('stageZoomIn'), () => zoomBy(ZOOM_STEP)),
-    button('minus', t('stageZoomOut'), () => zoomBy(1 / ZOOM_STEP)));
+  // bigger and smaller twice over: in the bar under the box, and in the box's corner on a phone
+  const zoomButtons = {
+    bigger: [button('plus', t('stageZoomIn'), () => zoomBy(ZOOM_STEP)), button('plus', t('stageZoomIn'), () => zoomBy(ZOOM_STEP))],
+    smaller: [button('minus', t('stageZoomOut'), () => zoomBy(1 / ZOOM_STEP)), button('minus', t('stageZoomOut'), () => zoomBy(1 / ZOOM_STEP))],
+  };
+  const cornerZoom = make('div', { class: 'kvc-corner-zoom', role: 'group', 'aria-label': t('stageLabel') }, zoomButtons.bigger[1], zoomButtons.smaller[1]);
   setSetting(moveButton, 'aria-pressed', 'false');
   const controls = make('div', { class: 'kvc-tool-group kvc-stage-controls', role: 'group', 'aria-label': t('stageLabel') },
-    button('plus', t('stageZoomIn'), () => zoomBy(ZOOM_STEP)),
-    button('minus', t('stageZoomOut'), () => zoomBy(1 / ZOOM_STEP)),
+    zoomButtons.bigger[0],
+    zoomButtons.smaller[0],
     button('fit', t('stageCentre'), centre),
     moveButton);
 
@@ -67,5 +70,5 @@ export function makeTheStageControls({ t, picture, box, redraw }) {
     },
   });
 
-  return { controls, cornerZoom, isMoving: () => isMoving, slideBy, stop: stopWatchingTheWheel };
+  return { controls, cornerZoom, zoomButtons, isMoving: () => isMoving, slideBy, stop: stopWatchingTheWheel };
 }

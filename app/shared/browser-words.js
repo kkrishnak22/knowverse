@@ -92,12 +92,16 @@ export const setHoverText = (thing, words) => (thing.title = words);
 /** Let a button (or box) be used, or grey it out. */
 export const letItBeUsed = (thing, yes) => (thing.disabled = !yes);
 
+/** Press a button, exactly as a click would. */
+export const pressIt = (button) => button.click();
+
 /** What is in a box, a slider or a list of choices, and changing it. */
 export const valueOf = (box) => box.value;
 export const setTheValue = (box, value) => (box.value = value);
 
 /** Scroll a list just enough that this thing in it can be seen. */
 export const scrollIntoSight = (thing) => thing?.scrollIntoView({ block: 'nearest' });
+export const scrollAcrossTo /* a sideways row, smoothly, so it starts `left` px along; the page stays put */ = (row, left) => row.scrollTo({ left, behavior: 'smooth' });
 
 /** Put the typing cursor (the keyboard's place) in a box or button, without scrolling the page to it. */
 export const putTheCursorIn = (box) => box?.focus({ preventScroll: true });

@@ -86,6 +86,8 @@ export function makeTheLabTopBar({ t, block, openOptions, openGuide }) {
     middle,
     flipTheWholeScreen,
     leaveIt,
+    /** Big view, unless the lab already fills the window or the screen (the lesson opens it). */
+    openTheBigView: () => { if (!isOnTheWholeScreen()) flipTheBigView(); },
     showTasksDone(done, of) {
       setText(doneWords, t('tasksDone', done, of));
       setLookSetting(doneBar, '--share', String(done / of));

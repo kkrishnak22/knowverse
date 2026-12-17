@@ -11,6 +11,8 @@
 //   unlabelled buttons and links, images without alt text, low contrast, tiny tap targets.
 // It cannot judge taste or flow; docs/quality-checklist.md lists the checks that need eyes.
 
+import { checkThatNothingCoversThePlayArea } from './covering-check.js';
+import { checkForSqueezedWords } from './squeezed-words-check.js';
 import { frameLoop } from '../shared/motion/frame-loop.js';
 
 const KB = 1024;
@@ -78,7 +80,7 @@ function run() {
   // Loading: nothing heavy before the visitor asks for it (facade / import-on-interaction).
   const res = performance.getEntriesByType('resource');
   const size = (r) => r.transferSize || r.encodedBodySize || r.decodedBodySize || 0;
-  const early = res.filter((r) => r.startTime < firstInput);
+  const early = res.filter((r) => r.startTime < firstInput && !r.name.includes('/developer-tools/')); // what a visitor gets, not this audit
   const heavy = early.filter((r) => size(r) > 150 * KB && /\.(m?js|wasm|zip|whl)(\?|$)|pyodide|three/i.test(r.name));
   for (const r of heavy) add('fail', 'load.heavy-before-ask', `${Math.round(size(r) / KB)} KB downloaded before any click: ${r.name.split('/').pop().split('?')[0]}`);
   const weight = early.reduce((n, r) => n + size(r), 0);
@@ -267,6 +269,8 @@ export function runAudit({ quiet = false } = {}) {
   const result = run();
   checkThatReadingPagesRest(result);
   checkThatNothingIsCutOff(result);
+  checkThatNothingCoversThePlayArea(result, nameOf);
+  checkForSqueezedWords(result, nameOf);
   window.__audit = result;
   if (!quiet) listeners.forEach((fn) => fn(result));
   return result;

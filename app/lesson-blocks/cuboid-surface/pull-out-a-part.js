@@ -1,6 +1,6 @@
 // Pulls a part out of the box for a moment, so the student sees that one part on its own: a face
 // slides straight out from its side, an edge slides away from the middle, a corner grows. A note
-// beside it says what the part is. After a while (or when the student turns away to something
+// under the box (with the hint and the count, never on the box) says what the part is. After a while (or when the student turns away to something
 // else) the part slides back into its place. A tapped part uses the same move, smaller and with
 // no note, so the student sees which part was counted.
 

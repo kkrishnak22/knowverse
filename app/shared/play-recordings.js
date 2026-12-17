@@ -26,7 +26,7 @@ export function makeASound(address, { whenItEnds } = {}) {
  * file server cannot jump inside a sound that is still streaming), then it plays from memory.
  *
  *   const voice = await downloadAVoiceThatCanJump('voice/beat-1.mp3');
- *   voice.jumpTo(2.5); voice.play(); voice.timeNow(); voice.length(); voice.forget()
+ *   voice.jumpTo(2.5); voice.play(); voice.timeNow(); voice.length(); voice.setSpeed(1.25); voice.forget()
  *
  * A recording that is missing gives a silent voice, so a film still plays with captions only.
  */
@@ -46,6 +46,7 @@ export async function downloadAVoiceThatCanJump(address) {
       if (whole) sound.currentTime = seconds;
     },
     length: () => (whole && Number.isFinite(sound.duration) ? sound.duration : 0),
+    setSpeed: (times) => { sound.playbackRate = times; }, // faster or slower, at the same pitch
     forget: () => {
       sound.pause();
       if (kept) URL.revokeObjectURL(kept);

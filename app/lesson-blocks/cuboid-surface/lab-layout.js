@@ -15,11 +15,13 @@
 // (lesson-sidebar.js); "Clean view" (clean-view.js) puts everything away at once. In a narrow
 // lab (a phone) the rail lies along the top, the box comes next and the lesson under it.
 
+import { keepRoomForTheBox } from './room-for-the-box.js';
 import { make, makeIcon, showInside, addAtTheStart } from '../../shared/page-pieces.js';
 import { makeTheCleanView } from './clean-view.js';
 import { makeTheToolRail } from './tool-rail.js';
 import { makeTheLessonSidebar } from './lesson-sidebar.js';
 import { makeTheSectionGuides } from './section-guides.js';
+import { makeTheChosenStepGlide } from './chosen-step-glides.js';
 
 const TOOLS = [
   { name: 'look', icon: 'layers' },
@@ -40,6 +42,7 @@ const insidesOf = (parts) => ({
 export function layTheLabOut(t, parts) {
   const steps = make('div', { class: 'kvc-steps', role: 'group', 'aria-label': t('stepsLabel') }, parts.stepButtons);
   showInside(parts.topBar.middle, steps);
+  parts.stepGlide = makeTheChosenStepGlide(steps, parts.stepButtons);
 
   const insides = insidesOf(parts);
   parts.rail = makeTheToolRail({ t, tools: TOOLS.map((tool) => ({ ...tool, title: t('panelTitles')[tool.name], inside: insides[tool.name] })) });
@@ -48,19 +51,22 @@ export function layTheLabOut(t, parts) {
   addAtTheStart(parts.topBar.buttons, parts.cleanView.namesButton, parts.cleanView.cleanButton);
 
   parts.stageMessage = make('span', { class: 'kvc-stage-message-words' });
+  parts.lessonCaptions = make('p', { class: 'kvc-lesson-captions', 'aria-hidden': 'true' }); // while the lesson's voice speaks, its words show here
+  parts.lessonSpot = make('div', { class: 'kvc-lesson-spot' }); // the lesson's bar (lesson-bar.js)
   parts.stageChoices = make('div', { class: 'kvc-stage-choices' }); // a question's answers, right where the student looks
   parts.tally = make('div', { class: 'kvc-tally-line', 'aria-live': 'polite' }); // the live count under the box
   // "Turn it for me", beside the line over the box while the next part is at the back (any task)
   parts.stageTurnButton = make('button', { type: 'button', class: 'kvc-stage-turn', onclick: () => parts.turnToTheNextPart?.() }, makeIcon('orbit'), make('span', {}, t('turnItForMe')));
   parts.stageArea = make('div', { class: 'kvc-stage', 'aria-label': t('dragHint') },
-    make('div', { class: 'kvc-canvas' }, parts.picture, parts.pullOut.note, parts.hand.hand), parts.stage.cornerZoom);
+    make('div', { class: 'kvc-canvas' }, parts.picture, parts.hand.hand), parts.stage.cornerZoom);
   const spaceTop = make('div', { class: 'kvc-space-top' },
-    make('div', { class: 'kvc-stage-message', 'aria-live': 'polite' }, parts.stageMessage, parts.stageChoices, parts.stageTurnButton), parts.notes.note);
+    make('div', { class: 'kvc-stage-message', 'aria-live': 'polite' }, parts.lessonCaptions, parts.stageMessage, parts.stageChoices, parts.stageTurnButton), parts.notes.note);
   const dock = make('div', { class: 'kvc-dock' }, parts.toolbar.toolbar);
-  const space = make('div', { class: 'kvc-space' },
-    parts.stageArea, parts.rail.drawer, spaceTop,
-    make('div', { class: 'kvc-space-bottom' }, parts.hint.box, make('div', { class: 'kvc-bottom-row' }, parts.tally, parts.hint.button), parts.readout.line, dock),
-    parts.sidebar.tab);
+  // a pulled-out part's note sits under the box with the other words, never on the box
+  const spaceBottom = make('div', { class: 'kvc-space-bottom' }, parts.hint.box, parts.pullOut.note, make('div', { class: 'kvc-bottom-row' }, parts.tally, parts.hint.button), parts.lessonSpot, parts.readout.line, dock);
+  const space = make('div', { class: 'kvc-space' }, parts.stageArea, parts.rail.drawer, spaceTop, spaceBottom, parts.sidebar.tab);
+  Object.assign(parts, { space, spaceBottom }); // the lesson's caption keeps inside the one and clear of the other
+  parts.roomForTheBox = keepRoomForTheBox({ space, stage: parts.stageArea, over: spaceTop, under: spaceBottom });
 
   parts.guides = makeTheSectionGuides({ t, block: parts.block, sections: [
     { name: 'topBar', piece: parts.topBar.bar },
