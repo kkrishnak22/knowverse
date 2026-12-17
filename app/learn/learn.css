@@ -101,6 +101,18 @@ a.strip-card:hover { border-color: var(--line-2); background: var(--bg-2); }
 /* ---------- Kit: shared ---------- */
 
 .kv-block { margin: 1.4em 0; }
+/* A block whose code is still downloading (lesson-blocks-list.js); big blocks keep their room so the page does not jump. */
+.kv-loading {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 120px;
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg-1);
+  color: var(--text-2); font-size: 14px; animation: pulse 1.6s ease-in-out infinite;
+}
+.kv-block[data-kv^="cuboid"] > .kv-loading, .kv-block[data-kv="rover"] > .kv-loading, .kv-block[data-kv="mensuration"] > .kv-loading { min-height: min(560px, 75vh); }
+.kv-loading-spinner {
+  width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-2);
+  border-top-color: var(--accent); animation: spin 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .kv-loading, .kv-loading-spinner { animation: none; } }
 .kv-unknown { padding: 12px; border: 1px dashed var(--danger); border-radius: 10px; color: var(--danger); font-size: 13px; }
 .small-btn { height: 28px !important; padding: 0 10px !important; font-size: 12px !important; }
 .hidden { display: none !important; }

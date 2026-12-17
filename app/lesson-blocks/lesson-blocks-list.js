@@ -9,6 +9,8 @@
 // To add a new block: write openTheX(where, blockText) → close, and add a line to BLOCK_MAKERS.
 
 import { addLook, setText, setDetail, detailOf, findAllOnPage } from '../shared/browser-words.js';
+import { make, showInside, emptyOut } from '../shared/page-pieces.js';
+import { translator } from '../shared/language.js';
 
 /** Blocks that change language by themselves (the rover game redraws its own words in place).
  *  A page changing language keeps these open instead of starting them again. */
@@ -52,6 +54,13 @@ function blockTextOf(box) {
   }
 }
 
+const LOADING_WORDS = { en: { loading: 'Loading…' }, te: { loading: 'Load avutondi…' } };
+
+/** The box a block shows while its code downloads: a gently pulsing panel with a spinner. */
+const theLoadingBox = () => make('div', { class: 'kv-loading', role: 'status' },
+  make('span', { class: 'kv-loading-spinner', 'aria-hidden': 'true' }),
+  make('span', {}, translator(LOADING_WORDS)('loading')));
+
 /** Open every block inside `where`. Gives back a function that closes them all. */
 export function bringTheBlocksToLife(where) {
   let pageStillOpen = true;
@@ -66,9 +75,11 @@ export function bringTheBlocksToLife(where) {
       continue;
     }
     setDetail(box, 'mounted', '1');
+    showInside(box, theLoadingBox()); // something to see at once, in the block's place, while its code arrives
     downloadTheBlock()
       .then((openTheBlock) => {
         if (!pageStillOpen) return; // the page changed while the code was downloading
+        emptyOut(box);
         try {
           const close = openTheBlock(box, blockTextOf(box));
           closers.set(box, close);

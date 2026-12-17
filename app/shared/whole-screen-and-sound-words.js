@@ -15,8 +15,15 @@ export function changeSmoothly(pieces, change) {
   const canMorph = globalThis.document?.startViewTransition && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (!canMorph) return change();
   pieces.forEach((piece, place) => { piece.style.viewTransitionName = `kv-smooth-${place}`; });
+  // While it morphs, frosted-glass blurs are switched off and the rest of the page does not fade
+  // (site-look.css, .kv-morphing): redrawing blurs every frame made opening and closing stutter.
+  const page = document.documentElement;
+  page.classList.add('kv-morphing');
   const morph = document.startViewTransition(change);
-  morph.finished.finally(() => pieces.forEach((piece) => { piece.style.viewTransitionName = ''; }));
+  morph.finished.finally(() => {
+    pieces.forEach((piece) => { piece.style.viewTransitionName = ''; });
+    page.classList.remove('kv-morphing');
+  });
 }
 
 /**

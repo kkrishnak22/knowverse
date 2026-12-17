@@ -99,8 +99,8 @@ export const pressIt = (button) => button.click();
 export const valueOf = (box) => box.value;
 export const setTheValue = (box, value) => (box.value = value);
 
-/** Scroll a list just enough that this thing in it can be seen. */
-export const scrollIntoSight = (thing) => thing?.scrollIntoView({ block: 'nearest' });
+export const scrollIntoSight /* scroll a list just enough that this thing in it can be seen */ = (thing) => thing?.scrollIntoView({ block: 'nearest' });
+export const glideUpToTheTop /* glide the page till the thing's top is at the top of the view (a jump for less motion) */ = (thing, smoothly = true) => thing?.scrollIntoView({ block: 'start', behavior: smoothly ? 'smooth' : 'auto' });
 export const scrollAcrossTo /* a sideways row, smoothly, so it starts `left` px along; the page stays put */ = (row, left) => row.scrollTo({ left, behavior: 'smooth' });
 
 /** Put the typing cursor (the keyboard's place) in a box or button, without scrolling the page to it. */
