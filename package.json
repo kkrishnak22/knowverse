@@ -13,7 +13,8 @@
     "test": "node --test tests/",
     "check": "node tools/check-every-file-reads.mjs && npm test",
     "voice": "node tools/record-voices.mjs",
-    "film-voice": "node tools/record-a-film-voice.mjs"
+    "film-voice": "node tools/record-a-film-voice.mjs",
+    "ship": "node tools/push-to-the-live-site.mjs"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.8.0",
